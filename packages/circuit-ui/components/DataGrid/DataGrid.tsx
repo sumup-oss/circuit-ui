@@ -2,14 +2,11 @@
 
 import {
   type Ref,
-  type TableHTMLAttributes,
   useCallback,
   useEffect,
   useId,
   useRef,
   type HTMLAttributes,
-  useId,
-  type Ref,
   useState,
   useMemo,
 } from 'react';
@@ -432,9 +429,10 @@ export function DataGrid<P>({
       <div className={classes.table}>
         <table
           ref={applyMultipleRefs(ref, internalRef)}
-          className={clsx(classes.base,
+          className={clsx(
+            classes.base,
             isLoading && classes.loading,
-            className
+            className,
           )}
           // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
           role="grid"
