@@ -158,7 +158,7 @@ export function DataGrid<P>({
   }, [columns, columnPickerConfig?.gridId]);
 
   const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
-  const isMobileView = isMobile && mobileConfig;
+  const isMobileView = isMobile && mobileConfig !== undefined;
   const { formattingLocale } = useI18n({
     formattingLocale: customFormattingLocale,
   });
@@ -462,38 +462,40 @@ export function DataGrid<P>({
           {isInitialLoadingState ? (
             <SkeletonGrid
               gridId={gridId}
-              itemsPerPage={10}
-              columns={visibleColumns.map(({ id }) => id)}
-            />
-          ) : (
-            data.map((value, index) =>
-              isMobileView ? (
-                <MobileRow
-                  columns={columns}
-                  formattingLocale={formattingLocale}
-                  key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                  rowIndex={index}
-                  rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                  data={value}
-                  mobileConfig={mobileConfig}
-                />
-              ) : (
-                <Row
-                  rowIndex={index}
-                  key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                  columns={visibleColumns}
-                  formattingLocale={formattingLocale}
-                  data={value}
-                  className={classes.row}
-                />
-              ),
+              isMobile={isMobileView}
+                itemsPerPage={10}
+                columns={visibleColumns.map(({ id }) => id)}
+              />
+            ) : (
+              data.map((value, index) =>
+                isMobileView ? (
+                  <MobileRow
+                    columns={columns}
+                    formattingLocale={formattingLocale}
+                    key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                    rowIndex={index}
+                    rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                    data={value}
+                    mobileConfig={mobileConfig}
+                  />
+                ) : (
+                  <Row
+                    rowIndex={index}
+                    key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                    columns={visibleColumns}
+                    formattingLocale={formattingLocale}
+                    data={value}
+                    className={classes.row}
+                  />
+                ),
+
             )}
           </tbody>
         </table>
         {isEmptyResults && (
           <StateScreen
             isLoading={isLoading}
-            isMobile={isMobile}
+            isMobile={isMobileView}
             type="no-results"
             {...noResultsConfig}
           />
