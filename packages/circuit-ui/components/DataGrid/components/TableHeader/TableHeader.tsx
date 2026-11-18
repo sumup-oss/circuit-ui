@@ -34,10 +34,22 @@ function TableHeaderComponent<P>({
   ...rest
 }: TableHeaderProps<P>) {
   return (
-    <thead>
-      <tr className={classes.base} {...rest}>
-        {columns.map(({ label, id, type, sortable }, index) => {
-          const isSortable = Boolean(sortable && onSortChange);
+    <>
+      <colgroup>
+        {columns.map(({ id }) => (
+          <col
+            key={`${id}-col}`}
+            span={1}
+            style={{
+              width: `var(--${id}-col-max-width)`,
+            }}
+          />
+        ))}
+      </colgroup>
+      <thead>
+        <tr className={classes.base} {...rest}>
+          {columns.map(({ label, id, type, sortable }, index) => {
+            const isSortable = Boolean(sortable && onSortChange);
           const direction = sort?.columnId === id ? sort.direction : undefined;
           const SortIcon = direction ? SORT_ICONS[direction] : Sort;
           const handleSort = () => onSortChange?.(getNextSort(id, sort));
@@ -76,36 +88,35 @@ function TableHeaderComponent<P>({
               data-x={index}
               data-y={0}
               tabIndex={index === 0 ? 0 : -1}
-              aria-sort={isSortable ? (direction ?? 'none') : undefined}
-              className={clsx(
+              aria-sort={isSortable ? (direction ?? 'none') : undefined}className={clsx(
                 classes.cell,
                 type.name === 'quick-actions' && classes['align-right'],
-                isSortable && classes.sortable,
-                direction && classes.sorted,
-              )}
+              isSortable && classes.sortable,
+                direction && classes.sorted,)}
               style={{
                 maxWidth: `var(--${id}-col-max-width)`,
                 minWidth: `var(--${id}-col-min-width)`,
               }}
-              {...sortProps}
-            >
+            {...sortProps}
+              >
               {isSortable ? (
                 <div className={classes['sort-content']}>
                   {title}
-                  <SortIcon
-                    aria-hidden="true"
-                    size="16"
-                    className={classes['sort-icon']}
+                <SortIcon
+                aria-hidden="true"
+                size="16"
+                className={classes['sort-icon']}
                   />
-                </div>
-              ) : (
+                  </div>
+                ): (
                 title
               )}
-            </Cell>
-          );
-        })}
-      </tr>
-    </thead>
+                </Cell>
+              );
+          })}
+        </tr>
+      </thead>
+    </>
   );
 }
 
