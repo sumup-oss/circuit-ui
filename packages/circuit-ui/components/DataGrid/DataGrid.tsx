@@ -458,7 +458,19 @@ export function DataGrid<P>({
           )}
 
           <tbody>
-          {isInitialLoadingState ? (
+          {isEmptyResults && (
+              <tr>
+                <td colSpan={visibleColumns.length}>
+                  <StateScreen
+                    isLoading={isLoading}
+                    isMobile={isMobileView}
+                    type="no-results"
+                    {...noResultsConfig}
+                  />
+                </td>
+              </tr>
+            )}
+            {isInitialLoadingState ? (
             <SkeletonGrid
               gridId={gridId}
               isMobile={isMobileView}
@@ -494,14 +506,6 @@ export function DataGrid<P>({
             )}
           </tbody>
         </table>
-        {isEmptyResults && (
-          <StateScreen
-            isLoading={isLoading}
-            isMobile={isMobileView}
-            type="no-results"
-            {...noResultsConfig}
-          />
-        )}
       </div>
       {pagination && data.length > 0 && <Pagination {...pagination} />}
     </div>
