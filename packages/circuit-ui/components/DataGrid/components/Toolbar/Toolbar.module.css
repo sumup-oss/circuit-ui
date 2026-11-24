@@ -67,7 +67,8 @@
 .mobile-view {
   justify-content: start;
   width: 100%;
-  padding: 0;
+  padding: 0 var(--cui-spacings-byte);
+  margin-top: var(--cui-spacings-kilo);
   margin-bottom: var(--cui-spacings-mega);
 }
 
@@ -78,6 +79,10 @@
 
 .wrapper {
   position: relative;
+}
+
+.wrapper:empty {
+  display: none;
 }
 
 .wrapper .dot {
