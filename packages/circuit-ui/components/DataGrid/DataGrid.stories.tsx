@@ -1,5 +1,5 @@
 import { DataGrid, type DataGridProps } from './DataGrid.js';
-import type { Column, SortValue } from './types.js';
+import type { Column } from './types.js';
 import {
   Close,
   Crustaceans,
@@ -31,7 +31,6 @@ import { screen, userEvent, within } from 'storybook/test';
 import { type Allergy, members, type Member } from './fixtures.js';
 import { useFakeMembersApi } from './fixtures.js';
 import { modes } from '../../../../.storybook/modes.js';
-import { useState } from 'react';
 
 export default {
   title: 'Components/DataGrid',
@@ -277,6 +276,19 @@ const columns: Column<Member>[] = [
   },
 ];
 
+const sortableColumnIds = [
+  'full_name',
+  'dateOfBirth',
+  'age',
+  'subscriptionPrice',
+];
+
+const buildColumnsWithSorting = (cols: Column<Member>[]): Column<Member>[] =>
+  cols.map((column) =>
+    sortableColumnIds.includes(column.id)
+      ? { ...column, sortable: true }
+      : column,
+  );
 const buildColumnsWithFilters = (): Column<Member>[] => {
   const columnsWithFilters = [...columns];
   columnsWithFilters[1] = {
@@ -377,6 +389,13 @@ const mobileConfig = {
       },
     ],
   },
+  sort: {
+    description: 'Choose how you want to see your members',
+    parametersLabel: 'Parameters',
+    orderLabel: 'Order',
+    applyLabel: 'Apply',
+    clearLabel: 'Clear',
+  },
 };
 
 const noResultsConfig = {
@@ -410,7 +429,6 @@ export const Full = (args: DataGridProps<Member>) => {
   return (
     <DataGrid
       {...args}
-      columns={columns}
       isLoading={isLoading}
       data={data}
       pagination={{
@@ -434,13 +452,18 @@ export const Full = (args: DataGridProps<Member>) => {
         clearLabel: 'Clear',
         onSearch: (query) => search({ query, page: 1 }),
       }}
+      sortConfig={{
+        onSort: (sort) => search({ sort }),
+        title: 'Sort by',
+        sortLabels: { ascending: 'Ascending', descending: 'Descending' },
+      }}
     />
   );
 };
 
 Full.args = {
   ...baseArgs,
-  columns: buildColumnsWithFilters(),
+  columns: buildColumnsWithSorting(buildColumnsWithFilters()),
   columnPickerConfig,
   mobileBreakpoint: 1280,
   noResultsConfig,
@@ -536,59 +559,16 @@ WithFilters.args = {
   noResultsConfig,
 };
 
-const sortableColumnIds = [
-  'full_name',
-  'dateOfBirth',
-  'age',
-  'subscriptionPrice',
-];
-
-const buildColumnsWithSorting = (): Column<Member>[] =>
-  columns.map((column) =>
-    sortableColumnIds.includes(column.id)
-      ? { ...column, sortable: true }
-      : column,
-  );
-
-const compareMembers = (a: Member, b: Member, columnId: string) => {
-  switch (columnId) {
-    case 'full_name':
-      return `${a.firstName} ${a.lastName}`.localeCompare(
-        `${b.firstName} ${b.lastName}`,
-      );
-    case 'dateOfBirth':
-      return a.dateOfBirth.localeCompare(b.dateOfBirth);
-    case 'age':
-      return a.age - b.age;
-    case 'subscriptionPrice':
-      return a.subscription.price - b.subscription.price;
-    default:
-      return 0;
-  }
-};
-
 export const WithSorting = (args: DataGridProps<Member>) => {
-  const [records, setRecords] = useState(args.data);
-
-  function sortRecords(sort?: SortValue) {
-    if (!sort) {
-      setRecords(args.data);
-      return;
-    }
-    const direction = sort.direction === 'ascending' ? 1 : -1;
-    setRecords(
-      [...args.data].sort(
-        (a, b) => direction * compareMembers(a, b, sort.columnId),
-      ),
-    );
-  }
+  const { isLoading, data, search } = useFakeMembersApi();
 
   return (
     <DataGrid
       {...args}
-      data={records}
+      data={data}
+      isLoading={isLoading}
       sortConfig={{
-        onSort: sortRecords,
+        onSort: (sort) => search({ sort }),
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
       }}
@@ -598,7 +578,7 @@ export const WithSorting = (args: DataGridProps<Member>) => {
 
 WithSorting.args = {
   ...baseArgs,
-  columns: buildColumnsWithSorting(),
+  columns: buildColumnsWithSorting(columns),
   mobileConfig: {
     ...mobileConfig,
     sort: {
