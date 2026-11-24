@@ -45,7 +45,7 @@ import type { Locale } from '../../util/i18n.js';
 import { useI18n } from '../../hooks/useI18n/useI18n.js';
 import { utilClasses } from '../../styles/utility.js';
 import { Toolbar } from './components/Toolbar/Toolbar.js';
-import { getFilterKind } from './components/FilterBar/components/Filters/Filter/FilterService.js';
+import { getFilterKind } from './components/Toolbar/components/Filters/Filter/FilterService.js';
 import { debounce } from '../../util/helpers.js';
 import { CircuitError } from '../../util/errors.js';
 import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
@@ -371,7 +371,7 @@ export function DataGrid<P>({
       ? `${sortConfig.title}: ${sortedColumn.label}, ${sortConfig.sortLabels[sort.direction]}`
       : '';
 
-  const showFilterBar =
+  const showToolbar =
     filterBarFiltersConfig ||
     searchBarConfig ||
     columnPickerConfig ||
@@ -452,7 +452,7 @@ export function DataGrid<P>({
           )}
 
           <tbody>
-          {isEmptyResults && (
+            {isEmptyResults && (
               <tr>
                 <td colSpan={visibleColumns.length}>
                   <StateScreen
@@ -465,9 +465,9 @@ export function DataGrid<P>({
               </tr>
             )}
             {isInitialLoadingState ? (
-            <SkeletonGrid
-              gridId={gridId}
-              isMobile={isMobileView}
+              <SkeletonGrid
+                gridId={gridId}
+                isMobile={isMobileView}
                 itemsPerPage={pagination?.itemsPerPage ?? 10}
                 columns={visibleColumns.map(({ id, type: { name } }) => ({
                   id,
@@ -496,12 +496,19 @@ export function DataGrid<P>({
                     className={classes.row}
                   />
                 ),
-
+              )
             )}
           </tbody>
         </table>
       </div>
       {pagination && data.length > 0 && <Pagination {...pagination} />}
+      <div
+        role="status"
+        aria-live="polite"
+        className={utilClasses.hideVisually}
+      >
+        {sortAnnouncement}
+      </div>
     </div>
   );
 }

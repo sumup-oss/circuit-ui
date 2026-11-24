@@ -400,7 +400,7 @@ describe('Toolbar', () => {
     }));
 
     it('should not render the sort button on desktop', () => {
-      renderFilterBar({ columns: sortableColumns, sortConfig });
+      renderToolbar({ columns: sortableColumns, sortConfig });
 
       expect(
         screen.queryByRole('button', { name: 'Sort by' }),
@@ -408,7 +408,7 @@ describe('Toolbar', () => {
     });
 
     it('should open the sort sheet from the sort button on mobile', async () => {
-      renderFilterBar({ columns: sortableColumns, sortConfig, isMobile: true });
+      renderToolbar({ columns: sortableColumns, sortConfig, isMobile: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
 
@@ -418,7 +418,7 @@ describe('Toolbar', () => {
     });
 
     it('should call onSort and close the sheet when applying', async () => {
-      renderFilterBar({ columns: sortableColumns, sortConfig, isMobile: true });
+      renderToolbar({ columns: sortableColumns, sortConfig, isMobile: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
       await click(screen.getByRole('radio', { name: age.label }));

@@ -50,68 +50,71 @@ function TableHeaderComponent<P>({
         <tr className={classes.base} {...rest}>
           {columns.map(({ label, id, type, sortable }, index) => {
             const isSortable = Boolean(sortable && onSortChange);
-          const direction = sort?.columnId === id ? sort.direction : undefined;
-          const SortIcon = direction ? SORT_ICONS[direction] : Sort;
-          const handleSort = () => onSortChange?.(getNextSort(id, sort));
-          const sortProps = isSortable
-            ? {
-                onClick: handleSort,
-                onKeyDown: (event: KeyboardEvent<HTMLTableCellElement>) => {
-                  if (isEnter(event) || isSpacebar(event)) {
-                    event.preventDefault();
-                    handleSort();
-                  }
-                },
-              }
-            : undefined;
-          const title = (
-            <Body
-              as="span"
-              size="s"
-              weight="bold"
-              color="subtle"
-              className={clsx(
-                type.name === 'row-actions' && utilClasses.hideVisually,
-                classes.title,
-              )}
-              title={label}
-            >
-              {label}
-            </Body>
-          );
-
-          return (
-            <Cell
-              as="th"
-              role="columnheader"
-              key={`${id}-col-header`}
-              data-x={index}
-              data-y={0}
-              tabIndex={index === 0 ? 0 : -1}
-              aria-sort={isSortable ? (direction ?? 'none') : undefined}className={clsx(
-                classes.cell,
-                type.name === 'quick-actions' && classes['align-right'],
-              isSortable && classes.sortable,
-                direction && classes.sorted,)}
-              style={{
-                width: `var(--${id}-col-width)`,
-              }}
-            {...sortProps}
+            const direction =
+              sort?.columnId === id ? sort.direction : undefined;
+            const SortIcon = direction ? SORT_ICONS[direction] : Sort;
+            const handleSort = () => onSortChange?.(getNextSort(id, sort));
+            const sortProps = isSortable
+              ? {
+                  onClick: handleSort,
+                  onKeyDown: (event: KeyboardEvent<HTMLTableCellElement>) => {
+                    if (isEnter(event) || isSpacebar(event)) {
+                      event.preventDefault();
+                      handleSort();
+                    }
+                  },
+                }
+              : undefined;
+            const title = (
+              <Body
+                as="span"
+                size="s"
+                weight="bold"
+                color="subtle"
+                className={clsx(
+                  type.name === 'row-actions' && utilClasses.hideVisually,
+                  classes.title,
+                )}
+                title={label}
               >
-              {isSortable ? (
-                <div className={classes['sort-content']}>
-                  {title}
-                <SortIcon
-                aria-hidden="true"
-                size="16"
-                className={classes['sort-icon']}
-                  />
+                {label}
+              </Body>
+            );
+
+            return (
+              <Cell
+                as="th"
+                role="columnheader"
+                key={`${id}-col-header`}
+                data-x={index}
+                data-y={0}
+                tabIndex={index === 0 ? 0 : -1}
+                aria-sort={isSortable ? (direction ?? 'none') : undefined}
+                className={clsx(
+                  classes.cell,
+                  type.name === 'quick-actions' && classes['align-right'],
+                  isSortable && classes.sortable,
+                  direction && classes.sorted,
+                )}
+                style={{
+                  width: `var(--${id}-col-width)`,
+                }}
+                {...sortProps}
+              >
+                {isSortable ? (
+                  <div className={classes['sort-content']}>
+                    {title}
+                    <SortIcon
+                      aria-hidden="true"
+                      size="16"
+                      className={classes['sort-icon']}
+                    />
                   </div>
-                ): (
-                title
-              )}
-                </Cell>
-              );
+                ) : (
+                  title
+                )}
+              </Cell>
+            );
           })}
         </tr>
       </thead>
