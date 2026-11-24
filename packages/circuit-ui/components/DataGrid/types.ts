@@ -68,26 +68,28 @@ export type SortValue = {
 
 type SortLabels = Record<SortDirection, string>;
 
+export type SortConfig = {
+  /**
+   * Callback fired when the user changes the sorting, with the column and
+   * direction to sort by, or `undefined` when the sorting is cleared.
+   * The grid does not sort the data, sort it according to the value.
+   */
+  onSort: (sort?: SortValue) => void;
+  /**
+   * Announced with the current sorting to assistive technology. Also the
+   * label of the sort button and the title of the sort sheet in the
+   * responsive view.
+   */
+  title: string;
+  /**
+   * Labels for the sort directions, such as "Ascending" and "Descending".
+   * They apply to every sortable column.
+   */
+  sortLabels: SortLabels;
+};
+
 export interface WithSorting {
-  sortConfig?: {
-    /**
-     * Callback fired when the user changes the sorting, with the column and
-     * direction to sort by, or `undefined` when the sorting is cleared.
-     * The grid does not sort the data, sort it according to the value.
-     */
-    onSort: (sort?: SortValue) => void;
-    /**
-     * Announced with the current sorting to assistive technology. Also the
-     * label of the sort button and the title of the sort sheet in the
-     * responsive view.
-     */
-    title: string;
-    /**
-     * Labels for the sort directions, such as "Ascending" and "Descending".
-     * They apply to every sortable column.
-     */
-    sortLabels: SortLabels;
-  };
+  sortConfig?: SortConfig;
 }
 
 export type MobileSortConfig = {

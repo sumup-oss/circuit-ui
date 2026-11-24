@@ -9,7 +9,7 @@ import type {
   WithColumnPicker,
   WithFilters,
   WithSearchBar,
-  WithSorting,
+  SortConfig,
 } from '../../types.js';
 import { clsx } from '../../../../styles/clsx.js';
 import { Filter as FilterIcon, Refresh, Sort } from '@sumup-oss/icons';
@@ -39,7 +39,7 @@ export interface ToolbarProps<P>
   /**
    * The sort configuration, with the labels of the sort sheet.
    */
-  sortConfig?: NonNullable<WithSorting['sortConfig']> & MobileSortConfig;
+  sortConfig?: SortConfig & MobileSortConfig;
   sort?: SortValue;
   isLoading?: boolean;
 }

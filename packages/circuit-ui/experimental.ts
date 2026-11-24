@@ -31,4 +31,5 @@ export type {
   ColumnPickerConfig,
   FiltersConfig,
   SearchBarConfig,
+  SortConfig,
 } from './components/DataGrid/types.js';
