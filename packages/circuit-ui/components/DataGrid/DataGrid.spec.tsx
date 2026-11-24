@@ -25,7 +25,6 @@ declare const process: {
   env: { NODE_ENV: string };
 };
 
-
 vi.mock('../../hooks/useMedia/index.js');
 
 const mobileConfig = {

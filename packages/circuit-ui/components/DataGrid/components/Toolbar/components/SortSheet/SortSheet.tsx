@@ -28,13 +28,11 @@ import type {
   Column,
   SortDirection,
   SortValue,
-  WithSorting,
+  SortConfig,
   MobileSortConfig,
 } from '../../../../types.js';
 
 import classes from './SortSheet.module.css';
-
-type SortConfig = NonNullable<WithSorting['sortConfig']>;
 
 export interface SortSheetProps<P>
   extends Pick<SortConfig, 'title' | 'sortLabels'>,
