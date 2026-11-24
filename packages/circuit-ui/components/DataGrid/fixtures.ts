@@ -1,4 +1,4 @@
-import type { Column } from './types.js';
+import type { Column, SortValue } from './types.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
@@ -22,6 +22,7 @@ export type FakeMembersApiResult = {
     filters?: Record<string, unknown>;
     page?: number;
     size?: number;
+    sort?: SortValue;
   }) => void;
 };
 
@@ -76,6 +77,23 @@ function memberMatchesFilter(
   return true;
 }
 
+const compareMembers = (a: Member, b: Member, columnId: string) => {
+  switch (columnId) {
+    case 'full_name':
+      return `${a.firstName} ${a.lastName}`.localeCompare(
+        `${b.firstName} ${b.lastName}`,
+      );
+    case 'dateOfBirth':
+      return a.dateOfBirth.localeCompare(b.dateOfBirth);
+    case 'age':
+      return a.age - b.age;
+    case 'subscriptionPrice':
+      return a.subscription.price - b.subscription.price;
+    default:
+      return 0;
+  }
+};
+
 function filterMembers(
   filters: Record<string, unknown>,
   search: string,
@@ -112,6 +130,7 @@ export function useFakeMembersApi(
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
+  const [sort, setSort] = useState<SortValue>();
 
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<Member[]>([]);
@@ -128,6 +147,14 @@ export function useFakeMembersApi(
     setIsLoading(true);
     const timeoutId = window.setTimeout(() => {
       const filtered = filterMembers(filters, searchTerm);
+      if (sort) {
+        const direction = sort.direction === 'ascending' ? 1 : -1;
+
+        filtered.sort(
+          (a, b) => direction * compareMembers(a, b, sort.columnId),
+        );
+      }
+
       const totalPages = Math.max(
         1,
         Math.ceil(filtered.length / pageSize) || 1,
@@ -144,7 +171,7 @@ export function useFakeMembersApi(
     }, options.delay ?? API_DELAY_MS);
 
     return () => window.clearTimeout(timeoutId);
-  }, [filtersKey, searchTerm, currentPage, pageSize, options.delay]);
+  }, [filtersKey, searchTerm, currentPage, pageSize, options.delay, sort]);
 
   const search = useCallback(
     ({
@@ -152,11 +179,13 @@ export function useFakeMembersApi(
       filters: nextFilters,
       page,
       size,
+      sort: sortConfig,
     }: {
       query?: string;
       filters?: Record<string, unknown>;
       page?: number;
       size?: number;
+      sort?: SortValue;
     }) => {
       if (query !== undefined) {
         setSearchTerm(query);
@@ -169,6 +198,9 @@ export function useFakeMembersApi(
       }
       if (page) {
         setCurrentPage(page);
+      }
+      if (sortConfig) {
+        setSort(sortConfig);
       }
     },
     [],
