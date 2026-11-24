@@ -141,8 +141,12 @@ export function DataGrid<P>({
   ...props
 }: DataGridProps<P>) {
   const gridId = useId();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilters, setActiveFilters] = useState<FilterValues>({});
+  const [searchQuery, setSearchQuery] = useState(
+    searchBarConfig?.initialSearchQuery ?? '',
+  );
+  const [activeFilters, setActiveFilters] = useState<FilterValues>(
+    filtersConfig?.initialFilters ?? {},
+  );
   const [sort, setSort] = useState<SortValue>();
   const [visibleColumns, setVisibleColumns] = useState(columns);
 

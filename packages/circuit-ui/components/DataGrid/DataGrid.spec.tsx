@@ -400,6 +400,17 @@ describe('DataGrid', () => {
         render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />);
         expect(screen.getByRole('toolbar')).toBeVisible();
       });
+
+      it('should render with preset search query', () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            searchBarConfig={{ ...searchConfig, initialSearchQuery: 'foo' }}
+          />,
+        );
+        expect(screen.getByRole('toolbar')).toBeVisible();
+        expect(screen.getByRole('searchbox')).toHaveValue('foo');
+      });
       it('should call the onSearch when user types a query', async () => {
         render(
           <DataGrid
@@ -491,6 +502,23 @@ describe('DataGrid', () => {
           />,
         );
         expect(screen.getByRole('toolbar')).toBeVisible();
+      });
+
+      it('should render filter with initial state', () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            filtersConfig={{
+              ...filtersConfig,
+              initialFilters: { age: { min: 18 } },
+            }}
+            columns={columnsWithFilters.slice(0, 2)}
+          />,
+        );
+        expect(screen.getByRole('toolbar')).toBeVisible();
+        expect(
+          screen.getByRole('button', { name: 'Age (≥ 18)' }),
+        ).toBeVisible();
       });
 
       it('should not render the FilterBar when no column has filtering', () => {

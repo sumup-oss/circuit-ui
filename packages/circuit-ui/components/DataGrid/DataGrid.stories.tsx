@@ -337,16 +337,6 @@ const openColumnPicker =
     await userEvent.click(button);
     screen.getByLabelText(columnPickerConfig.triggerLabel);
   };
-const searchFn =
-  () =>
-  async ({ canvasElement }: { canvasElement: HTMLCanvasElement }) => {
-    const canvas = within(canvasElement);
-    const searchBar = canvas.getByRole('searchbox', {
-      name: 'Search everywhere...',
-    });
-
-    await userEvent.type(searchBar, 'XX');
-  };
 
 const columnPickerConfig = {
   triggerLabel: 'Toggle column visibility',
@@ -499,7 +489,10 @@ NoData.args = {
 };
 
 export const NoResults = (args: DataGridProps<Member>) => {
-  const { isLoading, data, search } = useFakeMembersApi({ delay: 0 });
+  const { isLoading, data, search } = useFakeMembersApi({
+    delay: 0,
+    initialSearchQuery: 'XX',
+  });
 
   return (
     <DataGrid
@@ -510,13 +503,13 @@ export const NoResults = (args: DataGridProps<Member>) => {
         label: 'Search everywhere...',
         clearLabel: 'Clear',
         onSearch: (query) => search({ query }),
+        initialSearchQuery: 'XX',
       }}
     />
   );
 };
 
 NoResults.args = { ...baseArgs, noResultsConfig };
-NoResults.play = searchFn();
 
 export const WithSearchBar = (args: DataGridProps<Member>) => {
   const { isLoading, data, search } = useFakeMembersApi();
@@ -536,8 +529,14 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
 
 WithSearchBar.args = { ...baseArgs, noResultsConfig };
 
+const initialFilters = {
+  age: {
+    min: 40,
+  },
+};
+
 export const WithFilters = (args: DataGridProps<Member>) => {
-  const { isLoading, data, search } = useFakeMembersApi();
+  const { isLoading, data, search } = useFakeMembersApi({ initialFilters });
   return (
     <DataGrid
       {...args}
@@ -548,6 +547,7 @@ export const WithFilters = (args: DataGridProps<Member>) => {
         clearAllLabel: 'Clear all',
         applyFilterLabel: 'Apply',
         clearFilterLabel: 'Clear',
+        initialFilters,
       }}
     />
   );
