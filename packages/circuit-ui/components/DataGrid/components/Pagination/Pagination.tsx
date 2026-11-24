@@ -31,6 +31,7 @@ export function Pagination({
   itemsPerPageLabel,
   nextPageLabel,
   previousPageLabel,
+  unknownPageTotalLabel,
   onPageChange,
   onItemsPerPageChange,
   totalPages,
@@ -52,6 +53,18 @@ export function Pagination({
     throw new CircuitError(
       'DataGrid Pagination',
       'The `itemsPerPage` value must be one of the provided options`',
+    );
+  }
+
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV !== 'test' &&
+    totalPages === -1 &&
+    !unknownPageTotalLabel
+  ) {
+    throw new CircuitError(
+      'DataGrid Pagination',
+      'The `unknownPageTotalLabel` value must provided when total number of pages is known',
     );
   }
 
@@ -89,7 +102,8 @@ export function Pagination({
       </div>
       <div className={classes.controls}>
         <Body role="status" aria-live="polite" size="s" color="subtle">
-          {currentPage} {of} {totalPages}
+          {currentPage} {of}{' '}
+          {totalPages < 0 ? unknownPageTotalLabel : totalPages}
         </Body>
         <IconButton
           className={classes.previous}

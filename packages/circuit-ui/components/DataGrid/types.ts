@@ -163,7 +163,12 @@ export interface PaginationConfig {
    */
   previousPageLabel: string;
   /**
-   * The total number of pages
+   * Label for unknown page count.
+   */
+  unknownPageTotalLabel?: string;
+  /**
+   * The total number of pages. If the page count is unknow, set to -1
+   * to display unknownPageTotalLabel instead
    */
   totalPages: number;
   /**
