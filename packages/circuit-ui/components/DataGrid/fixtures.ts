@@ -138,7 +138,9 @@ export function useFakeMembersApi(
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
-  const [sort, setSort] = useState<SortValue>();
+  const [sort, setSort] = useState<SortValue | undefined>(
+    options.initialSortValue,
+  );
 
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<Member[]>([]);

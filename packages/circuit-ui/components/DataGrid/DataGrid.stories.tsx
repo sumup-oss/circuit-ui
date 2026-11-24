@@ -1,5 +1,5 @@
 import { DataGrid, type DataGridProps } from './DataGrid.js';
-import type { Column } from './types.js';
+import type { Column, SortValue } from './types.js';
 import {
   Close,
   Crustaceans,
@@ -559,8 +559,14 @@ WithFilters.args = {
   noResultsConfig,
 };
 
+const initialSortValue: SortValue = {
+  columnId: 'age',
+  direction: 'descending',
+};
 export const WithSorting = (args: DataGridProps<Member>) => {
-  const { isLoading, data, search } = useFakeMembersApi();
+  const { isLoading, data, search } = useFakeMembersApi({
+    initialSortValue,
+  });
 
   return (
     <DataGrid
@@ -571,6 +577,7 @@ export const WithSorting = (args: DataGridProps<Member>) => {
         onSort: (sort) => search({ sort }),
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
+        initialSortValue,
       }}
     />
   );
