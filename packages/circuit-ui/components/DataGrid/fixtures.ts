@@ -1,11 +1,15 @@
 import type { Column, SortValue } from './types.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
+import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
 
 const API_DELAY_MS = 1000;
 
 export type UseFakeMembersApiOptions = {
   initialPageSize?: number;
+  initialSortValue?: SortValue;
+  initialFilters?: FilterValues;
+  initialSearchQuery?: string;
   delay?: number;
 };
 
@@ -126,8 +130,12 @@ export function useFakeMembersApi(
 ): FakeMembersApiResult {
   const initialPageSize = options.initialPageSize ?? 10;
 
-  const [filters, setFilters] = useState<Record<string, unknown>>({});
-  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState<Record<string, unknown>>(
+    options.initialFilters ?? {},
+  );
+  const [searchTerm, setSearchTerm] = useState(
+    options.initialSearchQuery ?? '',
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [sort, setSort] = useState<SortValue>();

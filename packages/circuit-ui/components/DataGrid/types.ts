@@ -34,6 +34,7 @@ export type FiltersConfig = {
    * will contain the current search query.
    */
   onFilter: (value: FilterValues, query?: string) => void;
+  initialFilters?: FilterValues;
   /**
    * A Label for the action of applying a given filter
    */
@@ -130,6 +131,7 @@ export type SearchBarConfig = {
    * Crucial for accessibility.
    */
   clearLabel: string;
+  initialSearchQuery?: string;
 };
 
 export interface WithSearchBar {
