@@ -379,6 +379,15 @@ const mobileConfig = {
   },
 };
 
+const noResultsConfig = {
+  title: 'No Results',
+  description: 'We couldn’t find a match for your search criteria.',
+  action: {
+    children: 'Try again',
+    variant: 'tertiary',
+  },
+};
+
 const baseArgs: DataGridProps<Member> = {
   label: 'Gym members 2026',
   columns,
@@ -393,14 +402,6 @@ const baseArgs: DataGridProps<Member> = {
       icon: Plus,
     },
   },
-  noResultsConfig: {
-    title: 'No Results',
-    description: 'We couldn’t find a match for your search criteria.',
-    action: {
-      children: 'Try again',
-      variant: 'tertiary',
-    },
-  },
 };
 
 export const Full = (args: DataGridProps<Member>) => {
@@ -409,6 +410,7 @@ export const Full = (args: DataGridProps<Member>) => {
   return (
     <DataGrid
       {...args}
+      columns={columns}
       isLoading={isLoading}
       data={data}
       pagination={{
@@ -441,6 +443,7 @@ Full.args = {
   columns: buildColumnsWithFilters(),
   columnPickerConfig,
   mobileBreakpoint: 1280,
+  noResultsConfig,
   mobileConfig,
 };
 
@@ -489,7 +492,7 @@ export const NoResults = (args: DataGridProps<Member>) => {
   );
 };
 
-NoResults.args = baseArgs;
+NoResults.args = { ...baseArgs, noResultsConfig };
 NoResults.play = searchFn();
 
 export const WithSearchBar = (args: DataGridProps<Member>) => {
@@ -508,7 +511,7 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
   );
 };
 
-WithSearchBar.args = baseArgs;
+WithSearchBar.args = { ...baseArgs, noResultsConfig };
 
 export const WithFilters = (args: DataGridProps<Member>) => {
   const { isLoading, data, search } = useFakeMembersApi();
@@ -530,6 +533,7 @@ export const WithFilters = (args: DataGridProps<Member>) => {
 WithFilters.args = {
   ...baseArgs,
   columns: buildColumnsWithFilters(),
+  noResultsConfig,
 };
 
 const sortableColumnIds = [

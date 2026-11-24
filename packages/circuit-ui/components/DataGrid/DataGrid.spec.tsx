@@ -21,6 +21,11 @@ import {
 } from './fixtures.js';
 import type { MobileConfig } from './types.js';
 
+declare const process: {
+  env: { NODE_ENV: string };
+};
+
+
 vi.mock('../../hooks/useMedia/index.js');
 
 const mobileConfig = {
@@ -70,7 +75,6 @@ const defaultProps = {
   data: members.slice(0, 2),
   label: 'Members',
   formattingLocale: 'en-US',
-  noResultsConfig,
   noDataConfig,
 } satisfies DataGridProps<Member>;
 
@@ -183,13 +187,44 @@ describe('DataGrid', () => {
       expect(screen.getByText('No data')).toBeVisible();
     });
 
+    it('should throw an error when it has search and noResultsConfig is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />),
+      ).toThrow(
+        '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
+    it('should throw an error when it has filters and noResultsConfig is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(
+          <DataGrid
+            {...defaultProps}
+            filtersConfig={filtersConfig}
+            columns={columnsWithFilters}
+          />,
+        ),
+      ).toThrow(
+        '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
     it('should show the no results state when no results are found', async () => {
       const { rerender } = render(
         <DataGrid {...defaultProps} searchBarConfig={searchConfig} />,
       );
       changeSearch('ja');
       rerender(
-        <DataGrid {...defaultProps} searchBarConfig={searchConfig} data={[]} />,
+        <DataGrid
+          {...defaultProps}
+          searchBarConfig={searchConfig}
+          data={[]}
+          noResultsConfig={noResultsConfig}
+        />,
       );
       vi.runAllTimers();
       expect(screen.getByText(noResultsConfig.title)).toBeVisible();
@@ -209,7 +244,14 @@ describe('DataGrid', () => {
         />,
       );
       changeSearch('ja');
-      rerender(<DataGrid {...defaultProps} data={[]} />);
+      rerender(
+        <DataGrid
+          {...defaultProps}
+          searchBarConfig={searchConfig}
+          noResultsConfig={{ customScreen: <p>No results</p> }}
+          data={[]}
+        />,
+      );
       vi.runAllTimers();
       expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
 
