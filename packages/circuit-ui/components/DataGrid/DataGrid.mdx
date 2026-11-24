@@ -424,6 +424,8 @@ Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events an
 
 In responsive mode, the page size selector is omitted and `itemsPerPage` will be used as page size.
 
+If the number of pages is unknown, set `totalPages` to `-1` and provide a `unknownPageTotalLabel` to convey that to the user.
+
 <Story of={Stories.WithPagination} />
 
 ### Sorting

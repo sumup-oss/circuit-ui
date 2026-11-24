@@ -81,6 +81,31 @@ describe('Pagination', () => {
     expect(screen.getByText('2 of 5')).toBeVisible();
   });
 
+  it('should render with unknow page total', () => {
+    render(
+      <Pagination
+        {...defaultProps}
+        totalPages={-1}
+        unknownPageTotalLabel="Unknown"
+      />,
+    );
+
+    expect(screen.getByText('2 of Unknown')).toBeVisible();
+  });
+
+  it('should throw an error if totalPages is -1 and unknownPageTotalLabel is not provided', () => {
+    process.env.NODE_ENV = 'development';
+    const expectedError = new CircuitError(
+      'DataGrid Pagination',
+      'The `unknownPageTotalLabel` value must provided when total number of pages is known',
+    );
+
+    expect(() =>
+      render(<Pagination {...defaultProps} totalPages={-1} />),
+    ).toThrow(expectedError);
+    process.env.NODE_ENV = 'test';
+  });
+
   it('should disable the previous button on the first page', async () => {
     render(<Pagination {...defaultProps} currentPage={1} />);
 
