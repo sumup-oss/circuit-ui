@@ -221,7 +221,7 @@ export interface WithNoDataConfig {
 }
 
 export interface WithNoResultsConfig {
-  noResultsConfig: StateScreenConfig;
+  noResultsConfig?: StateScreenConfig;
 }
 
 export type BasicType =

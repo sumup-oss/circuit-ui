@@ -365,6 +365,18 @@ export function DataGrid<P>({
     );
   }
 
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV !== 'test' &&
+    (filterBarFiltersConfig || searchBarConfig) &&
+    !noResultsConfig
+  ) {
+    throw new CircuitError(
+      'DataGrid',
+      'The `noResultsConfig` is required when using the search or filter features.',
+    );
+  }
+
   const sortedColumn = sort && columns.find(({ id }) => id === sort.columnId);
   const sortAnnouncement =
     sortConfig && sort && sortedColumn
@@ -452,7 +464,7 @@ export function DataGrid<P>({
           )}
 
           <tbody>
-            {isEmptyResults && (
+            {isEmptyResults && noResultsConfig && (
               <tr>
                 <td colSpan={visibleColumns.length}>
                   <StateScreen
