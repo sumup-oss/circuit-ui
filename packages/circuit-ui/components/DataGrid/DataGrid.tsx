@@ -147,7 +147,9 @@ export function DataGrid<P>({
   const [activeFilters, setActiveFilters] = useState<FilterValues>(
     filtersConfig?.initialFilters ?? {},
   );
-  const [sort, setSort] = useState<SortValue>();
+  const [sort, setSort] = useState<SortValue | undefined>(
+    sortConfig?.initialSortValue,
+  );
   const [visibleColumns, setVisibleColumns] = useState(columns);
 
   useEffect(() => {

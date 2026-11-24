@@ -87,6 +87,7 @@ export type SortConfig = {
    * They apply to every sortable column.
    */
   sortLabels: SortLabels;
+  initialSortValue?: SortValue;
 };
 
 export interface WithSorting {

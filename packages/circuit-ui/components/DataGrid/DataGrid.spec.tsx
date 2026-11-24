@@ -658,6 +658,23 @@ describe('DataGrid', () => {
       expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     });
 
+    it('should render with initial sort state', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          columns={sortableColumns}
+          sortConfig={{
+            ...sortConfig,
+            initialSortValue: { columnId: 'age', direction: 'ascending' },
+          }}
+        />,
+      );
+      expect(screen.getByRole('columnheader', { name: 'Age' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
+    });
+
     it('should sort from the sheet instead of the headers in the responsive view', () => {
       (useMedia as Mock).mockReturnValue(true);
       render(
