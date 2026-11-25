@@ -440,6 +440,7 @@ export const Full = (args: DataGridProps<Member>) => {
       searchBarConfig={{
         label: 'Search everywhere...',
         clearLabel: 'Clear',
+        debounceDelay: 300,
         onSearch: (query) => search({ query, page: 1 }),
       }}
       sortConfig={{
@@ -504,6 +505,7 @@ export const NoResults = (args: DataGridProps<Member>) => {
         clearLabel: 'Clear',
         onSearch: (query) => search({ query }),
         initialSearchQuery: 'XX',
+        debounceDelay: 0,
       }}
     />
   );
@@ -521,6 +523,7 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
       searchBarConfig={{
         label: 'Search everywhere...',
         clearLabel: 'Clear',
+        debounceDelay: 300,
         onSearch: (query) => search({ query }),
       }}
     />

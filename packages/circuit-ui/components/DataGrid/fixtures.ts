@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
 
-const API_DELAY_MS = 1000;
+const API_DELAY_MS = 500;
 
 export type UseFakeMembersApiOptions = {
   initialPageSize?: number;
