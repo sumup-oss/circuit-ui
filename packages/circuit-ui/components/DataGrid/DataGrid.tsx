@@ -174,15 +174,17 @@ export function DataGrid<P>({
   const debouncedOnSearch = useMemo(
     () =>
       searchBarConfig?.onSearch
-        ? debounce(searchBarConfig.onSearch, 300)
+        ? debounce((query:string) => {
+          searchBarConfig.onSearch(query);
+          setSearchQuery(query);
+        }, 300)
         : undefined,
-    [searchBarConfig?.onSearch],
+    [searchBarConfig],
   );
 
   const onSearchChange = useCallback(
     (query: string) => {
       if (searchBarConfig) {
-        setSearchQuery(query);
         debouncedOnSearch?.(query);
       }
     },
@@ -395,18 +397,13 @@ export function DataGrid<P>({
     columnPickerConfig ||
     (isMobile && filterBarSortConfig);
 
+  const hasActiveSearch = searchQuery || Object.keys(activeFilters).length > 0;
+
   const isInitialLoadingState =
-    data.length === 0 &&
-    isLoading &&
-    !(searchQuery || Object.keys(activeFilters).length > 0);
-  const isEmptyState =
-    data.length === 0 &&
-    !isLoading &&
-    !(searchQuery || Object.keys(activeFilters).length > 0);
-  const isEmptyResults =
-    data.length === 0 &&
-    !isLoading &&
-    (searchQuery || Object.keys(activeFilters).length > 0);
+    data.length === 0 && isLoading && !hasActiveSearch;
+  const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
+  const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
+
 
   if (isEmptyState) {
     return (

@@ -155,7 +155,7 @@ export function useFakeMembersApi(
   // biome-ignore lint/correctness/useExhaustiveDependencies: we are watching filtersKey
   useEffect(() => {
     setIsLoading(true);
-    const timeoutId = window.setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       const filtered = filterMembers(filters, searchTerm);
       if (sort) {
         const direction = sort.direction === 'ascending' ? 1 : -1;

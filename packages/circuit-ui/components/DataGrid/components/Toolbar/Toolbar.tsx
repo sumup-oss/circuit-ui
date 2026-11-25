@@ -1,4 +1,11 @@
-import { memo, useCallback, useId, useState, type ChangeEvent } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import classes from './Toolbar.module.css';
 import { SearchInput } from '../../../SearchInput/index.js';
 import { ColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
@@ -61,12 +68,18 @@ const ToolbarComponent = <P,>({
   const filterCountId = useId();
   const { label: searchLabel, onSearch, clearLabel } = searchBarConfig ?? {};
   const [open, setOpen] = useState(false);
+  const [searchDraft, setSearchDraft] = useState(searchQuery);
   const [sortOpen, setSortOpen] = useState(false);
   const { filtersLabel } = useTranslations({}, translations);
   const activeFiltersCount = Object.keys(activeFilters).length;
 
+  useEffect(() => {
+    setSearchDraft(searchQuery);
+  }, [searchQuery]);
+
   const onChange = useCallback(
     ({ target: { value: searchTerm } }: ChangeEvent<HTMLInputElement>) => {
+      setSearchDraft(searchTerm);
       onSearch?.(searchTerm);
       // reset active filters if there are any
       if (filtersConfig && activeFiltersCount > 0) {
@@ -216,7 +229,7 @@ const ToolbarComponent = <P,>({
             onChange={onChange}
             className={classes.search}
             clearLabel={clearLabel}
-            value={searchQuery}
+            value={searchDraft}
             onClear={onClear}
           />
         )}

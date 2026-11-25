@@ -225,7 +225,9 @@ describe('DataGrid', () => {
           noResultsConfig={noResultsConfig}
         />,
       );
-      vi.runAllTimers();
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
       expect(screen.getByText(noResultsConfig.title)).toBeVisible();
       expect(screen.getByText(noResultsConfig.description)).toBeVisible();
       expect(
@@ -251,9 +253,10 @@ describe('DataGrid', () => {
           data={[]}
         />,
       );
-      vi.runAllTimers();
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
       expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
-
       expect(screen.getByText('No results')).toBeVisible();
     });
   });
