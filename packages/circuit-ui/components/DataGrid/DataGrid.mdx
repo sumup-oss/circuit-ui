@@ -598,6 +598,31 @@ noResultsConfig={{
 }}
 ```
 
+#### Error states
+
+The grid has no dedicated error state. When a request fails, and the grid is left with no data, it will render with empty data (`noDataConfig`) or empty search results (`noResultsConfig`) configs. Use those configs to tell users what went wrong.
+
+Use the `title` and `description` to explain that the records could not be loaded and what users can do next.
+Add an `action`, such as a retry button, so users can recover without leaving the grid.
+
+```tsx
+<DataGrid
+  noDataConfig={
+    isError
+      ? {
+          title: "Something went wrong",
+          description: "Check your connection and try again.",
+          illustration: "problems",
+          action: {
+            children: "Try again",
+            onClick: reloadMembers,
+          },
+        }
+      : noDataConfig
+  }
+/>
+```
+
 #### Loading
 
 Set `isLoading` while a request is in flight.
@@ -644,6 +669,10 @@ Interactive elements inside a cell (buttons, links, inputs) stay out of the tab 
 #### Sorting
 
 The grid announces the current sorting to assistive technology, such as "Sort by: Name, Ascending", using the `title` and `sortLabels` of the `sortConfig`.
+
+#### Pagination
+
+The grid announces the pagination details to assistive technology, by announcing the number of currently displayed rows, as well as the position of the current page relative to the total number of pages. Example: "15 items, page 2 of 10".
 
 #### Labeling interactive cell content
 
