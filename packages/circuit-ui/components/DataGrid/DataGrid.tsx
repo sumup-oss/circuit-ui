@@ -174,10 +174,10 @@ export function DataGrid<P>({
   const debouncedOnSearch = useMemo(
     () =>
       searchBarConfig?.onSearch
-        ? debounce((query:string) => {
-          searchBarConfig.onSearch(query);
-          setSearchQuery(query);
-        }, 300)
+        ? debounce((query: string) => {
+            searchBarConfig.onSearch(query);
+            setSearchQuery(query);
+          }, searchBarConfig?.debounceDelay ?? 0)
         : undefined,
     [searchBarConfig],
   );
@@ -403,7 +403,6 @@ export function DataGrid<P>({
     data.length === 0 && isLoading && !hasActiveSearch;
   const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
   const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
-
 
   if (isEmptyState) {
     return (

@@ -133,7 +133,15 @@ export type SearchBarConfig = {
    * Crucial for accessibility.
    */
   clearLabel: string;
+  /**
+   *  Presets the search box with a given search term.
+   */
   initialSearchQuery?: string;
+  /**
+   * Sets a debounce delay to invoking the `onSearch` callback
+   * @default 0
+   */
+  debounceDelay?: number;
 };
 
 export interface WithSearchBar {

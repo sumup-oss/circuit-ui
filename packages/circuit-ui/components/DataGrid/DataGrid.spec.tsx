@@ -41,6 +41,7 @@ const searchConfig = {
   label: 'Search',
   onSearch,
   clearLabel: 'Clear',
+  debounceDelay: 300,
 };
 const onFilter = vi.fn();
 
