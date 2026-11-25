@@ -515,7 +515,9 @@ export function DataGrid<P>({
           </tbody>
         </table>
       </div>
-      {pagination && data.length > 0 && <Pagination {...pagination} />}
+      {pagination && data.length > 0 && (
+        <Pagination {...pagination} count={data.length} />
+      )}
       <div
         role="status"
         aria-live="polite"

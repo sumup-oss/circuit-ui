@@ -9,6 +9,7 @@ import { useTranslations } from '../../../../hooks/useTranslations/useTranslatio
 import { translations } from './translations/index.js';
 import { CircuitError } from '../../../../util/errors.js';
 import { useMedia } from '../../../../hooks/useMedia/index.js';
+import { utilClasses } from '../../../../styles/utility.js';
 
 const DEFAULT_OPTIONS = [
   {
@@ -25,6 +26,11 @@ const DEFAULT_OPTIONS = [
   },
 ];
 
+export type PaginationProps = PaginationConfig & {
+  isLoading?: boolean;
+  count: number;
+};
+
 export function Pagination({
   currentPage = 1,
   itemsPerPage = 10,
@@ -37,8 +43,9 @@ export function Pagination({
   totalPages,
   options,
   isLoading,
-}: PaginationConfig & { isLoading?: boolean }) {
-  const { of } = useTranslations({}, translations);
+  count,
+}: PaginationProps) {
+  const { of, items, page } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
   const isValueInOptions = (options ?? DEFAULT_OPTIONS).some(
     (option) => option.value === itemsPerPage,
@@ -80,6 +87,8 @@ export function Pagination({
     onItemsPerPageChange(Number(event.target.value));
   };
 
+  const paginationAnnouncement = `${count} ${items} - ${page} ${currentPage} ${of} ${totalPages < 0 ? unknownPageTotalLabel : totalPages}`;
+
   return (
     <div className={classes.base}>
       <div className={classes.controls}>
@@ -101,7 +110,7 @@ export function Pagination({
         </Body>
       </div>
       <div className={classes.controls}>
-        <Body role="status" aria-live="polite" size="s" color="subtle">
+        <Body size="s" color="subtle">
           {currentPage} {of}{' '}
           {totalPages < 0 ? unknownPageTotalLabel : totalPages}
         </Body>
@@ -124,6 +133,13 @@ export function Pagination({
           {nextPageLabel}
         </IconButton>
       </div>
+      <span
+        className={utilClasses.hideVisually}
+        role="status"
+        aria-live="polite"
+      >
+        {paginationAnnouncement}
+      </span>
     </div>
   );
 }
