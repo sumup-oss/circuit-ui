@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { axe, render, screen, userEvent } from '../../../../util/test-utils.js';
 
-import { Pagination } from './Pagination.js';
-import type { PaginationConfig } from '../../types.js';
+import { Pagination, type PaginationProps } from './Pagination.js';
 import { CircuitError } from '../../../../util/errors.js';
 
 declare const process: {
@@ -20,9 +19,10 @@ const defaultProps = {
   nextPageLabel: 'Next page',
   previousPageLabel: 'Previous page',
   totalPages: 5,
+  count: 10,
   onPageChange,
   onItemsPerPageChange,
-} satisfies PaginationConfig;
+} satisfies PaginationProps;
 
 describe('Pagination', () => {
   beforeEach(() => {
@@ -60,6 +60,14 @@ describe('Pagination', () => {
     expect(screen.getAllByRole('option')).toHaveLength(options.length);
     expect(screen.getByRole('option', { name: '5' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: '15' })).toBeInTheDocument();
+  });
+
+  it('should announce pagination information', () => {
+    render(<Pagination {...defaultProps} />);
+    expect(screen.getByText('10 items - page 2 of 5')).toHaveAttribute(
+      'role',
+      'status',
+    );
   });
 
   it("should throw an error if itemsPerPage isn't one of the options", () => {
