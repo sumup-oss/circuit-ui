@@ -16,6 +16,7 @@ Calls a function when the escape key is pressed.
 function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
+  containers?: RefObject<HTMLElement | null> | RefObject<HTMLElement | null>[],
 ): void;
 ```
 
@@ -32,3 +33,9 @@ When multiple components use the hook at the same time, only the most recently a
 In the following example, a modal is opened from a side panel. Pressing the escape key closes the modal first and the side panel on the next key press. A modal with the `preventClose` prop blocks the escape key, so the side panel stays open as well.
 
 <Story of={SidePanelStories.WithModal} />
+
+### Focus
+
+Pass the refs of your component's elements, including the element that opens it, as `containers` to only call the callback while the focus is inside one of them. If the topmost component doesn't have focus, nothing is dismissed. Move the focus into the component when you open it.
+
+Omit `containers` for components that should be dismissable without having focus, such as tooltips that are shown on hover. An open tooltip is dismissed first, and the component beneath it on the next key press.

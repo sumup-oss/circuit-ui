@@ -13,13 +13,20 @@
  * limitations under the License.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 import { isEscape } from '../../util/key-codes.js';
 
 import { useLatest } from '../useLatest/useLatest.js';
 
-type Entry = { callback: { current: (event: KeyboardEvent) => void } };
+type Containers =
+  | RefObject<HTMLElement | null>
+  | RefObject<HTMLElement | null>[];
+
+type Entry = {
+  callback: { current: (event: KeyboardEvent) => void };
+  containers: { current: Containers | undefined };
+};
 
 /**
  * The active hooks in the order they were activated. Only the last one
@@ -28,12 +35,21 @@ type Entry = { callback: { current: (event: KeyboardEvent) => void } };
  */
 const stack: Entry[] = [];
 
+function isInside(event: KeyboardEvent, containers: Containers) {
+  const path = event.composedPath();
+  const refs = Array.isArray(containers) ? containers : [containers];
+  return refs.some((ref) => ref.current && path.includes(ref.current));
+}
+
 function handleKeyDown(event: KeyboardEvent) {
   if (!isEscape(event) || event.isComposing) {
     return;
   }
   const top = stack[stack.length - 1];
-  if (!top) {
+  if (
+    !top ||
+    (top.containers.current && !isInside(event, top.containers.current))
+  ) {
     return;
   }
   // Prevents native dialogs beneath the top entry from closing as well.
@@ -62,14 +78,20 @@ function unregister(entry: Entry) {
  * Calls a function when the escape key is pressed. When multiple components
  * are active, only the most recently activated one is called. Pass a no-op
  * callback to block the escape key from reaching the components beneath.
- * Deactivate it when not used to improve performance.
+ * Pass the component's elements as `containers` to only call the callback
+ * while the focus is inside one of them. Deactivate it when not used to improve performance.
  */
 export function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
+  containers?: Containers,
 ): void {
   const callbackRef = useLatest(callback);
-  const entry = useRef<Entry>({ callback: callbackRef });
+  const containersRef = useLatest(containers);
+  const entry = useRef<Entry>({
+    callback: callbackRef,
+    containers: containersRef,
+  });
 
   useEffect(() => {
     if (!active) {

@@ -344,9 +344,15 @@ export function Dialog(props: DialogProps) {
     }
   }, [handleDialogClose, preventEscapeKeyClose]);
 
+  // The elements that belong to the dialog, including its trigger
+  const containerRefs = preventOutsideClickRefs
+    ? // eslint-disable-next-line compat/compat
+      [dialogRef, preventOutsideClickRefs].flat()
+    : [dialogRef];
+
   // Dialogs that can't be closed with the escape key still register, so that
   // they block the escape key from closing the components beneath them.
-  useEscapeKey(handleEscapeKey, open);
+  useEscapeKey(handleEscapeKey, open, containerRefs);
 
   useEffect(
     () => () => {
@@ -387,13 +393,8 @@ export function Dialog(props: DialogProps) {
     handleDialogClose();
   }, [handleDialogClose]);
 
-  const useClickOutsideRefs = preventOutsideClickRefs
-    ? // eslint-disable-next-line compat/compat
-      [dialogRef, preventOutsideClickRefs].flat()
-    : [dialogRef];
-
   useClickOutside(
-    useClickOutsideRefs,
+    containerRefs,
     handleOutsideClick,
     open && !preventOutsideClickClose,
   );

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderHook, userEvent } from '../../util/test-utils.js';
 
@@ -86,5 +86,43 @@ describe('useEscapeKey', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(callback).not.toHaveBeenCalled();
+  });
+
+  describe('with containers', () => {
+    function createButton() {
+      const button = document.createElement('button');
+      document.body.appendChild(button);
+      return button;
+    }
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('should call the callback when the focus is inside a container', async () => {
+      const callback = vi.fn();
+      const button = createButton();
+      renderHook(() => useEscapeKey(callback, true, { current: button }));
+
+      button.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call any callback when the focus is outside the topmost one', async () => {
+      const first = vi.fn();
+      const second = vi.fn();
+      const inside = createButton();
+      const outside = createButton();
+      renderHook(() => useEscapeKey(first));
+      renderHook(() => useEscapeKey(second, true, [{ current: inside }]));
+
+      outside.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(first).not.toHaveBeenCalled();
+      expect(second).not.toHaveBeenCalled();
+    });
   });
 });
