@@ -22,6 +22,8 @@ export type { FileInputProps } from './components/FileInput/FileInput.js';
 // Data Grid
 export { DataGrid } from './components/DataGrid/DataGrid.js';
 export type { DataGridProps } from './components/DataGrid/DataGrid.js';
+export { DataGridPagination } from './components/DataGrid/components/Pagination/Pagination.js';
+export type { DataGridPaginationProps } from './components/DataGrid/components/Pagination/Pagination.js';
 
 export {
   booleanType,

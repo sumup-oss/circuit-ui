@@ -236,9 +236,11 @@ export type PaginationConfig = PaginationConfigBase &
 
 export interface WithPagination {
   /**
-   * Configuration properties for pagination
+   * Slot for the pagination controls. Pass the `DataGridPagination`
+   * component, which is only bundled when you import it.
+   * When omitted, the grid is not paginated.
    */
-  pagination?: PaginationConfig;
+  pagination?: ReactNode;
 }
 export type StateScreenConfig =
   | {
