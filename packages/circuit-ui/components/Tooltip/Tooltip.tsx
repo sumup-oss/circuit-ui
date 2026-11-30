@@ -123,7 +123,7 @@ export function Tooltip({
   const activeTooltipId = useStore($activeTooltipId);
   const tooltipId = useId();
   const arrowRef = useRef<HTMLDivElement>(null);
-  const [supportsPopover, setSupportsPopover] = useState(false);
+  const [supportsPopover, setSupportsPopover] = useState<boolean | null>(null);
 
   const state = getState(activeTooltipId, tooltipId);
   const ariaAttributeName =
@@ -257,6 +257,10 @@ export function Tooltip({
           state === State.initial ? style : { ...style, ...floatingStyles }
         }
         popover={supportsPopover ? 'manual' : undefined}
+        // Until the Popover API support is known, the closed tooltip would
+        // still be laid out and could make its container scrollable, which
+        // e.g. hijacks the initial focus of a parent dialog.
+        hidden={state !== State.initial && supportsPopover === null}
       >
         <div className={classes.content}>{label}</div>
         <div
