@@ -6,7 +6,6 @@ import type {
   Option,
 } from './types.js';
 import { Fragment, type PropsWithChildren, type ReactNode } from 'react';
-import { getInitialState } from '../Timestamp/TimestampService.js';
 import { QuickActions } from './components/DefaultComponents/QuickActions/QuickActions.js';
 import styles from './DataGrid.module.css';
 import { RowActions } from './components/DefaultComponents/RowActions/RowActions.js';
@@ -21,22 +20,13 @@ import {
   isStringArray,
   isStringOrNumber,
 } from '../../util/type-check.js';
-import { Temporal } from 'temporal-polyfill';
 import type { ClickEvent } from '../../types/events.js';
 import { CircuitError } from '../../util/errors.js';
 import { Checkmark, Close } from '@sumup-oss/icons';
+import { Timestamp } from '../Timestamp/index.js';
 
 function ListCellWrapper({ children }: PropsWithChildren) {
   return <div className={styles['list-cell-wrapper']}>{children}</div>;
-}
-
-export function isValidZonedDateTimeInput(value: string): boolean {
-  try {
-    Temporal.ZonedDateTime.from(value);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export function defaultFormatFn<P>(
@@ -53,18 +43,12 @@ export function defaultFormatFn<P>(
   }
 
   if (name === 'date') {
-    if (isString(value) && isValidZonedDateTimeInput(value)) {
-      return getInitialState({
-        datetime: value,
-        formattingLocale: locale,
-        formatStyle: 'short',
-        includeTime: false,
-        ...rest,
-      }).label;
+    if (isString(value)) {
+      return <Timestamp datetime={value} formattingLocale={locale} {...rest} />;
     }
     throw new CircuitError(
       'DataGrid',
-      'The date provided is not a valid ZonedDateTime date.',
+      'The date provided is not a date string.',
     );
   }
   if (name === 'number') {

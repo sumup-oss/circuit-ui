@@ -72,7 +72,7 @@ const columns: Column<Member>[] = [
   {
     id: 'dateOfBirth',
     label: 'Date of Birth',
-    type: { name: 'date' },
+    type: { name: 'date', formatStyle: 'short' },
   },
   {
     id: 'age',

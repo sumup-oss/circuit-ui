@@ -10,7 +10,6 @@ import {
   getAllFocusableElements,
   getListItemFragmentContent,
   isOptionArray,
-  isValidZonedDateTimeInput,
 } from './DataGridService.js';
 import type { ColumnType, MobileSlots, Option } from './types.js';
 import { members, columns, type Member } from './fixtures.js';
@@ -48,32 +47,6 @@ describe('DataGridService', () => {
       },
     ])('should return false for $value', ({ value }) => {
       expect(isOptionArray(value)).toBe(false);
-    });
-  });
-
-  describe('isValidZonedDateTimeInput', () => {
-    it.each([
-      '2020-01-01T00:00+01:00[Europe/Berlin]',
-      '2020-03-15T10:00:00+01:00[Europe/Berlin]',
-      '2020-01-01T00:00:00Z[UTC]',
-      '2020-01-01T00:00:00+00:00[UTC]',
-    ])('should return true for %s', (value) => {
-      const actual = isValidZonedDateTimeInput(value);
-      expect(actual).toBe(true);
-    });
-
-    it.each([
-      '',
-      'invalid',
-      'not-a-date',
-      '2020-01-01',
-      '2020-01-01T00:00:00',
-      '2020-01-01T00:00:00Z',
-      '2020-13-01T00:00+01:00[Europe/Berlin]',
-      '2020-01-32T00:00+01:00[Europe/Berlin]',
-    ])('should return false for %s', (value) => {
-      const actual = isValidZonedDateTimeInput(value);
-      expect(actual).toBe(false);
     });
   });
 
@@ -211,22 +184,22 @@ describe('DataGridService', () => {
         );
 
         renderResult(result);
-        expect(screen.getByTestId('result').textContent).toBe(
+        expect(screen.getByRole('time').textContent).toBe(
           'January 1, 2020 at 12:00 AM',
         );
       });
 
-      it('should throw CircuitError for an invalid date', () => {
+      it('should throw CircuitError for a non string date', () => {
         const expectedError = new CircuitError(
           'DataGrid',
-          'The date provided is not a valid ZonedDateTime date.',
+          'The date provided is not a date string.',
         );
 
         expect(() =>
           defaultFormatFn(
             { name: 'date' },
             row,
-            'invalidDate',
+            ['invalidDate'],
             locale,
             uniqueId,
           ),
