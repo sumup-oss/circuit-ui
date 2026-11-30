@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { axe, render, screen, userEvent } from '../../../../util/test-utils.js';
 
-import { Pagination, type PaginationProps } from './Pagination.js';
+import { DataGridContext } from '../../DataGridContext.js';
+import {
+  DataGridPagination,
+  type DataGridPaginationProps,
+} from './Pagination.js';
 import { CircuitError } from '../../../../util/errors.js';
 
 declare const process: {
@@ -19,14 +23,45 @@ const defaultProps = {
   nextPageLabel: 'Next page',
   previousPageLabel: 'Previous page',
   totalPages: 5,
-  count: 10,
   onPageChange,
   onPageSizeChange,
-} satisfies PaginationProps;
+} satisfies DataGridPaginationProps;
 
-describe('Pagination', () => {
+const Pagination = ({
+  count = 10,
+  ...props
+}: DataGridPaginationProps & { count?: number }) => (
+  <DataGridContext.Provider value={{ count }}>
+    <DataGridPagination {...props} />
+  </DataGridContext.Provider>
+);
+
+describe('DataGridPagination', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('should render nothing when the grid has no rows', () => {
+    const { container } = render(<Pagination {...defaultProps} count={0} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('should throw an error when rendered outside the grid', () => {
+    const expectedError = new CircuitError(
+      'DataGridPagination',
+      'The component must be rendered inside the DataGrid, as its `pagination` slot.',
+    );
+
+    expect(() => render(<DataGridPagination {...defaultProps} />)).toThrow(
+      expectedError,
+    );
+  });
+
+  it('should announce the number of rows of the grid', () => {
+    render(<Pagination {...defaultProps} count={3} />);
+
+    expect(screen.getByText('3 items - page 2 of 5')).toBeInTheDocument();
   });
 
   it('should render the items per page selector', () => {

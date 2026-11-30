@@ -416,32 +416,38 @@ Filters are configured on both column and component levels:
 
 ### Pagination
 
-Pass a `pagination` object to add pagination capabilities to the grid.
+Pagination is a slot. Pass the `DataGridPagination` component to the grid's `pagination` prop to add pagination capabilities.
 By default, the grid will show 10 items per page, and have `10`, `25` and `50` as page size options.
+
 If the value of `pageSize` is not in the option set, the component will throw an error in development time.
 
 Use `onPageChange` and `onPageSizeChange` to respond to navigation events and update `currentPage` and `pageSize` respectively, and the set of visible data.
 
 ```tsx
+import { DataGrid, DataGridPagination } from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   {...props}
-  pagination={{
-    total: 10,
-    pageSize: 20,
-    nextPageLabel: "Next page",
-    previousPageLabel: "Previous page",
-    pageSizeLabel: "Items per page",
-    currentPage: 1,
-    onPageChange: updateCurrentPage,
-    onPageSizeChange: updateItemsPerPage,
-    options: [
-      { label: "10", value: 10 },
-      { label: "20", value: 20 },
-      { label: "50", value: 50 },
-      { label: "100", value: 100 },
-    ],
-  }}
-/>
+  loadingRowCount={20}
+  pagination={
+    <DataGridPagination
+      totalPages={10}
+      pageSize={20}
+      nextPageLabel="Next page"
+      previousPageLabel="Previous page"
+      pageSizeLabel="Items per page"
+      currentPage={1}
+      onPageChange={updateCurrentPage}
+      onPageSizeChange={updateItemsPerPage}
+      options={[
+        { label: "10", value: 10 },
+        { label: "20", value: 20 },
+        { label: "50", value: 50 },
+        { label: "100", value: 100 },
+      ]}
+    />
+  }
+/>;
 ```
 
 In responsive mode, the page size selector is omitted and the passed `pageSize` value will be used as page size.
@@ -658,6 +664,7 @@ The grid exposes `aria-busy` and is inert for the duration of the request, so ce
 Filters, pagination and the search field are disabled.
 
 On the first load, when `data` is empty and there is no search query or active filter, the body shows skeleton rows that follow the column layout.
+While the first batch of data loads, the grid shows placeholder rows. Pass a value to `loadingRowCount` to display as many placeholders as rows will be loaded (default is 10) or set it to the defined page size when used with [pagination](#pagination).
 
 <Story of={Stories.InitialLoad} />
 

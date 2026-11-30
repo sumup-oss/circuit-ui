@@ -10,7 +10,7 @@ export interface SkeletonGridProps<P> {
   /**
    * The number of skeleton rows to render.
    */
-  pageSize?: number;
+  pageSize: number;
   /**
    * The number of skeleton columns to render.
    */
@@ -20,7 +20,7 @@ export interface SkeletonGridProps<P> {
 }
 
 const SkeletonGridComponent = <P,>({
-  pageSize = 10,
+  pageSize,
   columns,
   gridId,
   isMobile,

@@ -10,6 +10,7 @@ import {
   textType,
 } from './columns/index.js';
 import { DataGrid, type DataGridProps } from './DataGrid.js';
+import { DataGridPagination } from './components/Pagination/Pagination.js';
 import type { Column, SortValue } from './types.js';
 import {
   Close,
@@ -425,16 +426,7 @@ export const Full = (args: DataGridProps<Member>) => {
       {...args}
       isLoading={isLoading}
       data={data}
-      pagination={{
-        totalPages: pagination.total,
-        pageSize: pagination.size,
-        nextPageLabel: 'Next page',
-        previousPageLabel: 'Previous page',
-        pageSizeLabel: 'Items per page',
-        currentPage: pagination.currentPage,
-        onPageChange: (page) => search({ page }),
-        onPageSizeChange: (size) => search({ page: 1, size }),
-      }}
+      loadingRowCount={pagination.size}
       filtersConfig={{
         onFilter: (filters, query) => search({ filters, query }),
         clearAllLabel: 'Clear all',
@@ -452,6 +444,18 @@ export const Full = (args: DataGridProps<Member>) => {
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
       }}
+      pagination={
+        <DataGridPagination
+          totalPages={pagination.total}
+          pageSize={pagination.size}
+          nextPageLabel="Next page"
+          previousPageLabel="Previous page"
+          pageSizeLabel="Items per page"
+          currentPage={pagination.currentPage}
+          onPageChange={(page) => search({ page })}
+          onPageSizeChange={(size) => search({ page: 1, size })}
+        />
+      }
     />
   );
 };
@@ -646,16 +650,19 @@ export const WithPagination = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      pagination={{
-        totalPages: pagination.total,
-        pageSize: pagination.size,
-        nextPageLabel: 'Next page',
-        previousPageLabel: 'Previous page',
-        pageSizeLabel: 'Items per page',
-        currentPage: pagination.currentPage,
-        onPageChange: (page) => search({ page }),
-        onPageSizeChange: (size) => search({ page: 1, size }),
-      }}
+      loadingRowCount={pagination.size}
+      pagination={
+        <DataGridPagination
+          totalPages={pagination.total}
+          pageSize={pagination.size}
+          nextPageLabel="Next page"
+          previousPageLabel="Previous page"
+          pageSizeLabel="Items per page"
+          currentPage={pagination.currentPage}
+          onPageChange={(page) => search({ page })}
+          onPageSizeChange={(size) => search({ page: 1, size })}
+        />
+      }
     />
   );
 };

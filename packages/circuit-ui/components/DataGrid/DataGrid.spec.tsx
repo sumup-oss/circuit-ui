@@ -13,6 +13,7 @@ import {
 import { useMedia } from '../../hooks/useMedia/index.js';
 
 import { DataGrid, type DataGridProps } from './DataGrid.js';
+import { DataGridPagination } from './components/Pagination/Pagination.js';
 import {
   columns,
   columnsWithFilters,
@@ -154,6 +155,12 @@ describe('DataGrid', () => {
       expect(grid).toHaveAttribute('aria-busy', 'true');
       expect(screen.getAllByRole('row').length).toBe(11);
       expect(screen.getAllByTestId('skeleton-row').length).toBe(10);
+    });
+    it('should initially load with the given number of skeleton rows', () => {
+      render(
+        <DataGrid {...defaultProps} data={[]} isLoading loadingRowCount={25} />,
+      );
+      expect(screen.getAllByTestId('skeleton-row').length).toBe(25);
     });
     it('should show the no data state when no data is present', () => {
       render(<DataGrid {...defaultProps} data={[]} />);
@@ -550,7 +557,11 @@ describe('DataGrid', () => {
     };
     it('should not render the pagination when there is no data', () => {
       render(
-        <DataGrid {...defaultProps} pagination={paginationConfig} data={[]} />,
+        <DataGrid
+          {...defaultProps}
+          pagination={<DataGridPagination {...paginationConfig} />}
+          data={[]}
+        />,
       );
       expect(
         screen.queryByRole('combobox', {
@@ -568,8 +579,13 @@ describe('DataGrid', () => {
         }),
       ).not.toBeInTheDocument();
     });
-    it('should render the Pagination a pagination config is provided', () => {
-      render(<DataGrid {...defaultProps} pagination={paginationConfig} />);
+    it('should render the pagination when it is passed to the slot', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          pagination={<DataGridPagination {...paginationConfig} />}
+        />,
+      );
       expect(
         screen.getByRole('combobox', {
           name: paginationConfig.pageSizeLabel,

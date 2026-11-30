@@ -48,12 +48,12 @@ import { Toolbar } from './components/Toolbar/Toolbar.js';
 import { getFilterKind } from './components/Toolbar/components/Filters/Filter/FilterService.js';
 import { CircuitError } from '../../util/errors.js';
 import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
-import { Pagination } from './components/Pagination/Pagination.js';
 import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
 import { isStringArray } from '../../util/type-check.js';
+import { DataGridContext } from './DataGridContext.js';
 
 export interface DataGridProps<P>
   extends WithPagination,
@@ -104,6 +104,12 @@ export interface DataGridProps<P>
    */
   isLoading?: boolean;
   /**
+   * The number of placeholder rows displayed while the first batch of data
+   * loads. Set it to the page size of the pagination.
+   * @default 10
+   */
+  loadingRowCount?: number;
+  /**
    * One or more [IETF BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag)
    * locale identifiers such as `'de-DE'` or `['GB', 'en-US']`.
    * When passing an array, the first supported locale is used.
@@ -135,6 +141,7 @@ export function DataGrid<P>({
   sortConfig,
   columnPickerConfig,
   pagination,
+  loadingRowCount = 10,
   isLoading = false,
   noDataConfig,
   noResultsConfig,
@@ -446,109 +453,113 @@ export function DataGrid<P>({
 
   const gridRefs = useMemo(() => applyMultipleRefs(ref, internalRef), [ref]);
 
+  const contextValue = useMemo(() => ({ count: data.length }), [data.length]);
+
   if (isEmptyState) {
     return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
   }
 
   return (
-    <div className={classes.wrapper}>
-      {showToolbar && (
-        <Toolbar
-          isLoading={isLoading}
-          searchBarConfig={
-            searchBarConfig
-              ? { ...searchBarConfig, onSearch: onSearchChange }
-              : undefined
-          }
-          onVisibleColumnChange={onVisibleColumnChange}
-          columns={columns}
-          visibleColumns={visibleColumns}
-          isMobile={isMobile}
-          activeFilters={activeFilters}
-          filtersConfig={toolBarFiltersConfig}
-          searchQuery={searchQuery}
-          columnPickerConfig={columnPickerConfig}
-          sortConfig={filterBarSortConfig}
-          sort={sort}
-        />
-      )}
-      <div className={classes.table}>
-        {isEmptyResults && noResultsConfig ? (
-          <StateScreen
+    <DataGridContext.Provider value={contextValue}>
+      <div className={classes.wrapper}>
+        {showToolbar && (
+          <Toolbar
             isLoading={isLoading}
+            searchBarConfig={
+              searchBarConfig
+                ? { ...searchBarConfig, onSearch: onSearchChange }
+                : undefined
+            }
+            onVisibleColumnChange={onVisibleColumnChange}
+            columns={columns}
+            visibleColumns={visibleColumns}
             isMobile={isMobile}
-            type="no-results"
-            {...noResultsConfig}
+            activeFilters={activeFilters}
+            filtersConfig={toolBarFiltersConfig}
+            searchQuery={searchQuery}
+            columnPickerConfig={columnPickerConfig}
+            sortConfig={filterBarSortConfig}
+            sort={sort}
           />
-        ) : (
-          <table
-            ref={gridRefs}
-            className={clsx(
-              classes.base,
-              isMobileView && classes['mobile-view'],
-              isLoading && classes.loading,
-              className,
-            )}
-            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
-            role="grid"
-            inert={isLoading}
-            aria-busy={isLoading}
-            {...props}
-          >
-            <caption className={utilClasses.hideVisually}>{label}</caption>
-            {!isMobileView && (
-              <TableHeader
-                columns={visibleColumns}
-                sort={sort}
-                onSortChange={sortConfig ? onSortChange : undefined}
-              />
-            )}
-
-            <tbody>
-              {showSkeletons ? (
-                <SkeletonGrid
-                  gridId={gridId}
-                  isMobile={isMobileView}
-                  pageSize={pagination?.pageSize}
-                  columns={visibleColumns}
-                />
-              ) : (
-                data.map((value, index) =>
-                  isMobileView ? (
-                    <MobileRow
-                      columns={columns}
-                      formattingLocale={formattingLocale}
-                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                      rowIndex={index}
-                      rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                      data={value}
-                      mobileConfig={mobileConfig}
-                    />
-                  ) : (
-                    <Row
-                      rowIndex={index}
-                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                      columns={visibleColumns}
-                      formattingLocale={formattingLocale}
-                      data={value}
-                    />
-                  ),
-                )
-              )}
-            </tbody>
-          </table>
         )}
+        <div className={classes.table}>
+          {isEmptyResults && noResultsConfig ? (
+            <StateScreen
+              isLoading={isLoading}
+              isMobile={isMobile}
+              type="no-results"
+              {...noResultsConfig}
+            />
+          ) : (
+            <table
+              ref={gridRefs}
+              className={clsx(
+                classes.base,
+                isMobileView && classes['mobile-view'],
+                isLoading && classes.loading,
+                className,
+              )}
+              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
+              role="grid"
+              inert={isLoading}
+              aria-busy={isLoading}
+              {...props}
+            >
+              <caption className={utilClasses.hideVisually}>{label}</caption>
+              {!isMobileView && (
+                <TableHeader
+                  columns={visibleColumns}
+                  sort={sort}
+                  onSortChange={sortConfig ? onSortChange : undefined}
+                />
+              )}
+
+              <tbody>
+                {showSkeletons ? (
+                  <SkeletonGrid
+                    gridId={gridId}
+                    isMobile={isMobileView}
+                    pageSize={loadingRowCount}
+                    columns={visibleColumns}
+                  />
+                ) : (
+                  data.map((value, index) =>
+                    isMobileView ? (
+                      <MobileRow
+                        columns={columns}
+                        formattingLocale={formattingLocale}
+                        key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                        rowIndex={index}
+                        rowId={
+                          getRowId ? getRowId(value) : `${gridId}-${index}`
+                        }
+                        data={value}
+                        mobileConfig={mobileConfig}
+                      />
+                    ) : (
+                      <Row
+                        rowIndex={index}
+                        key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                        columns={visibleColumns}
+                        formattingLocale={formattingLocale}
+                        data={value}
+                      />
+                    ),
+                  )
+                )}
+              </tbody>
+            </table>
+          )}
+        </div>
+        {pagination}
+        <div
+          role="status"
+          aria-live="polite"
+          className={utilClasses.hideVisually}
+        >
+          {sortAnnouncement}
+        </div>
       </div>
-      {pagination && data.length > 0 && (
-        <Pagination {...pagination} isLoading={isLoading} count={data.length} />
-      )}
-      <div
-        role="status"
-        aria-live="polite"
-        className={utilClasses.hideVisually}
-      >
-        {sortAnnouncement}
-      </div>
-    </div>
+    </DataGridContext.Provider>
   );
 }
