@@ -2,7 +2,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useState,
   type ChangeEvent,
@@ -19,20 +18,12 @@ import type {
   SortConfig,
 } from '../../types.js';
 import { clsx } from '../../../../styles/clsx.js';
-import { Filter as FilterIcon, Refresh, Sort } from '@sumup-oss/icons';
+import { Sort } from '@sumup-oss/icons';
 import { TriggerButton } from './components/TriggerButton/TriggerButton.js';
-import { useTranslations } from '../../../../hooks/useTranslations/useTranslations.js';
-import { translations } from './translations/index.js';
-import { Status } from '../../../Status/index.js';
-import type { FilterValue } from './components/Filters/Filter/types.js';
-import { Filter } from './components/Filters/Filter/index.js';
-import { Button } from '../../../Button/index.js';
-import {
-  FilterSheet,
-  type FilterValues,
-} from './components/Filters/FilterSheet/index.js';
+import { Filters } from './components/Filters/Filters.js';
 import { SortSheet } from './components/SortSheet/index.js';
 import { debounce } from '../../../../util/helpers.js';
+import type { FilterValues } from './components/Filters/Filter/types.js';
 
 export interface ToolbarProps<P>
   extends WithColumnPicker,
@@ -62,18 +53,14 @@ const ToolbarComponent = <P,>({
   sort,
   isLoading,
 }: ToolbarProps<P>) => {
-  const filterCountId = useId();
   const {
     label: searchLabel,
     onSearch,
     clearLabel,
     debounceDelay,
   } = searchBarConfig ?? {};
-  const [open, setOpen] = useState(false);
   const [searchDraft, setSearchDraft] = useState(searchQuery);
   const [sortOpen, setSortOpen] = useState(false);
-  const { filtersLabel } = useTranslations({}, translations);
-  const activeFiltersCount = Object.keys(activeFilters).length;
 
   useEffect(() => {
     setSearchDraft(searchQuery);
@@ -106,34 +93,6 @@ const ToolbarComponent = <P,>({
     onSearch?.('');
   }, [debouncedOnSearch, onSearch]);
 
-  const onFilterChange = (column: string, filter?: FilterValue) => {
-    const newValue = { ...activeFilters };
-    if (filter === undefined) {
-      delete newValue[column];
-    } else {
-      newValue[column] = filter;
-    }
-    if (searchBarConfig) {
-      filtersConfig?.onFilter(newValue, searchQuery);
-      return;
-    }
-    filtersConfig?.onFilter(newValue);
-  };
-
-  function onMobileFiltersChange(value: FilterValues) {
-    if (searchBarConfig) {
-      filtersConfig?.onFilter(value, searchQuery);
-      return;
-    }
-    filtersConfig?.onFilter?.(value);
-  }
-  function clearAllFilters() {
-    if (searchBarConfig) {
-      filtersConfig?.onFilter({}, searchQuery);
-      return;
-    }
-    filtersConfig?.onFilter?.({});
-  }
   return (
     <div
       role="toolbar"
@@ -145,75 +104,18 @@ const ToolbarComponent = <P,>({
           classes['flex-end'],
       )}
     >
-      {!isMobile && filtersConfig && (
-        <div className={classes['filters-wrapper']}>
-          <div className={classes.filters}>
-            {columns.map(({ type, id, filter, label, filterConfig }) => (
-              <Filter
-                disabled={isLoading}
-                key={`${id}-filter`}
-                labels={filterConfig?.labels}
-                applyFilterLabel={filtersConfig.applyFilterLabel}
-                clearFilterLabel={filtersConfig.clearFilterLabel}
-                column={{ type, label, filter }}
-                value={activeFilters[id]}
-                variant="popover"
-                onChange={(filterValue) => onFilterChange(id, filterValue)}
-              />
-            ))}
-          </div>
-          {activeFiltersCount > 0 && (
-            <Button
-              icon={Refresh}
-              disabled={isLoading}
-              onClick={clearAllFilters}
-              className={classes['clear-button']}
-              size="s"
-              variant="tertiary"
-            >
-              {filtersConfig.clearAllLabel}
-            </Button>
-          )}
-        </div>
+      {filtersConfig && (
+        <Filters
+          isMobile={isMobile}
+          columns={columns}
+          activeFilters={activeFilters}
+          filtersConfig={filtersConfig}
+          searchBarConfig={searchBarConfig}
+          searchQuery={searchQuery}
+          isLoading={isLoading}
+        />
       )}
       <div className={classes.tools}>
-        {isMobile && (
-          <div className={classes.wrapper}>
-            {activeFiltersCount > 0 && (
-              <Status
-                aria-hidden
-                id={filterCountId}
-                className={classes.dot}
-                variant="dot"
-                color="special"
-              >
-                {`${activeFiltersCount} ${filtersLabel}`}
-              </Status>
-            )}
-            {filtersConfig && (
-              <>
-                <TriggerButton
-                  disabled={isLoading}
-                  icon={FilterIcon}
-                  onClick={() => setOpen(true)}
-                  aria-describedby={filterCountId}
-                >
-                  {filtersLabel}
-                </TriggerButton>
-                <FilterSheet
-                  open={open}
-                  onClose={() => setOpen(false)}
-                  columns={columns}
-                  values={activeFilters}
-                  onApply={onMobileFiltersChange}
-                  title={filtersLabel}
-                  clearAllButtonLabel={filtersConfig.clearAllLabel}
-                  applyButtonLabel={filtersConfig.applyFilterLabel}
-                />
-              </>
-            )}
-          </div>
-        )}
         {isMobile && sortConfig && (
           <>
             <TriggerButton

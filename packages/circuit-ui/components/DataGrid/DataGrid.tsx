@@ -47,7 +47,7 @@ import { utilClasses } from '../../styles/utility.js';
 import { Toolbar } from './components/Toolbar/Toolbar.js';
 import { getFilterKind } from './components/Toolbar/components/Filters/Filter/FilterService.js';
 import { CircuitError } from '../../util/errors.js';
-import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
+import type { FilterValues } from './components/Toolbar/components/Filters/Filter/types.js';
 import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
