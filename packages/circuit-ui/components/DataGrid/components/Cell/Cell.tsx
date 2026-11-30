@@ -1,7 +1,8 @@
 import {
   type FocusEventHandler,
-  type HTMLAttributes,
   memo,
+  type TdHTMLAttributes,
+  type ThHTMLAttributes,
   useCallback,
   useEffect,
   useRef,
@@ -11,7 +12,8 @@ import { clsx } from '../../../../styles/clsx.js';
 import { getAllFocusableElements } from '../../DataGridService.js';
 
 export interface CellProps
-  extends HTMLAttributes<HTMLTableCellElement | HTMLTableHeaderCellElement> {
+  extends TdHTMLAttributes<HTMLTableCellElement>,
+    ThHTMLAttributes<HTMLTableCellElement> {
   as?: 'td' | 'th';
 }
 

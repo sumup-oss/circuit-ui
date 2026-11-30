@@ -81,6 +81,7 @@ const columns: Column<Member>[] = [
   },
   {
     id: 'subscriptionPrice',
+    width: 200,
     getValue: ({ subscription }: Member) => subscription.price,
     type: {
       name: 'number',
@@ -423,13 +424,13 @@ export const Full = (args: DataGridProps<Member>) => {
       data={data}
       pagination={{
         totalPages: pagination.total,
-        itemsPerPage: pagination.size,
+        pageSize: pagination.size,
         nextPageLabel: 'Next page',
         previousPageLabel: 'Previous page',
-        itemsPerPageLabel: 'Items per page',
+        pageSizeLabel: 'Items per page',
         currentPage: pagination.currentPage,
         onPageChange: (page) => search({ page }),
-        onItemsPerPageChange: (size) => search({ page: 1, size }),
+        onPageSizeChange: (size) => search({ page: 1, size }),
       }}
       filtersConfig={{
         onFilter: (filters, query) => search({ filters, query }),
@@ -644,13 +645,13 @@ export const WithPagination = (args: DataGridProps<Member>) => {
       isLoading={isLoading}
       pagination={{
         totalPages: pagination.total,
-        itemsPerPage: pagination.size,
+        pageSize: pagination.size,
         nextPageLabel: 'Next page',
         previousPageLabel: 'Previous page',
-        itemsPerPageLabel: 'Items per page',
+        pageSizeLabel: 'Items per page',
         currentPage: pagination.currentPage,
         onPageChange: (page) => search({ page }),
-        onItemsPerPageChange: (size) => search({ page: 1, size }),
+        onPageSizeChange: (size) => search({ page: 1, size }),
       }}
     />
   );

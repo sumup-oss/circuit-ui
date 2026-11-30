@@ -29,11 +29,7 @@ const defaultProps = {
 } satisfies TableHeaderProps<Data>;
 
 function renderTableHeader(ui: ReactElement) {
-  return render(
-    <table>
-      <thead>{ui}</thead>
-    </table>,
-  );
+  return render(<table>{ui}</table>);
 }
 
 describe('TableHeader', () => {
@@ -48,11 +44,12 @@ describe('TableHeader', () => {
     expect(screen.getByRole('columnheader', { name: 'Age' })).toBeVisible();
   });
 
-  it('should initially set tabIndex to 0 on the first th', () => {
+  it('should initially set tabIndex to -1 on all th elements', () => {
     renderTableHeader(<TableHeader {...defaultProps} />);
     const headers = screen.getAllByRole('columnheader');
-    expect(headers[0]).toHaveAttribute('tabIndex', '0');
-    expect(headers[1]).toHaveAttribute('tabIndex', '-1');
+    headers.forEach((header) => {
+      expect(header.getAttribute('tabindex')).toBe('-1');
+    });
   });
 
   it('should hide the label of the row-actions column visually', () => {

@@ -67,12 +67,18 @@ export interface DataGridProps<P>
     WithColumnPicker {
   /**
    * The columns to display, in order. Each column defines its header label,
-   * data type, and how to read and render the cell value from a row.
+   * data type, and how to read and render the cell value from a record.
    */
   columns: Column<P>[];
   /**
-   * The rows of the grid, one object per row. Columns use this data to
-   * render their cell values.
+   * The table's caption.
+   * Captions help screen reader users understand what the table is about
+   * and decide if they want to read it.
+   */
+  label: string;
+  /**
+   * The data to be displayed.
+   * Columns use this data to render the content of each cell.
    */
   data: P[];
   /**
@@ -81,26 +87,21 @@ export interface DataGridProps<P>
    */
   getRowId?: (row: P) => string;
   /**
-   * Label to be used as the table's caption.
-   * Captions help screen reader users understand what the table is about
-   * and decide if they want to read it.
-   */
-  label: string;
-  /**
-   * Configuration for the mobile layout. When provided, the grid renders as
-   * a list of items on viewports at or below `mobileBreakpoint`. Use `slots`
+   * Configuration for the responsive mobile layout.
+   * When provided, the grid renders with single-cell rows
+   * on viewports at or below `mobileBreakpoint`. Use `slots`
    * to map column ids to the list item's content areas.
-   * If omitted, the grid is displayed as a table on all viewports.
+   * If omitted, the grid is displayed fully on all viewports.
    */
   mobileConfig?: MobileConfig<P>;
   /**
-   * The maximum viewport width (in pixels) at which the mobile layout is
-   * used. Only applies when `mobileConfig` is provided.
+   * The maximum viewport width (in pixels) at which the responsive layout is
+   * used, and filters and sorting are reduced to button controls.
    * @default 768
    */
   mobileBreakpoint?: number;
   /**
-   * Whether the component is fetching data.
+   * Whether data is being fetched.
    */
   isLoading?: boolean;
   /**
@@ -121,7 +122,7 @@ export interface DataGridProps<P>
  * edit, and act on records directly within the table.
  */
 export function DataGrid<P>({
-  data = [],
+  data,
   columns,
   getRowId,
   className,
@@ -151,6 +152,7 @@ export function DataGrid<P>({
     sortConfig?.initialSortValue,
   );
   const [visibleColumns, setVisibleColumns] = useState(columns);
+  const lastActiveCell = useRef<number[]>([]);
 
   useEffect(() => {
     const storedColumns = sessionStorage
@@ -217,38 +219,51 @@ export function DataGrid<P>({
     [sortConfig],
   );
 
-  const handleClickEvent = useCallback((event: MouseEvent) => {
-    const table = internalRef.current;
-    const target = (event.target as HTMLTableCellElement).closest('th, td');
-    if (!target || !table) {
-      return;
-    }
-    const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
-    const currentX = Number(activeCell?.getAttribute('data-x'));
-    const currentY = Number(activeCell?.getAttribute('data-y'));
-    const newX = Number(target?.getAttribute('data-x'));
-    const newY = Number(target?.getAttribute('data-y'));
-    if (newX !== currentX || newY !== currentY) {
-      const newActiveCell = table.querySelector(
-        `[data-x="${newX}"][data-y="${newY}"]`,
-      ) as HTMLTableCellElement;
-
-      activeCell?.setAttribute('tabindex', '-1');
-      newActiveCell?.setAttribute('tabindex', '0');
-      if (!newActiveCell.contains(document.activeElement)) {
-        newActiveCell?.focus();
-      }
-    }
-  }, []);
-
-  const handleKeyboardEvent = useCallback(
-    (event: KeyboardEvent) => {
+  const updateActiveCell = useCallback(
+    (newX: number, newY: number, focus: boolean, bypass?: boolean) => {
       const table = internalRef.current;
       if (!table) {
         return;
       }
+      const [currentX, currentY] = lastActiveCell.current;
+      if (newX !== currentX || newY !== currentY || bypass) {
+        const newActiveCell = table.querySelector(
+          `[data-x="${newX}"][data-y="${newY}"]`,
+        ) as HTMLTableCellElement;
+        lastActiveCell.current = [newX, newY];
+        const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
+
+        activeCell?.setAttribute('tabindex', '-1');
+        newActiveCell?.setAttribute('tabindex', '0');
+        if (focus && !newActiveCell.contains(document.activeElement)) {
+          newActiveCell?.focus();
+        }
+      }
+    },
+    [],
+  );
+
+  const handleClickEvent = useCallback(
+    (event: MouseEvent) => {
+      const target = (event.target as HTMLTableCellElement).closest('th, td');
+      if (!target) {
+        return;
+      }
+      const newX = Number(target?.getAttribute('data-x'));
+      const newY = Number(target?.getAttribute('data-y'));
+
+      updateActiveCell(newX, newY, true);
+    },
+    [updateActiveCell],
+  );
+
+  const handleKeyboardEvent = useCallback(
+    (event: KeyboardEvent) => {
       const totalRows = isMobileView ? data.length - 1 : data.length;
-      const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
+      const activeCell = (event.target as HTMLTableCellElement).closest(
+        'th, td',
+      );
+
       // ignore event when navigating inside a built-in interactive cell elements
       // that use `useFocusList`, like row actions.
       if ((event.target as HTMLElement).hasAttribute('data-focus-list')) {
@@ -294,17 +309,9 @@ export function DataGrid<P>({
         newY = totalRows;
         newX = isMobileView ? 0 : visibleColumns.length - 1;
       }
-      if (newX !== currentX || newY !== currentY) {
-        const newActiveCell = table.querySelector(
-          `[data-x="${newX}"][data-y="${newY}"]`,
-        ) as HTMLTableCellElement;
-
-        activeCell?.setAttribute('tabindex', '-1');
-        newActiveCell?.setAttribute('tabindex', '0');
-        newActiveCell?.focus();
-      }
+      updateActiveCell(newX, newY, true);
     },
-    [data, visibleColumns, isMobileView],
+    [data, visibleColumns, isMobileView, updateActiveCell],
   );
 
   useEffect(() => {
@@ -315,6 +322,24 @@ export function DataGrid<P>({
       internalRef.current?.removeEventListener('click', handleClickEvent);
     };
   }, [handleKeyboardEvent, handleClickEvent]);
+
+  // When the data changes, the active cell position
+  // must be maintained so the user is not disoriented.
+  // If the last cell is no longer available, set the
+  // first cell (0, 0) as active instead.
+  useEffect(() => {
+    const table = internalRef.current;
+    if (!table || !data.length) {
+      return;
+    }
+    const xMax = isMobileView ? 0 : visibleColumns.length;
+    const yMax = data.length;
+
+    const [x, y] = lastActiveCell.current;
+    const cellExists = x <= xMax && y <= yMax;
+    const newCoords = cellExists ? [x, y] : [0, 0];
+    updateActiveCell(newCoords[0], newCoords[1], false, true);
+  }, [data, isMobileView, visibleColumns.length, updateActiveCell]);
 
   useEffect(() => {
     columns.forEach(({ width, id, type }) => {
@@ -416,12 +441,7 @@ export function DataGrid<P>({
   }
 
   return (
-    <div
-      className={clsx(
-        classes.wrapper,
-        isMobileView && classes['mobile-wrapper'],
-      )}
-    >
+    <div className={classes.wrapper}>
       {showToolbar && (
         <Toolbar
           isLoading={isLoading}
@@ -482,7 +502,7 @@ export function DataGrid<P>({
               <SkeletonGrid
                 gridId={gridId}
                 isMobile={isMobileView}
-                itemsPerPage={pagination?.itemsPerPage ?? 10}
+                pageSize={pagination?.pageSize}
                 columns={visibleColumns.map(({ id, type: { name } }) => ({
                   id,
                   type: name,

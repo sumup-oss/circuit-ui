@@ -9,7 +9,7 @@ import { Callout } from "../Callout/index.tsx";
 
 <Status variant="experimental" />
 
-The DataGrid component displays tabular data and allows users to navigate, edit, and act on records directly within the table.
+The DataGrid component displays tabular data and allows users to navigate, edit, and perform actions on rows directly within the table.
 
 <Story of={Stories.Base} />
 <Props of={Stories.Base} />
@@ -396,22 +396,22 @@ Filters are configured on both column and component levels:
 
 Pass a `pagination` object to add pagination capabilities to the grid.
 By default, the grid will show 10 items per page, and have `10`, `25` and `50` as page size options.
-If the value of `itemsPerPage` is not in the option set, the component will throw an error in development time.
+If the value of `pageSize` is not in the option set, the component will throw an error in development time.
 
-Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events and update `currentPage` and `itemsPerPage` respectively, and the set of visible data.
+Use `onPageChange` and `onPageSizeChange` to respond to navigation events and update `currentPage` and `pageSize` respectively, and the set of visible data.
 
 ```tsx
 <DataGrid
   {...props}
   pagination={{
     total: 10,
-    itemsPerPage: 20,
+    pageSize: 20,
     nextPageLabel: "Next page",
     previousPageLabel: "Previous page",
-    itemsPerPageLabel: "Items per page",
+    pageSizeLabel: "Items per page",
     currentPage: 1,
     onPageChange: updateCurrentPage,
-    onItemsPerPageChange: updateItemsPerPage,
+    onPageSizeChange: updateItemsPerPage,
     options: [
       { label: "10", value: 10 },
       { label: "20", value: 20 },
@@ -422,7 +422,7 @@ Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events an
 />
 ```
 
-In responsive mode, the page size selector is omitted and `itemsPerPage` will be used as page size.
+In responsive mode, the page size selector is omitted and the passed `pageSize` value will be used as page size.
 
 If the number of pages is unknown, set `totalPages` to `-1` and provide a `unknownPageTotalLabel` to convey that to the user.
 

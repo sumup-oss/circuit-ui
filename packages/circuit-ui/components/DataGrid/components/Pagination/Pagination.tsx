@@ -33,13 +33,13 @@ export type PaginationProps = PaginationConfig & {
 
 export function Pagination({
   currentPage = 1,
-  itemsPerPage = 10,
-  itemsPerPageLabel,
+  pageSize = 10,
+  pageSizeLabel,
   nextPageLabel,
   previousPageLabel,
   unknownPageTotalLabel,
   onPageChange,
-  onItemsPerPageChange,
+  onPageSizeChange,
   totalPages,
   options,
   isLoading,
@@ -48,7 +48,7 @@ export function Pagination({
   const { of, items, page } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
   const isValueInOptions = (options ?? DEFAULT_OPTIONS).some(
-    (option) => option.value === itemsPerPage,
+    (option) => option.value === pageSize,
   );
 
   if (
@@ -59,7 +59,7 @@ export function Pagination({
   ) {
     throw new CircuitError(
       'DataGrid Pagination',
-      'The `itemsPerPage` value must be one of the provided options`',
+      'The `pageSize` value must be one of the provided options`',
     );
   }
 
@@ -84,7 +84,7 @@ export function Pagination({
   };
 
   const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onItemsPerPageChange(Number(event.target.value));
+    onPageSizeChange(Number(event.target.value));
   };
 
   const paginationAnnouncement = `${count} ${items} - ${page} ${currentPage} ${of} ${totalPages < 0 ? unknownPageTotalLabel : totalPages}`;
@@ -93,20 +93,18 @@ export function Pagination({
     <div className={classes.base}>
       <div className={classes.controls}>
         <Select
-          label={itemsPerPageLabel}
+          label={pageSizeLabel}
           size="s"
           disabled={isLoading}
           hideLabel
           onChange={onChange}
           options={options ?? DEFAULT_OPTIONS}
           value={
-            isValueInOptions
-              ? itemsPerPage
-              : (options ?? DEFAULT_OPTIONS)[0].value
+            isValueInOptions ? pageSize : (options ?? DEFAULT_OPTIONS)[0].value
           }
         />
         <Body aria-hidden size="s">
-          {itemsPerPageLabel}
+          {pageSizeLabel}
         </Body>
       </div>
       <div className={classes.controls}>

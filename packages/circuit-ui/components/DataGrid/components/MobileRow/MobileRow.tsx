@@ -89,7 +89,7 @@ const MobileRowComponent = <P,>({
   return (
     <tr {...props}>
       <Cell
-        tabIndex={rowIndex === 0 ? 0 : -1}
+        tabIndex={-1}
         role="gridcell"
         data-x={0}
         data-y={rowIndex}

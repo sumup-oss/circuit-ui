@@ -575,9 +575,9 @@ describe('DataGrid', () => {
       totalPages: 3,
       nextPageLabel: 'next',
       previousPageLabel: 'previous',
-      onItemsPerPageChange: vi.fn(),
+      onPageSizeChange: vi.fn(),
       onPageChange: vi.fn(),
-      itemsPerPageLabel: 'Elements per page',
+      pageSizeLabel: 'Elements per page',
     };
     it('should not render the pagination when there is no data', () => {
       render(
@@ -585,7 +585,7 @@ describe('DataGrid', () => {
       );
       expect(
         screen.queryByRole('combobox', {
-          name: paginationConfig.itemsPerPageLabel,
+          name: paginationConfig.pageSizeLabel,
         }),
       ).not.toBeInTheDocument();
       expect(
@@ -603,7 +603,7 @@ describe('DataGrid', () => {
       render(<DataGrid {...defaultProps} pagination={paginationConfig} />);
       expect(
         screen.getByRole('combobox', {
-          name: paginationConfig.itemsPerPageLabel,
+          name: paginationConfig.pageSizeLabel,
         }),
       ).toBeVisible();
       expect(
@@ -748,6 +748,48 @@ describe('DataGrid', () => {
       await userEvent.tab();
 
       expect(firstHeader).toHaveFocus();
+    });
+
+    it('should keep the same active cell when data changes', async () => {
+      const { rerender } = render(<DataGrid {...defaultProps} />);
+      const cell = screen.getByText('Jonas Bergström');
+      const coordinates = [
+        cell.getAttribute('data-x'),
+        cell.getAttribute('data-y'),
+      ];
+
+      await userEvent.click(cell);
+      rerender(<DataGrid {...defaultProps} data={members.slice(3, 7)} />);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(25);
+      expect(
+        document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
+      ).toBe(24);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-x', coordinates[0]);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-y', coordinates[1]);
+    });
+
+    it('should reset the active cell to (0,0) when it no longer exists', async () => {
+      const { rerender } = render(
+        <DataGrid {...defaultProps} data={members} />,
+      );
+      const cell = screen.getByText('Greta Hoffmann');
+
+      await userEvent.click(cell);
+      rerender(<DataGrid {...defaultProps} />);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(15);
+      expect(
+        document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
+      ).toBe(14);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-x', '0');
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-y', '0');
     });
 
     describe('keyboard navigation', () => {

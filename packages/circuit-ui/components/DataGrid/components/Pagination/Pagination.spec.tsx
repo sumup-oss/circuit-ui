@@ -10,18 +10,18 @@ declare const process: {
 };
 
 const onPageChange = vi.fn();
-const onItemsPerPageChange = vi.fn();
+const onPageSizeChange = vi.fn();
 
 const defaultProps = {
   currentPage: 2,
-  itemsPerPage: 10,
-  itemsPerPageLabel: 'Items per page',
+  pageSize: 10,
+  pageSizeLabel: 'Items per page',
   nextPageLabel: 'Next page',
   previousPageLabel: 'Previous page',
   totalPages: 5,
   count: 10,
   onPageChange,
-  onItemsPerPageChange,
+  onPageSizeChange,
 } satisfies PaginationProps;
 
 describe('Pagination', () => {
@@ -33,13 +33,13 @@ describe('Pagination', () => {
     render(<Pagination {...defaultProps} />);
 
     const select = screen.getByRole('combobox', {
-      name: defaultProps.itemsPerPageLabel,
+      name: defaultProps.pageSizeLabel,
     });
 
     expect(select).toBeVisible();
-    expect(select).toHaveValue(String(defaultProps.itemsPerPage));
+    expect(select).toHaveValue(String(defaultProps.pageSize));
     expect(
-      screen.getByText(defaultProps.itemsPerPageLabel, { selector: 'p' }),
+      screen.getByText(defaultProps.pageSizeLabel, { selector: 'p' }),
     ).toBeVisible();
   });
 
@@ -56,7 +56,7 @@ describe('Pagination', () => {
       { label: '5', value: 5 },
       { label: '15', value: 15 },
     ];
-    render(<Pagination {...defaultProps} itemsPerPage={5} options={options} />);
+    render(<Pagination {...defaultProps} pageSize={5} options={options} />);
     expect(screen.getAllByRole('option')).toHaveLength(options.length);
     expect(screen.getByRole('option', { name: '5' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: '15' })).toBeInTheDocument();
@@ -70,16 +70,16 @@ describe('Pagination', () => {
     );
   });
 
-  it("should throw an error if itemsPerPage isn't one of the options", () => {
+  it("should throw an error if pageSize isn't one of the options", () => {
     process.env.NODE_ENV = 'development';
     const expectedError = new CircuitError(
       'DataGrid Pagination',
-      'The `itemsPerPage` value must be one of the provided options`',
+      'The `pageSize` value must be one of the provided options`',
     );
 
-    expect(() =>
-      render(<Pagination {...defaultProps} itemsPerPage={5} />),
-    ).toThrow(expectedError);
+    expect(() => render(<Pagination {...defaultProps} pageSize={5} />)).toThrow(
+      expectedError,
+    );
     process.env.NODE_ENV = 'test';
   });
 
@@ -170,12 +170,12 @@ describe('Pagination', () => {
     render(<Pagination {...defaultProps} />);
 
     await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: defaultProps.itemsPerPageLabel }),
+      screen.getByRole('combobox', { name: defaultProps.pageSizeLabel }),
       '25',
     );
 
-    expect(onItemsPerPageChange).toHaveBeenCalledTimes(1);
-    expect(onItemsPerPageChange).toHaveBeenCalledWith(25);
+    expect(onPageSizeChange).toHaveBeenCalledTimes(1);
+    expect(onPageSizeChange).toHaveBeenCalledWith(25);
   });
 
   it('should meet accessibility guidelines', async () => {
