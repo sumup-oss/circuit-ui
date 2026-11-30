@@ -17,8 +17,8 @@
 .title {
   overflow-x: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--cui-fg-subtle);
+  white-space: nowrap;
 }
 
 .base th:first-of-type {
