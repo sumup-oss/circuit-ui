@@ -38,14 +38,9 @@ async function settle(action?: () => Promise<void>) {
   });
 }
 
-const [fullName, age, status, subscriptionPrice] = columns;
-const onVisibleColumnChange = vi.fn();
-
-const columnPickerConfig = {
-  gridId: 'foo',
-  triggerLabel: 'Toggle columns visibility',
-  pickerLabel: 'Choose columns to display',
-};
+const [, age, status, subscriptionPrice] = columns;
+const columnPickerLabel = 'Toggle columns visibility';
+const columnPicker = <button type="button">{columnPickerLabel}</button>;
 
 const searchBarConfig = {
   label: 'Search',
@@ -56,8 +51,6 @@ const searchBarConfig = {
 
 const defaultProps = {
   columns,
-  visibleColumns: [fullName, status],
-  onVisibleColumnChange,
   searchQuery: '',
   activeFilters: {},
 } satisfies ToolbarProps<Member>;
@@ -79,11 +72,11 @@ describe('Toolbar', () => {
   }
 
   it('should render the search field, filter button, and column picker', async () => {
-    renderToolbar({ searchBarConfig, columnPickerConfig });
+    renderToolbar({ searchBarConfig, columnPicker });
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeVisible();
     expect(
-      screen.getByRole('button', { name: columnPickerConfig.triggerLabel }),
+      screen.getByRole('button', { name: columnPickerLabel }),
     ).toBeVisible();
 
     await settle();
@@ -451,31 +444,17 @@ describe('Toolbar', () => {
   });
 
   describe('Visible Columns', () => {
-    it('should not show the column picker when config is missing', () => {
+    it('should not show the column picker when the slot is empty', () => {
       renderToolbar();
       expect(
-        screen.queryByRole('button', { name: columnPickerConfig.triggerLabel }),
+        screen.queryByRole('button', { name: columnPickerLabel }),
       ).not.toBeInTheDocument();
     });
     it('should not show the column picker in responsive view', () => {
-      renderToolbar({ columnPickerConfig, isMobile: true });
+      renderToolbar({ columnPicker, isMobile: true });
       expect(
-        screen.queryByRole('button', { name: columnPickerConfig.triggerLabel }),
+        screen.queryByRole('button', { name: columnPickerLabel }),
       ).not.toBeInTheDocument();
-    });
-    it('should forward visible column changes from the column picker', async () => {
-      renderToolbar({ columnPickerConfig });
-
-      await click(
-        screen.getByRole('button', { name: columnPickerConfig.triggerLabel }),
-      );
-      await click(screen.getByRole('checkbox', { name: age.label }));
-
-      expect(onVisibleColumnChange).toHaveBeenCalledExactlyOnceWith([
-        fullName.id,
-        status.id,
-        age.id,
-      ]);
     });
   });
 

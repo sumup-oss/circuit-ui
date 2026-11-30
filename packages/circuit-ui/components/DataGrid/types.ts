@@ -26,10 +26,11 @@ export type ColumnPickerConfig = {
 };
 export interface WithColumnPicker {
   /**
-   * When present, displays a control that
-   * allows users to choose which columns are visible.
+   * Slot for the control that allows users to choose which columns are
+   * visible. Pass the `DataGridColumnPicker` component, which is only bundled
+   * when you import it. When omitted, all columns are visible.
    */
-  columnPickerConfig?: ColumnPickerConfig;
+  columnPicker?: ReactNode;
 }
 
 export type FiltersConfig = {

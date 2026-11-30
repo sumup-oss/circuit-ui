@@ -11,6 +11,7 @@ import {
 } from './columns/index.js';
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
+import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
 import type { Column, SortValue } from './types.js';
 import {
   Close,
@@ -344,6 +345,7 @@ const openColumnPicker =
   };
 
 const columnPickerConfig = {
+  gridId: 'gym-members',
   triggerLabel: 'Toggle column visibility',
   pickerLabel: 'Choose the columns you want to display on this table',
 };
@@ -444,6 +446,7 @@ export const Full = (args: DataGridProps<Member>) => {
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
       }}
+      columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
       pagination={
         <DataGridPagination
           totalPages={pagination.total}
@@ -463,7 +466,6 @@ export const Full = (args: DataGridProps<Member>) => {
 Full.args = {
   ...baseArgs,
   columns: buildColumnsWithSorting(buildColumnsWithFilters()),
-  columnPickerConfig,
   mobileBreakpoint: 1280,
   noResultsConfig,
   mobileConfig,
