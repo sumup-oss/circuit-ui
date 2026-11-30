@@ -16,7 +16,7 @@
 'use client';
 
 import { useI18n } from '../../../../../../../hooks/useI18n/useI18n.js';
-import type { Column, ColumnType } from '../../../../../types.js';
+import type { ColumnConfig, ColumnTypeConfig } from '../../../../../types.js';
 import { AmountFilter } from '../AmountFilter/index.js';
 import { DateFilter } from '../DateFilter/index.js';
 import { FilterShell } from '../FilterShell/index.js';
@@ -43,7 +43,7 @@ export interface FilterProps<P = unknown> {
    * The column to filter. A filter is only shown when `filter` is true and
    * the type of the column supports one.
    */
-  column: Pick<Column<P>, 'label' | 'type' | 'filter'>;
+  column: Pick<ColumnConfig<P>, 'label' | 'type' | 'filter'>;
   /**
    * Labels the filter will need to render
    */
@@ -74,7 +74,7 @@ export interface FilterProps<P = unknown> {
 }
 
 interface FilterBodyProps<P> {
-  type: ColumnType<P>;
+  type: ColumnTypeConfig<P>;
   label: string;
   labels?: FilterLabels;
   hideLabel?: boolean;

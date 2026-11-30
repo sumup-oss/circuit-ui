@@ -1,3 +1,4 @@
+import { textType } from '../../../../columns/index.js';
 /**
  * Copyright 2026, SumUp Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -41,15 +42,15 @@ describe('SortSheet', () => {
         id: 'name',
         label: 'Name',
         sortable: true,
-        type: { name: 'text' },
+        type: textType(),
       },
       {
         id: 'joined',
         label: 'Joined',
         sortable: true,
-        type: { name: 'text' },
+        type: textType(),
       },
-      { id: 'notes', label: 'Notes', type: { name: 'text' } },
+      { id: 'notes', label: 'Notes', type: textType() },
     ],
   } satisfies SortSheetProps<unknown>;
 

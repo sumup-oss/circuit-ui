@@ -1,3 +1,14 @@
+import {
+  booleanType,
+  customType,
+  dateType,
+  multiSelectionType,
+  numberType,
+  quickActionsType,
+  rowActionsType,
+  singleSelectionType,
+  textType,
+} from './columns/index.js';
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import type { Column, SortValue } from './types.js';
 import {
@@ -65,39 +76,37 @@ const columns: Column<Member>[] = [
   {
     id: 'full_name',
     label: 'Full Name',
-    type: { name: 'text' },
+    type: textType(),
     isRowHeader: true,
     getValue: ({ firstName, lastName }: Member) => `${firstName} ${lastName}`,
   },
   {
     id: 'dateOfBirth',
     label: 'Date of Birth',
-    type: { name: 'date', formatStyle: 'short' },
+    type: dateType({formatStyle: 'short'}),
   },
   {
     id: 'age',
-    type: { name: 'number' },
+    type: numberType(),
     label: 'Age',
   },
   {
     id: 'subscriptionPrice',
     width: 200,
     getValue: ({ subscription }: Member) => subscription.price,
-    type: {
-      name: 'number',
+    type: numberType({
       formattingOptions: {
         style: 'currency',
         currency: 'EUR',
         minimumFractionDigits: 1,
       },
-    },
+    }),
     label: 'Monthly subscription price',
   },
   {
     id: 'address',
     label: 'Address',
-    type: {
-      name: 'custom',
+    type: customType({
       render: ({ address: { countryCode, country, city } }: Member) => (
         <>
           <Flag
@@ -109,13 +118,12 @@ const columns: Column<Member>[] = [
           {city}
         </>
       ),
-    },
+    }),
   },
   {
     id: 'status',
     getValue: ({ subscription }: Member) => subscription.status,
-    type: {
-      name: 'singleSelection',
+    type: singleSelectionType({
       options: [
         { label: 'Active', value: 'active' },
         { label: 'Suspended', value: 'suspended' },
@@ -145,14 +153,13 @@ const columns: Column<Member>[] = [
         }
         return null;
       },
-    },
+    }),
     label: 'Status',
   },
   {
     id: 'allergies',
     width: 300,
-    type: {
-      name: 'multiSelection',
+    type: multiSelectionType({
       options: [
         { label: 'Eggs', value: 'eggs' },
         { label: 'Soy', value: 'soy' },
@@ -178,7 +185,7 @@ const columns: Column<Member>[] = [
           </Compact>
         );
       },
-    },
+    }),
 
     label: 'Allergies',
   },
@@ -186,17 +193,15 @@ const columns: Column<Member>[] = [
     id: 'activity',
     label: 'Activity',
     getValue: ({ subscription }: Member) => subscription.frequentMember,
-    type: {
-      name: 'boolean',
+    type: booleanType({
       accessibleLabel: (isActive: boolean) =>
         isActive ? 'Is an active member' : 'Is not an active member',
-    },
+    }),
   },
   {
     id: 'actions',
     label: 'Actions',
-    type: {
-      name: 'quick-actions',
+    type: quickActionsType({
       actions: (value: Member) => {
         const actions = [
           {
@@ -225,14 +230,13 @@ const columns: Column<Member>[] = [
         }
         return actions;
       },
-    },
+    }),
   },
 
   {
     id: 'row-actions',
     label: 'More actions',
-    type: {
-      name: 'row-actions',
+    type: rowActionsType({
       labelDescription: (member: Member) =>
         `More actions for ${member.firstName} ${member.lastName}`,
       actions: (value) => {
@@ -272,7 +276,7 @@ const columns: Column<Member>[] = [
         return baseRowActions;
       },
       label: 'More actions',
-    },
+    }),
   },
 ];
 

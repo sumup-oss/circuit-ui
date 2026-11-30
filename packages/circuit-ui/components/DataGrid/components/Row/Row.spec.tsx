@@ -1,3 +1,4 @@
+import { customType, textType, numberType  } from '../../columns/index.js';
 import { describe, expect, it } from 'vitest';
 import type { ReactElement } from 'react';
 
@@ -20,12 +21,12 @@ const columns: RowProps<Data>['columns'] = [
   {
     id: 'name',
     label: 'Name',
-    type: { name: 'text' },
+    type: textType(),
   },
   {
     id: 'age',
     label: 'Age',
-    type: { name: 'number' },
+    type: numberType(),
   },
 ];
 
@@ -71,7 +72,7 @@ describe('Row', () => {
       {
         id: 'name',
         label: 'Name',
-        type: { name: 'custom', render: ({ name, age }) => `${name} (${age})` },
+        type: customType({ render: ({ name, age }) => `${name} (${age})` }),
       },
     ];
     renderRow(<Row {...defaultProps} columns={customColumns} />);

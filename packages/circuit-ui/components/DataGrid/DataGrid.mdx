@@ -53,7 +53,7 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
 
 ```tsx
-import type { Column } from "@sumup-oss/circuit-ui";
+import { numberType, textType, type Column } from "@sumup-oss/circuit-ui/experimental";
 
 type Member = {
   firstName: string;
@@ -69,47 +69,72 @@ const columns: Column<Member>[] = [
   {
     id: "full_name",
     label: "Full name",
-    type: { name: "text" },
+    type: textType(),
     isRowHeader: true,
     getValue: ({ firstName, lastName }) => `${firstName} ${lastName}`,
   },
   {
     id: "age",
     label: "Age",
-    type: { name: "number" },
+    type: numberType(),
   },
   {
     id: "subscriptionPrice",
     label: "Monthly price",
     getValue: ({ subscription }) => subscription.price,
-    type: {
-      name: "number",
+    type: numberType({
       formattingOptions: {
         style: "currency",
         currency: "EUR",
       },
-    },
+    }),
   },
 ];
 ```
 
 #### Column types
 
+The `type` of a column is created with a function exported from `@sumup-oss/circuit-ui/experimental`, such as `numberType()` or `dateType()`.
+Each function carries the code that renders its cells, so the grid only bundles the column types you import. Every column type is created the same way, including `textType()` and `customType()`.
+
+```tsx
+import {
+  dateType,
+  numberType,
+  rowActionsType,
+  textType,
+} from "@sumup-oss/circuit-ui/experimental";
+```
+
 ##### Text
 
-`{ name: 'text' }` displays a string.
+`textType()` displays a string.
+
+##### Custom
+
+`customType({ render })` displays whatever the `render` function returns for the row. Use it for content the other column types can't express, such as a flag next to a city. `render` receives the row, and is called for every row, also when the cell has no value.
+
+```tsx
+{
+  id: 'address',
+  label: 'Address',
+  type: customType({
+    render: ({ address: { country, city } }) => `${city}, ${country}`,
+  }),
+}
+```
 
 ##### Number
 
-`{ name: 'number', formattingOptions? }` displays a number or a numeric string. Optional `formattingOptions` follow the [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options). The value is formatted with the `formattingLocale` prop, or with the locale from the [internationalization context](Introduction/Internationalization/Docs) when the `formattingLocale` prop is not provided.
+`numberType({ formattingOptions? })` displays a number or a numeric string. Optional `formattingOptions` follow the [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options). The value is formatted with the `formattingLocale` prop, or with the locale from the [internationalization context](Introduction/Internationalization/Docs) when the `formattingLocale` prop is not provided.
 
 ##### Boolean
 
-`{ name: 'boolean', accessibleLabel }` displays a checkmark icon when the value is `true` and a close icon when the value is `false`. The icon's accessible name is provided by the `accessibleLabel` function.
+`booleanType({ accessibleLabel })` displays a checkmark icon when the value is `true` and a close icon when the value is `false`. The icon's accessible name is provided by the `accessibleLabel` function.
 
 ##### Date
 
-`{ name: 'date', formatStyle?, includeTime?, variant? }` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
+`dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
 ```tsx
 {
@@ -125,20 +150,19 @@ const columns: Column<Member>[] = [
 
 ##### Single selection
 
-`{ name: 'singleSelection', options, filterOptions?, render? }` maps a string value to a label. `options` is a list of `{ label, value }` objects, that can be filtered by the `filterOptions` function based on the current row.
+`singleSelectionType({ options, filterOptions?, render? })` maps a string value to a label. `options` is a list of `{ label, value }` objects, that can be filtered by the `filterOptions` function based on the current row.
 
 ```tsx
 {
   id: 'status',
   label: 'Status',
   getValue: ({ subscription }) => subscription.status,
-  type: {
-    name: 'singleSelection',
+  type: singleSelectionType({
     options: [
       { label: 'Active', value: 'active' },
       { label: 'Canceled', value: 'canceled' },
     ],
-  },
+  }),
 }
 ```
 
@@ -149,15 +173,14 @@ When the options are not `{ label, value }` objects, pass `getOptionLabel` and `
   id: 'status',
   label: 'Status',
   getValue: ({ subscription }) => subscription.status,
-  type: {
-    name: 'singleSelection',
+  type: singleSelectionType({
     options: [
       { name: 'Active', code: 'active' },
       { name: 'Canceled', code: 'canceled' },
     ],
     getOptionLabel: (option) => option.name,
     getOptionValue: (option) => option.code,
-  },
+  }),
 }
 ```
 
@@ -175,7 +198,7 @@ A value with no matching option is displayed as the raw string.
 
 ##### Multiple selection
 
-`{ name: 'multiSelection', options, render? }` maps an array of string values to labels. Options work the same way as single selection.
+`multiSelectionType({ options, render? })` maps an array of string values to labels. Options work the same way as single selection.
 
 The default display joins the selected labels with a comma. An empty array renders an empty cell.
 
@@ -191,7 +214,7 @@ render: (allergy, _options, key) => (
 
 ##### Quick actions
 
-`{ name: 'quick-actions', actions }` renders a row of icon buttons in the cell. `actions` is an array, or a function that returns an array for the current row so the available actions can depend on the data.
+`quickActionsType({ actions })` renders a row of icon buttons in the cell. `actions` is an array, or a function that returns an array for the current row so the available actions can depend on the data.
 
 Each action is an icon button, and receives an object that is an augmented `IconButtonProps` object with
 
@@ -202,8 +225,7 @@ Each action is an icon button, and receives an object that is an augmented `Icon
 {
   id: 'actions',
   label: 'Actions',
-  type: {
-    name: 'quick-actions',
+  type: quickActionsType({
     actions: (member) => [
       {
         children: 'Send reminder',
@@ -213,13 +235,13 @@ Each action is an icon button, and receives an object that is an augmented `Icon
           `Send reminder to ${firstName} ${lastName}`,
       },
     ],
-  },
+  }),
 }
 ```
 
 ##### Row actions
 
-`{ name: 'row-actions', actions, label, labelDescription }` renders a "more" menu using the [ActionMenu](Components/ActionMenu/Docs) component. Use it for secondary actions that should stay out of the row.
+`rowActionsType({ actions, label, labelDescription })` renders a "more" menu using the [ActionMenu](Components/ActionMenu/Docs) component. Use it for secondary actions that should stay out of the row.
 
 - `label` is the accessible name of the menu button, such as `"More actions"`.
 - `labelDescription` is a function of the row and describes that button for the current record.
@@ -231,8 +253,7 @@ A column whose `id` is `row-actions` keeps its header available to assistive tec
 {
   id: 'row-actions',
   label: 'More actions',
-  type: {
-    name: 'row-actions',
+  type: rowActionsType({
     label: 'More actions',
     labelDescription: ({ firstName, lastName }) =>
       `More actions for ${firstName} ${lastName}`,
@@ -253,7 +274,7 @@ A column whose `id` is `row-actions` keeps its header available to assistive tec
           `Delete ${firstName} ${lastName}`,
       },
     ],
-  },
+  }),
 }
 ```
 
@@ -370,7 +391,7 @@ Filters are configured on both column and component levels:
 {
   id: 'age',
   label: 'Age',
-  type: { name: 'number' },
+  type: numberType(),
   filter: true,
   filterConfig: {
     labels: {
@@ -466,7 +487,7 @@ In the responsive view (a `mobileConfig` at widths up to `mobileBreakpoint`), th
     {
       id: "name",
       label: "Name",
-      type: { name: "text" },
+      type: textType(),
       sortable: true,
     },
   ]}
