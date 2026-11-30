@@ -9,7 +9,6 @@ import {
 } from 'react';
 import classes from './Toolbar.module.css';
 import { SearchInput } from '../../../SearchInput/index.js';
-import { ColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
 import type {
   Column,
   MobileSortConfig,
@@ -39,9 +38,7 @@ export interface ToolbarProps<P>
   extends WithColumnPicker,
     WithSearchBar,
     WithFilters {
-  onVisibleColumnChange: (value: string[]) => void;
   columns: Column<P>[];
-  visibleColumns: Column<P>[];
   isMobile?: boolean;
   activeFilters: FilterValues;
   searchQuery: string;
@@ -54,13 +51,11 @@ export interface ToolbarProps<P>
 }
 
 const ToolbarComponent = <P,>({
-  onVisibleColumnChange,
   columns,
   isMobile,
-  visibleColumns,
   searchBarConfig,
   searchQuery,
-  columnPickerConfig,
+  columnPicker,
   activeFilters,
   filtersConfig,
   sortConfig,
@@ -145,7 +140,7 @@ const ToolbarComponent = <P,>({
       className={clsx(
         classes.base,
         isMobile && classes['mobile-view'],
-        (searchBarConfig || columnPickerConfig) &&
+        (searchBarConfig || !!columnPicker) &&
           !filtersConfig &&
           classes['flex-end'],
       )}
@@ -252,14 +247,7 @@ const ToolbarComponent = <P,>({
             onClear={onClear}
           />
         )}
-        {!isMobile && columnPickerConfig && (
-          <ColumnPicker
-            columns={columns}
-            visibleColumns={visibleColumns}
-            onChange={onVisibleColumnChange}
-            {...columnPickerConfig}
-          />
-        )}
+        {!isMobile && columnPicker}
       </div>
     </div>
   );

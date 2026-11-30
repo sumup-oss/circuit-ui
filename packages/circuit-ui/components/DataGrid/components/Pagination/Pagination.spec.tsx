@@ -31,7 +31,14 @@ const Pagination = ({
   count = 10,
   ...props
 }: DataGridPaginationProps & { count?: number }) => (
-  <DataGridContext.Provider value={{ count }}>
+  <DataGridContext.Provider
+    value={{
+      count,
+      columns: [],
+      visibleColumnIds: [],
+      setVisibleColumnIds: vi.fn(),
+    }}
+  >
     <DataGridPagination {...props} />
   </DataGridContext.Provider>
 );

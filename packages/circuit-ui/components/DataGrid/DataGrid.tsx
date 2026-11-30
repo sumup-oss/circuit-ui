@@ -52,7 +52,6 @@ import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
-import { isStringArray } from '../../util/type-check.js';
 import { DataGridContext } from './DataGridContext.js';
 
 export interface DataGridProps<P>
@@ -139,7 +138,7 @@ export function DataGrid<P>({
   ref,
   filtersConfig,
   sortConfig,
-  columnPickerConfig,
+  columnPicker,
   pagination,
   loadingRowCount = 10,
   isLoading = false,
@@ -157,39 +156,15 @@ export function DataGrid<P>({
   const [sort, setSort] = useState<SortValue | undefined>(
     sortConfig?.initialSortValue,
   );
-  const [visibleColumns, setVisibleColumns] = useState(columns);
+  const [visibleColumnIds, setVisibleColumnIds] = useState<string[]>();
   const lastActiveCell = useRef<number[]>([0, 0]);
 
-  useEffect(() => {
-    try {
-      if (!columnPickerConfig?.gridId) {
-        setVisibleColumns(columns);
-        return;
-      }
-      const storedColumns = sessionStorage
-        .getItem(`cui-grid-${columnPickerConfig?.gridId}-visible-columns`)
-        ?.split('|');
-      const isValid =
-        !!storedColumns &&
-        isStringArray(storedColumns) &&
-        storedColumns.length > 0;
-      const colsToUse = isValid
-        ? columns.filter(({ id }) => storedColumns.includes(id))
-        : columns;
-      // for stale column ids that no longer apply,
-      // clear up the session storage and default back to `columns`
-      if (colsToUse.length === 0) {
-        sessionStorage.removeItem(
-          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
-        );
-        setVisibleColumns(columns);
-      } else {
-        setVisibleColumns(colsToUse);
-      }
-    } catch {
-      setVisibleColumns(columns);
-    }
-  }, [columns, columnPickerConfig?.gridId]);
+  const visibleColumns = useMemo(() => {
+    const filtered = visibleColumnIds
+      ? columns.filter(({ id }) => visibleColumnIds.includes(id))
+      : columns;
+    return filtered.length > 0 ? filtered : columns;
+  }, [columns, visibleColumnIds]);
 
   const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
   const isMobileView = isMobile && mobileConfig !== undefined;
@@ -374,22 +349,6 @@ export function DataGrid<P>({
     });
   }, [columns]);
 
-  const onVisibleColumnChange = useCallback(
-    (value: string[]) => {
-      const newValue = columns.filter(({ id }) => value.includes(id));
-      setVisibleColumns(newValue);
-      try {
-        sessionStorage.setItem(
-          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
-          value.join('|'),
-        );
-      } catch {
-        // Ignore storage errors (e.g. disabled storage or quota exceeded)
-      }
-    },
-    [columns, columnPickerConfig?.gridId],
-  );
-
   const toolBarFiltersConfig = useMemo(
     () =>
       filtersConfig && columns.some((column) => getFilterKind(column))
@@ -442,7 +401,7 @@ export function DataGrid<P>({
   const showToolbar =
     toolBarFiltersConfig ||
     searchBarConfig ||
-    columnPickerConfig ||
+    columnPicker ||
     (isMobile && filterBarSortConfig);
 
   const hasActiveSearch = searchQuery || Object.keys(activeFilters).length > 0;
@@ -453,7 +412,15 @@ export function DataGrid<P>({
 
   const gridRefs = useMemo(() => applyMultipleRefs(ref, internalRef), [ref]);
 
-  const contextValue = useMemo(() => ({ count: data.length }), [data.length]);
+  const contextValue = useMemo(
+    () => ({
+      count: data.length,
+      columns,
+      visibleColumnIds: visibleColumns.map(({ id }) => id),
+      setVisibleColumnIds,
+    }),
+    [data.length, columns, visibleColumns],
+  );
 
   if (isEmptyState) {
     return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
@@ -470,14 +437,12 @@ export function DataGrid<P>({
                 ? { ...searchBarConfig, onSearch: onSearchChange }
                 : undefined
             }
-            onVisibleColumnChange={onVisibleColumnChange}
             columns={columns}
-            visibleColumns={visibleColumns}
             isMobile={isMobile}
             activeFilters={activeFilters}
             filtersConfig={toolBarFiltersConfig}
             searchQuery={searchQuery}
-            columnPickerConfig={columnPickerConfig}
+            columnPicker={columnPicker}
             sortConfig={filterBarSortConfig}
             sort={sort}
           />

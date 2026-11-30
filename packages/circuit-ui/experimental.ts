@@ -24,6 +24,8 @@ export { DataGrid } from './components/DataGrid/DataGrid.js';
 export type { DataGridProps } from './components/DataGrid/DataGrid.js';
 export { DataGridPagination } from './components/DataGrid/components/Pagination/Pagination.js';
 export type { DataGridPaginationProps } from './components/DataGrid/components/Pagination/Pagination.js';
+export { DataGridColumnPicker } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
+export type { DataGridColumnPickerProps } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
 
 export {
   booleanType,

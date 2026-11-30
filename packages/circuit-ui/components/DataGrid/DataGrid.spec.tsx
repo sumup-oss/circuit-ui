@@ -14,6 +14,7 @@ import { useMedia } from '../../hooks/useMedia/index.js';
 
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
+import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
 import {
   columns,
   columnsWithFilters,
@@ -321,11 +322,11 @@ describe('DataGrid', () => {
         sessionStorage.clear();
       });
 
-      it('should render the Toolbar when columnPickerConfig is provided', () => {
+      it('should render the Toolbar when the columnPicker slot is used', () => {
         render(
           <DataGrid
             {...defaultProps}
-            columnPickerConfig={columnPickerConfig}
+            columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
           />,
         );
         expect(screen.getByRole('toolbar')).toBeVisible();
@@ -338,7 +339,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            columnPickerConfig={columnPickerConfig}
+            columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
           />,
         );
         expect(
@@ -379,7 +380,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            columnPickerConfig={columnPickerConfig}
+            columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
           />,
         );
 
@@ -760,21 +761,28 @@ describe('DataGrid', () => {
       );
 
       const { rerender } = render(
-        <DataGrid {...defaultProps} columnPickerConfig={columnPickerConfig} />,
+        <DataGrid
+          {...defaultProps}
+          columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
+        />,
       );
       const cell = screen.getByText('Jonas Bergström');
 
       await userEvent.click(cell);
 
-      sessionStorage.setItem(
-        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
-        'full_name|age|status',
+      const trigger = screen.getByRole('button', {
+        name: columnPickerConfig.triggerLabel,
+      });
+      await userEvent.click(trigger);
+      await userEvent.click(
+        screen.getByRole('checkbox', { name: 'Subscription status' }),
       );
+
       rerender(<DataGrid {...defaultProps} />);
-      expect(document.querySelectorAll(':is(td, th)').length).toBe(15);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(9);
       expect(
         document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
-      ).toBe(14);
+      ).toBe(8);
       expect(
         document.querySelector(':is(td, th)[tabindex="0"]'),
       ).toHaveAttribute('data-x', '0');

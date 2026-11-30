@@ -6,10 +6,15 @@ import {
   render,
   screen,
   userEvent,
-} from '../../../../../../util/test-utils.js';
+} from '../../../../util/test-utils.js';
 
-import { columns, type Member } from '../../../../fixtures.js';
-import { ColumnPicker, type ColumnPickerProps } from './ColumnPicker.js';
+import { CircuitError } from '../../../../util/errors.js';
+import { columns } from '../../fixtures.js';
+import { DataGridContext } from '../../DataGridContext.js';
+import {
+  DataGridColumnPicker,
+  type DataGridColumnPickerProps,
+} from './ColumnPicker.js';
 
 /**
  * `userEvent` turns the act() environment off while it dispatches events, then
@@ -38,24 +43,36 @@ async function settle(action?: () => Promise<void>) {
 
 const [fullName, age, status, subscriptionPrice, frequentMember] = columns;
 
-describe('ColumnPicker', () => {
+describe('DataGridColumnPicker', () => {
+  const setVisibleColumnIds = vi.fn();
+
   afterEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
   });
 
-  const baseProps: ColumnPickerProps<Member> = {
-    columns,
-    onChange: vi.fn(),
+  const baseProps: DataGridColumnPickerProps = {
+    gridId: 'foo',
     triggerLabel: 'Toggle columns visibility',
     pickerLabel: 'Choose columns to display',
-    visibleColumns: [],
   };
 
   function renderColumnPicker({
-    visibleColumns = [fullName, status],
-  }: Partial<ColumnPickerProps<Member>> = {}) {
+    visibleColumnIds = [fullName.id, status.id],
+  }: {
+    visibleColumnIds?: string[];
+  } = {}) {
     return render(
-      <ColumnPicker {...baseProps} visibleColumns={visibleColumns} />,
+      <DataGridContext.Provider
+        value={{
+          count: 10,
+          columns,
+          visibleColumnIds,
+          setVisibleColumnIds,
+        }}
+      >
+        <DataGridColumnPicker {...baseProps} />
+      </DataGridContext.Provider>,
     );
   }
 
@@ -66,6 +83,49 @@ describe('ColumnPicker', () => {
   async function openPicker() {
     await click(screen.getByRole('button', { name: baseProps.triggerLabel }));
   }
+
+  it('should throw an error when rendered outside the grid', () => {
+    const expectedError = new CircuitError(
+      'DataGridColumnPicker',
+      'The component must be rendered inside the DataGrid, as its `columnPicker` slot.',
+    );
+
+    expect(() => render(<DataGridColumnPicker {...baseProps} />)).toThrow(
+      expectedError,
+    );
+  });
+
+  it('should restore the columns stored for the same grid', async () => {
+    sessionStorage.setItem('cui-grid-foo-visible-columns', 'full_name|age');
+    renderColumnPicker();
+
+    expect(setVisibleColumnIds).toHaveBeenCalledExactlyOnceWith([
+      'full_name',
+      'age',
+    ]);
+
+    await settle();
+  });
+
+  it('should not restore the columns stored for another grid', async () => {
+    sessionStorage.setItem('cui-grid-bar-visible-columns', 'full_name|age');
+    renderColumnPicker();
+
+    expect(setVisibleColumnIds).not.toHaveBeenCalled();
+
+    await settle();
+  });
+
+  it('should store the visible columns in the session storage', async () => {
+    renderColumnPicker();
+
+    await openPicker();
+    await click(getColumnCheckbox(age));
+
+    expect(sessionStorage.getItem('cui-grid-foo-visible-columns')).toBe(
+      `${fullName.id}|${status.id}|${age.id}`,
+    );
+  });
 
   it('should render a collapsed trigger button', async () => {
     renderColumnPicker();
@@ -108,8 +168,8 @@ describe('ColumnPicker', () => {
     await openPicker();
     await click(getColumnCheckbox(age));
 
-    expect(baseProps.onChange).toHaveBeenCalledTimes(1);
-    expect(baseProps.onChange).toHaveBeenCalledWith([
+    expect(setVisibleColumnIds).toHaveBeenCalledTimes(1);
+    expect(setVisibleColumnIds).toHaveBeenCalledWith([
       fullName.id,
       status.id,
       age.id,
@@ -122,19 +182,19 @@ describe('ColumnPicker', () => {
     await openPicker();
     await click(getColumnCheckbox(fullName));
 
-    expect(baseProps.onChange).toHaveBeenCalledTimes(1);
-    expect(baseProps.onChange).toHaveBeenCalledWith([status.id]);
+    expect(setVisibleColumnIds).toHaveBeenCalledTimes(1);
+    expect(setVisibleColumnIds).toHaveBeenCalledWith([status.id]);
   });
 
   it('should append a newly shown column after the current visible columns', async () => {
     renderColumnPicker({
-      visibleColumns: [status, fullName],
+      visibleColumnIds: [status.id, fullName.id],
     });
 
     await openPicker();
     await click(getColumnCheckbox(age));
 
-    expect(baseProps.onChange).toHaveBeenCalledWith([
+    expect(setVisibleColumnIds).toHaveBeenCalledWith([
       status.id,
       fullName.id,
       age.id,
@@ -143,7 +203,7 @@ describe('ColumnPicker', () => {
 
   it('should disable the only remaining visible column', async () => {
     renderColumnPicker({
-      visibleColumns: [age],
+      visibleColumnIds: [age.id],
     });
 
     await openPicker();
@@ -156,12 +216,12 @@ describe('ColumnPicker', () => {
 
     await click(getColumnCheckbox(fullName));
 
-    expect(baseProps.onChange).toHaveBeenCalledWith([age.id, fullName.id]);
+    expect(setVisibleColumnIds).toHaveBeenCalledWith([age.id, fullName.id]);
   });
 
   it('should keep every column enabled when more than one column is visible', async () => {
     renderColumnPicker({
-      visibleColumns: [fullName, age],
+      visibleColumnIds: [fullName.id, age.id],
     });
 
     await openPicker();
