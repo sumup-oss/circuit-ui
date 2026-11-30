@@ -7,7 +7,7 @@ import {
 import type { Column, SortValue } from './types.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
+import type { FilterValues } from './components/Toolbar/components/Filters/Filter/types.js';
 
 const API_DELAY_MS = 500;
 

@@ -23,53 +23,12 @@
   display: none;
 }
 
-.filters-wrapper {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  width: 100%;
-  min-width: 0;
-}
-
-.filters {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
-.filters > button:not(:first-of-type) {
-  margin-left: var(--cui-spacings-kilo);
-}
-
-.clear-button {
-  margin-left: var(--cui-spacings-bit);
-  white-space: nowrap;
-}
-
-/* scroll indicator for overflowing filters */
-.filters::after {
-  position: sticky;
-  right: calc(-1 * var(--cui-spacings-bit));
-  display: block;
-  flex-shrink: 0;
-  width: var(--cui-spacings-mega);
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(
-    90deg,
-    color-mix(in sRGB, var(--cui-bg-subtle) 0%, transparent),
-    color-mix(in sRGB, var(--cui-bg-subtle) 66%, transparent),
-    color-mix(in sRGB, var(--cui-bg-subtle) 100%, transparent)
-  );
-}
-
 .search input {
   border-radius: var(--cui-border-radius-pill);
 }
 
 .mobile-view {
+  gap: var(--cui-spacings-kilo);
   justify-content: start;
   width: 100%;
   padding: 0 var(--cui-spacings-bit);

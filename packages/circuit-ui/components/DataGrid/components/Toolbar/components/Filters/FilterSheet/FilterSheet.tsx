@@ -26,13 +26,11 @@ import {
   getFilterKind,
   normalizeFilterValue,
 } from '../Filter/FilterService.js';
-import type { FilterValue } from '../Filter/types.js';
-import { Filter } from '../Filter/index.js';
+import type { FilterValues } from '../Filter/types.js';
+import { Filter } from '../Filter/Filter.js';
 
 import classes from './FilterSheet.module.css';
 import type { ColumnConfig } from '../../../../../types.js';
-
-export type FilterValues = Record<string, FilterValue | undefined>;
 
 export interface FilterSheetProps<P> extends Partial<I18nConfig> {
   /**
