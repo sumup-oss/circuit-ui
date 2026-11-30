@@ -10,3 +10,4 @@ github_checks:
 ignore:
   - '**/index.*'
   - '**/*.stories.*'
+  - '**/fixtures.*'
