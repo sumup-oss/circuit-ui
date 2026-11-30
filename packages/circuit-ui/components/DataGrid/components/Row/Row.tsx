@@ -34,7 +34,7 @@ const RowComponent = <P,>({
           data-x={index}
           data-y={rowIndex + 1}
           as={isRowHeader ? 'th' : 'td'}
-          role={isRowHeader ? 'rowheader' : 'gridcell'}
+          scope={isRowHeader ? 'row' : undefined}
           style={{
             width: `var(--${id}-col-width)`,
           }}

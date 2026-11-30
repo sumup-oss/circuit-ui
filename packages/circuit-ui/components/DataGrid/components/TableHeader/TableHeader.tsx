@@ -1,5 +1,4 @@
 import { Sort, SortAscending, SortDescending } from '@sumup-oss/icons';
-import { Cell } from '../Cell/Cell.js';
 import { Body } from '../../../Body/index.js';
 import { clsx } from '../../../../styles/clsx.js';
 import { utilClasses } from '../../../../styles/utility.js';
@@ -82,13 +81,12 @@ function TableHeaderComponent<P>({
             );
 
             return (
-              <Cell
-                as="th"
-                role="columnheader"
+              <th
+                scope="col"
                 key={`${id}-col-header`}
                 data-x={index}
                 data-y={0}
-                tabIndex={index === 0 ? 0 : -1}
+                tabIndex={-1}
                 aria-sort={isSortable ? (direction ?? 'none') : undefined}
                 className={clsx(
                   classes.cell,
@@ -98,6 +96,7 @@ function TableHeaderComponent<P>({
                 )}
                 style={{
                   width: `var(--${id}-col-width)`,
+                  maxWidth: `var(--${id}-col-width)`,
                 }}
                 {...sortProps}
               >
@@ -113,7 +112,7 @@ function TableHeaderComponent<P>({
                 ) : (
                   title
                 )}
-              </Cell>
+              </th>
             );
           })}
         </tr>

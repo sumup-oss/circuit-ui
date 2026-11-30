@@ -13,10 +13,12 @@
   text-align: right;
 }
 
+.cell,
 .title {
   overflow-x: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--cui-fg-subtle);
 }
 
 .base th:first-of-type {

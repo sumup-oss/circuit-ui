@@ -98,7 +98,7 @@ describe('MobileRow', () => {
     const cell = screen.getByRole('gridcell');
     expect(cell).toHaveAttribute('data-x', '0');
     expect(cell).toHaveAttribute('data-y', '0');
-    expect(cell).toHaveAttribute('tabIndex', '0');
+    expect(cell).toHaveAttribute('tabIndex', '-1');
     expect(screen.getByRole('row')).toHaveAttribute('id', 'member-row');
   });
 

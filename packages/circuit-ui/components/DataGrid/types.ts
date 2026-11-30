@@ -24,6 +24,10 @@ export type ColumnPickerConfig = {
   pickerLabel: string;
 };
 export interface WithColumnPicker {
+  /**
+   * When present, displays a control that
+   * allows users to choose which columns are visible.
+   */
   columnPickerConfig?: ColumnPickerConfig;
 }
 
@@ -35,6 +39,9 @@ export type FiltersConfig = {
    * will contain the current search query.
    */
   onFilter: (value: FilterValues, query?: string) => void;
+  /**
+   * Presets the grid's filters on the first load
+   */
   initialFilters?: FilterValues;
   /**
    * A Label for the action of applying a given filter
@@ -51,6 +58,11 @@ export type FiltersConfig = {
 };
 
 export interface WithFilters {
+  /**
+   * Configures the filters of the grid.
+   * Specific column filtering config is set
+   * on the column definition level
+   */
   filtersConfig?: FiltersConfig;
 }
 
@@ -87,10 +99,18 @@ export type SortConfig = {
    * They apply to every sortable column.
    */
   sortLabels: SortLabels;
+  /**
+   * Presets the initially sorted column
+   */
   initialSortValue?: SortValue;
 };
 
 export interface WithSorting {
+  /**
+   * Configures the sorting capability.
+   * Specific column sorting config is set
+   * on the column definition level.
+   */
   sortConfig?: SortConfig;
 }
 
@@ -145,6 +165,9 @@ export type SearchBarConfig = {
 };
 
 export interface WithSearchBar {
+  /**
+   * Configuration object for the search capability.
+   */
   searchBarConfig?: SearchBarConfig;
 }
 
@@ -157,11 +180,11 @@ export interface PaginationConfig {
    * The number of rows per page
    * @default 10
    */
-  itemsPerPage?: number;
+  pageSize?: number;
   /**
-   * Label for the selector of items per page
+   * Label for the selector of page size options
    */
-  itemsPerPageLabel: string;
+  pageSizeLabel: string;
   /**
    * Label for the next page button
    */
@@ -190,9 +213,9 @@ export interface PaginationConfig {
    */
   onPageChange: (page: number) => void;
   /**
-   * Callback fired when the itemsPerPage parameter changes
+   * Callback fired when the page size parameter changes
    */
-  onItemsPerPageChange: (size: number) => void;
+  onPageSizeChange: (size: number) => void;
 }
 
 export interface WithPagination {
@@ -235,10 +258,17 @@ export type StateScreenConfig =
     };
 
 export interface WithNoDataConfig {
+  /**
+   * Customise what is displayed when the grid has no rows.
+   */
   noDataConfig: StateScreenConfig;
 }
 
 export interface WithNoResultsConfig {
+  /**
+   * Customise what is displayed when search returns no results.
+   * Required when the grid uses the search or filtering features.
+   */
   noResultsConfig?: StateScreenConfig;
 }
 
@@ -269,7 +299,7 @@ export type Column<P> = {
   width?: number;
   /**
    * Custom function to retrieve the value for the cell from the data object.
-   * if a render function is provided, `getValue()` will not be used.
+   * if a `render()` function is provided, `getValue()` will not be used.
    */
   getValue?: (row: P) => BasicType;
   /**
@@ -281,6 +311,11 @@ export type Column<P> = {
    * Additional configuration for the filter
    */
   filterConfig?: {
+    /**
+     * Labels the filters might need to render.
+     * When filtering a column of type `number`, provide `min` and `max` labels.
+     * When filtering a column of type `date`, provide `from` and `to` labels.
+     */
     labels: FilterLabels;
   };
   /**
@@ -288,6 +323,9 @@ export type Column<P> = {
    * Requires `sortConfig` on the grid.
    */
   sortable?: boolean;
+  /**
+   * Marks the corresponding cells as a row headers.
+   */
   isRowHeader?: boolean;
 };
 
@@ -300,11 +338,33 @@ export type MobileSlots = {
 };
 
 export type MobileConfig<P> = {
+  /**
+   * A configuration object that maps the columns by their
+   * IDs to the corresponding slot in a cell of the responsive view.
+   */
   slots: MobileSlots;
+  /**
+   * Callback fired when a cell is clicked.
+   */
   onClick?: (event: ClickEvent, item: P) => void;
+  /**
+   * Actions to perform on a given cell.
+   * Use it to combine row actions and quick actions in the responsive view.
+   */
   menu?: {
+    /**
+     * Label of the trailing menu button
+     */
     label: string;
+    /**
+     * An accessible description of the menu button.
+     * The function should return a descriptive label that identifies the current row,
+     * for example : "More actions for user Jane Doe"
+     */
     labelDescription: (value: P) => string;
+    /**
+     * The actions to be displayed in the menu.
+     */
     actions:
       | CustomActionMenuActions<P>[]
       | ((value: P) => CustomActionMenuActions<P>[]);
@@ -318,19 +378,32 @@ export type MobileConfig<P> = {
 
 type RowActions<P> = {
   name: 'row-actions';
+  /**
+   * Actions to be displayed inside an action menu.
+   * Make this the last column of the grid.
+   */
   actions:
     | CustomActionMenuActions<P>[]
     | ((value: P) => CustomActionMenuActions<P>[]);
+  /**
+   * Label for the button that opens the action menu.
+   */
   label: string;
+  /**
+   * An accessible description of the action.
+   * The function should return a descriptive label that identifies the current row,
+   * for example : "Actions for user Jane Doe"
+   */
   labelDescription: (value: P) => string;
 };
 
+/**
+ * Defines a column that displays a set of actions to enable users to perform various operations directly from the table rows.
+ * It can accommodate up to four actions, any additional actions should be made available by defining a `quick-actions` column.
+ *
+ */
 type QuickActions<P> = {
   name: 'quick-actions';
-  /**
-   * IconButton actions that are inlined in the cell.
-   * Limit the number of actions to 4
-   */
   actions: CustomAction<P>[] | ((value: P) => CustomAction<P>[]);
 };
 
@@ -373,8 +446,19 @@ type Date = {
   name: 'date';
 } & Pick<TimestampProps, 'formatStyle' | 'includeTime' | 'variant'>;
 
+/**
+ * Defined a column whose value is one of a predefined set, defined by the `options` array.
+ * When the column has filtering, the `options` property is used to render a single choice filter with this array.
+ * Options are an array of label-value objects, or any other array with defined `getOptionLabel` and `getOptionValue` that maps it to this type.
+ */
 type SingleSelection = SingleSelectionBase &
   (SelectionStringOptions | SelectionUnknownOptions);
+
+/**
+ * Defined a column whose value is one or mode of a predefined set, defined by the `options` array.
+ * When the column has filtering, the `options` property is used to render a multiple choice filter with this array.
+ * Options are an array of label-value objects, or any other array with defined `getOptionLabel` and `getOptionValue` that maps it to this type.
+ */
 type MultiSelection = MultiSelectionBase &
   (SelectionStringOptions | SelectionUnknownOptions);
 
@@ -383,7 +467,14 @@ type Options = Option[];
 
 export type ColumnType<P> =
   | { name: 'text' }
-  | { name: 'boolean'; accessibleLabel: (value: boolean) => string }
+  | {
+      name: 'boolean';
+      /**
+       * Boolean values are display as checked/X icons by default.
+       * The accessibleLabel function is required to compute an accessible label for the icons.
+       */
+      accessibleLabel: (value: boolean) => string;
+    }
   | {
       name: 'number';
       /**
@@ -410,7 +501,7 @@ type CustomActionMenuActions<P> = Omit<
   /**
    * Required description to be announced by screen readers
    * with details about the current row to ensure accessibility.
-   * For example, an action with the "Edit details" label should be announced
+   * For example, an action with the "Edit details" label should be announced as
    * "Edit details for Jane Doe" for screen reader users.
    */
   'aria-description': (value: P) => string;
