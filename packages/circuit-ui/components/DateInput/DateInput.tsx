@@ -22,6 +22,7 @@ import {
   type InputHTMLAttributes,
   type Ref,
   useCallback,
+  useEffect,
 } from 'react';
 import type { Temporal } from 'temporal-polyfill';
 import type { Placement } from '@floating-ui/react-dom';
@@ -193,6 +194,7 @@ export function DateInput({ ref, ...props }: DateInputProps) {
   const isMobile = useMedia('(max-width: 479px)');
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
 
   const dialogId = useId();
   const headlineId = useId();
@@ -232,6 +234,16 @@ export function DateInput({ ref, ...props }: DateInputProps) {
   const closeCalendar = useCallback(() => {
     setOpen(false);
   }, []);
+
+  useEffect(() => {
+    // Runs after the nested Dialog has been shown, since child effects run first.
+    // The Calendar's only tabbable date is the selected date or today.
+    if (open) {
+      calendarRef.current
+        ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
+        ?.focus();
+    }
+  }, [open]);
 
   const handleSelect = (date: Temporal.PlainDate) => {
     setSelection(date);
@@ -414,7 +426,7 @@ export function DateInput({ ref, ...props }: DateInputProps) {
             </header>
 
             <Calendar
-              autoFocus
+              ref={calendarRef}
               className={classes.calendar}
               onSelect={handleSelect}
               selection={selection}

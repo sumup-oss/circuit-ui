@@ -466,7 +466,28 @@ describe('DateInput', () => {
       expect(openCalendarButton).not.toHaveFocus();
     });
 
-    it('should move the focus into the calendar and close it when pressing escape', async () => {
+    it('should focus the selected date when opening the calendar', async () => {
+      render(<DateInput {...props} defaultValue="2000-01-12" />);
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /change date/i }),
+      );
+
+      expect(screen.getByRole('button', { name: '12' })).toHaveFocus();
+    });
+
+    it("should focus today's date when opening the calendar without a value", async () => {
+      render(<DateInput {...props} />);
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /change date/i }),
+      );
+
+      // eslint-disable-next-line testing-library/no-node-access
+      expect(document.activeElement).toHaveAttribute('aria-current', 'date');
+    });
+
+    it('should close the calendar when pressing escape', async () => {
       render(<DateInput {...props} defaultValue="2000-01-12" />);
 
       await userEvent.click(
@@ -474,10 +495,6 @@ describe('DateInput', () => {
       );
       const calendarDialog = screen.getByRole('dialog');
 
-      await waitFor(() =>
-        // eslint-disable-next-line testing-library/no-node-access
-        expect(document.activeElement).toHaveAttribute('tabindex', '0'),
-      );
       await userEvent.keyboard('{Escape}');
 
       await waitFor(() => expect(calendarDialog).not.toBeVisible());
