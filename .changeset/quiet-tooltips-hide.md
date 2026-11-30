@@ -2,4 +2,4 @@
 "@sumup-oss/circuit-ui": patch
 ---
 
-Fixed the DateInput calendar not receiving focus when opened. Newly mounted Tooltips (e.g. the Calendar's month navigation buttons) are now hidden until Popover API support has been detected, so they no longer make their container scrollable and steal the initial focus of a parent dialog.
+Fixed newly mounted Tooltips taking up layout space before Popover API support had been detected. Tooltips are now hidden until then, so they no longer make their container scrollable or steal the initial focus of a parent dialog.
