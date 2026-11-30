@@ -2,49 +2,67 @@ import type { ActionMenuItemProps } from '../ActionMenu/index.js';
 import type { ReactNode } from 'react';
 import type { CustomAction } from './components/DefaultComponents/QuickActions/QuickActions.js';
 import type { ClickEvent } from '../../types/events.js';
-import type { FilterLabels } from './components/FilterBar/components/Filters/Filter/types.js';
-import type { FilterValues } from './components/FilterBar/components/Filters/FilterSheet/index.js';
+import type { FilterLabels } from './components/Toolbar/components/Filters/Filter/types.js';
+import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
+import type { ButtonProps } from '../Button/index.js';
+import type { IllustrationProps } from '@sumup-oss/illustrations';
 
+export type ColumnPickerConfig = {
+  /**
+   * A unique identifier to the grid
+   * used to save the visibility settings in the session storage
+   */
+  gridId: string;
+  /**
+   * Label for the column picker trigger button
+   */
+  triggerLabel: string;
+  /**
+   * Label for the column selection popover
+   */
+  pickerLabel: string;
+};
 export interface WithColumnPicker {
-  columnPickerConfig?: {
-    /**
-     * A unique identifier to the grid
-     * used to save the visibility settings in the session storage
-     */
-    gridId: string;
-    /**
-     * Label for the column picker trigger button
-     */
-    triggerLabel: string;
-    /**
-     * Label for the column selection popover
-     */
-    pickerLabel: string;
-  };
+  /**
+   * When present, displays a control that
+   * allows users to choose which columns are visible.
+   */
+  columnPickerConfig?: ColumnPickerConfig;
 }
 
+export type FiltersConfig = {
+  /**
+   * Callback fired when one of the filters changes
+   * with an object containing the currently active filters.
+   * If the grid is configured with a search bar, a second parameter
+   * will contain the current search query.
+   */
+  onFilter: (value: FilterValues, query?: string) => void;
+  /**
+   * Presets the grid's filters on the first load
+   */
+  initialFilters?: FilterValues;
+  /**
+   * A Label for the action of applying a given filter
+   */
+  applyFilterLabel: string;
+  /**
+   * A Label for the action of clearing a given filter
+   */
+  clearFilterLabel: string;
+  /**
+   * A label for the action of clearing all filters
+   */
+  clearAllLabel: string;
+};
+
 export interface WithFilters {
-  filtersConfig?: {
-    /**
-     * Callback fired when one of the filters changes
-     * with an object containing the currently active filters.
-     * If the grid is configured with a search bar, a second parameter
-     * will contain the current search query.
-     */
-    onFilter: (value: FilterValues, query?: string) => void;
-    /**
-     * A Label for the action of applying a given filter
-     */
-    applyFilterLabel: string;
-    /**
-     * A Label for the action of clearing a given filter
-     */
-    clearFilterLabel: string;
-    /**
-     * A label for the action of clearing all filters
-     */
-    clearAllLabel: string;
-  };
+  /**
+   * Configures the filters of the grid.
+   * Specific column filtering config is set
+   * on the column definition level
+   */
+  filtersConfig?: FiltersConfig;
 }
 
 export type SortDirection = 'ascending' | 'descending';
@@ -62,26 +80,37 @@ export type SortValue = {
 
 type SortLabels = Record<SortDirection, string>;
 
+export type SortConfig = {
+  /**
+   * Callback fired when the user changes the sorting, with the column and
+   * direction to sort by, or `undefined` when the sorting is cleared.
+   * The grid does not sort the data, sort it according to the value.
+   */
+  onSort: (sort?: SortValue) => void;
+  /**
+   * Announced with the current sorting to assistive technology. Also the
+   * label of the sort button and the title of the sort sheet in the
+   * responsive view.
+   */
+  title: string;
+  /**
+   * Labels for the sort directions, such as "Ascending" and "Descending".
+   * They apply to every sortable column.
+   */
+  sortLabels: SortLabels;
+  /**
+   * Presets the initially sorted column
+   */
+  initialSortValue?: SortValue;
+};
+
 export interface WithSorting {
-  sortConfig?: {
-    /**
-     * Callback fired when the user changes the sorting, with the column and
-     * direction to sort by, or `undefined` when the sorting is cleared.
-     * The grid does not sort the data, sort it according to the value.
-     */
-    onSort: (sort?: SortValue) => void;
-    /**
-     * Announced with the current sorting to assistive technology. Also the
-     * label of the sort button and the title of the sort sheet in the
-     * responsive view.
-     */
-    title: string;
-    /**
-     * Labels for the sort directions, such as "Ascending" and "Descending".
-     * They apply to every sortable column.
-     */
-    sortLabels: SortLabels;
-  };
+  /**
+   * Configures the sorting capability.
+   * Specific column sorting config is set
+   * on the column definition level.
+   */
+  sortConfig?: SortConfig;
 }
 
 export type MobileSortConfig = {
@@ -107,24 +136,38 @@ export type MobileSortConfig = {
   clearLabel: string;
 };
 
+export type SearchBarConfig = {
+  /**
+   * Label for the search bar
+   */
+  label: string;
+  /**
+   * A callback fired when the main search bar query changes.
+   * If the grid has active filters, they will be reset when
+   * the search query changes or is cleared.
+   */
+  onSearch: (query: string) => void;
+  /**
+   * Visually hidden text label on the clear button for screen readers.
+   * Crucial for accessibility.
+   */
+  clearLabel: string;
+  /**
+   *  Presets the search box with a given search term.
+   */
+  initialSearchQuery?: string;
+  /**
+   * Sets a debounce delay to invoking the `onSearch` callback
+   * @default 0
+   */
+  debounceDelay?: number;
+};
+
 export interface WithSearchBar {
-  searchBarConfig?: {
-    /**
-     * Label for the search bar
-     */
-    label: string;
-    /**
-     * A callback fired when the main search bar query changes.
-     * If the grid has active filters, they will be reset when
-     * the search query changes or is cleared.
-     */
-    onSearch: (query: string) => void;
-    /**
-     * Visually hidden text label on the clear button for screen readers.
-     * Crucial for accessibility.
-     */
-    clearLabel: string;
-  };
+  /**
+   * Configuration object for the search capability.
+   */
+  searchBarConfig?: SearchBarConfig;
 }
 
 export interface PaginationConfig {
@@ -136,11 +179,11 @@ export interface PaginationConfig {
    * The number of rows per page
    * @default 10
    */
-  itemsPerPage?: number;
+  pageSize?: number;
   /**
-   * Label for the selector of items per page
+   * Label for the selector of page size options
    */
-  itemsPerPageLabel: string;
+  pageSizeLabel: string;
   /**
    * Label for the next page button
    */
@@ -150,7 +193,12 @@ export interface PaginationConfig {
    */
   previousPageLabel: string;
   /**
-   * The total number of pages
+   * Label for unknown page count.
+   */
+  unknownPageTotalLabel?: string;
+  /**
+   * The total number of pages. If the page count is unknow, set to -1
+   * to display unknownPageTotalLabel instead
    */
   totalPages: number;
   /**
@@ -164,9 +212,9 @@ export interface PaginationConfig {
    */
   onPageChange: (page: number) => void;
   /**
-   * Callback fired when the itemsPerPage parameter changes
+   * Callback fired when the page size parameter changes
    */
-  onItemsPerPageChange: (size: number) => void;
+  onPageSizeChange: (size: number) => void;
 }
 
 export interface WithPagination {
@@ -175,6 +223,54 @@ export interface WithPagination {
    */
   pagination?: PaginationConfig;
 }
+export type StateScreenConfig =
+  | {
+      /**
+       * Title to display when no data is available
+       */
+      title: string;
+      /**
+       * A short description to help users
+       */
+      description?: string;
+      /**
+       * An optional action to perform
+       * when users encounter this screen
+       */
+      action?: ButtonProps;
+      /**
+       * Choose one of the illustrations from https://circuit.sumup.com/?path=/docs/features-illustrations--docs
+       * @default `empty-state-1` for empty state, `empty-state-3` for empty search results
+       */
+      illustration?: IllustrationProps['name'];
+      customScreen?: never;
+    }
+  | {
+      title?: never;
+      description?: never;
+      illustration?: never;
+      action?: never;
+      /**
+       * A custom view to display when no data is available
+       */
+      customScreen: ReactNode;
+    };
+
+export interface WithNoDataConfig {
+  /**
+   * Customise what is displayed when the grid has no rows.
+   */
+  noDataConfig: StateScreenConfig;
+}
+
+export interface WithNoResultsConfig {
+  /**
+   * Customise what is displayed when search returns no results.
+   * Required when the grid uses the search or filtering features.
+   */
+  noResultsConfig?: StateScreenConfig;
+}
+
 export type BasicType =
   | string
   | string[]
@@ -197,16 +293,12 @@ export type Column<P> = {
    */
   type: ColumnType<P>;
   /**
-   * The maximum column width
+   * Sets a fixed width to the column, expressed in pixels
    */
-  maxWidth?: number;
-  /**
-   * The minimum column width
-   */
-  minWidth?: number;
+  width?: number;
   /**
    * Custom function to retrieve the value for the cell from the data object.
-   * if a render function is provided, `getValue()` will not be used.
+   * if a `render()` function is provided, `getValue()` will not be used.
    */
   getValue?: (row: P) => BasicType;
   /**
@@ -218,6 +310,11 @@ export type Column<P> = {
    * Additional configuration for the filter
    */
   filterConfig?: {
+    /**
+     * Labels the filters might need to render.
+     * When filtering a column of type `number`, provide `min` and `max` labels.
+     * When filtering a column of type `date`, provide `from` and `to` labels.
+     */
     labels: FilterLabels;
   };
   /**
@@ -225,6 +322,9 @@ export type Column<P> = {
    * Requires `sortConfig` on the grid.
    */
   sortable?: boolean;
+  /**
+   * Marks the corresponding cells as a row headers.
+   */
   isRowHeader?: boolean;
 };
 
@@ -237,11 +337,33 @@ export type MobileSlots = {
 };
 
 export type MobileConfig<P> = {
+  /**
+   * A configuration object that maps the columns by their
+   * IDs to the corresponding slot in a cell of the responsive view.
+   */
   slots: MobileSlots;
+  /**
+   * Callback fired when a cell is clicked.
+   */
   onClick?: (event: ClickEvent, item: P) => void;
+  /**
+   * Actions to perform on a given cell.
+   * Use it to combine row actions and quick actions in the responsive view.
+   */
   menu?: {
+    /**
+     * Label of the trailing menu button
+     */
     label: string;
+    /**
+     * An accessible description of the menu button.
+     * The function should return a descriptive label that identifies the current row,
+     * for example : "More actions for user Jane Doe"
+     */
     labelDescription: (value: P) => string;
+    /**
+     * The actions to be displayed in the menu.
+     */
     actions:
       | CustomActionMenuActions<P>[]
       | ((value: P) => CustomActionMenuActions<P>[]);
@@ -255,19 +377,32 @@ export type MobileConfig<P> = {
 
 type RowActions<P> = {
   name: 'row-actions';
+  /**
+   * Actions to be displayed inside an action menu.
+   * Make this the last column of the grid.
+   */
   actions:
     | CustomActionMenuActions<P>[]
     | ((value: P) => CustomActionMenuActions<P>[]);
+  /**
+   * Label for the button that opens the action menu.
+   */
   label: string;
+  /**
+   * An accessible description of the action.
+   * The function should return a descriptive label that identifies the current row,
+   * for example : "Actions for user Jane Doe"
+   */
   labelDescription: (value: P) => string;
 };
 
+/**
+ * Defines a column that displays a set of actions to enable users to perform various operations directly from the table rows.
+ * It can accommodate up to four actions, any additional actions should be made available by defining a `quick-actions` column.
+ *
+ */
 type QuickActions<P> = {
   name: 'quick-actions';
-  /**
-   * IconButton actions that are inlined in the cell.
-   * Limit the number of actions to 4
-   */
   actions: CustomAction<P>[] | ((value: P) => CustomAction<P>[]);
 };
 
@@ -299,8 +434,19 @@ type SelectionUnknownOptions = {
   getOptionValue: (option: any) => string;
 };
 
+/**
+ * Defined a column whose value is one of a predefined set, defined by the `options` array.
+ * When the column has filtering, the `options` property is used to render a single choice filter with this array.
+ * Options are an array of label-value objects, or any other array with defined `getOptionLabel` and `getOptionValue` that maps it to this type.
+ */
 type SingleSelection = SingleSelectionBase &
   (SelectionStringOptions | SelectionUnknownOptions);
+
+/**
+ * Defined a column whose value is one or mode of a predefined set, defined by the `options` array.
+ * When the column has filtering, the `options` property is used to render a multiple choice filter with this array.
+ * Options are an array of label-value objects, or any other array with defined `getOptionLabel` and `getOptionValue` that maps it to this type.
+ */
 type MultiSelection = MultiSelectionBase &
   (SelectionStringOptions | SelectionUnknownOptions);
 
@@ -309,7 +455,14 @@ type Options = Option[];
 
 export type ColumnType<P> =
   | { name: 'text' }
-  | { name: 'boolean'; accessibleLabel: (value: boolean) => string }
+  | {
+      name: 'boolean';
+      /**
+       * Boolean values are display as checked/X icons by default.
+       * The accessibleLabel function is required to compute an accessible label for the icons.
+       */
+      accessibleLabel: (value: boolean) => string;
+    }
   | {
       name: 'number';
       /**
@@ -350,7 +503,7 @@ type CustomActionMenuActions<P> = Omit<
   /**
    * Required description to be announced by screen readers
    * with details about the current row to ensure accessibility.
-   * For example, an action with the "Edit details" label should be announced
+   * For example, an action with the "Edit details" label should be announced as
    * "Edit details for Jane Doe" for screen reader users.
    */
   'aria-description': (value: P) => string;

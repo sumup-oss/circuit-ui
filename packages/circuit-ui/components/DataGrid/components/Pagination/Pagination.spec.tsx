@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { axe, render, screen, userEvent } from '../../../../util/test-utils.js';
 
-import { Pagination } from './Pagination.js';
-import type { PaginationConfig } from '../../types.js';
+import { Pagination, type PaginationProps } from './Pagination.js';
 import { CircuitError } from '../../../../util/errors.js';
 
 declare const process: {
@@ -11,18 +10,19 @@ declare const process: {
 };
 
 const onPageChange = vi.fn();
-const onItemsPerPageChange = vi.fn();
+const onPageSizeChange = vi.fn();
 
 const defaultProps = {
   currentPage: 2,
-  itemsPerPage: 10,
-  itemsPerPageLabel: 'Items per page',
+  pageSize: 10,
+  pageSizeLabel: 'Items per page',
   nextPageLabel: 'Next page',
   previousPageLabel: 'Previous page',
   totalPages: 5,
+  count: 10,
   onPageChange,
-  onItemsPerPageChange,
-} satisfies PaginationConfig;
+  onPageSizeChange,
+} satisfies PaginationProps;
 
 describe('Pagination', () => {
   beforeEach(() => {
@@ -33,13 +33,13 @@ describe('Pagination', () => {
     render(<Pagination {...defaultProps} />);
 
     const select = screen.getByRole('combobox', {
-      name: defaultProps.itemsPerPageLabel,
+      name: defaultProps.pageSizeLabel,
     });
 
     expect(select).toBeVisible();
-    expect(select).toHaveValue(String(defaultProps.itemsPerPage));
+    expect(select).toHaveValue(String(defaultProps.pageSize));
     expect(
-      screen.getByText(defaultProps.itemsPerPageLabel, { selector: 'p' }),
+      screen.getByText(defaultProps.pageSizeLabel, { selector: 'p' }),
     ).toBeVisible();
   });
 
@@ -56,22 +56,30 @@ describe('Pagination', () => {
       { label: '5', value: 5 },
       { label: '15', value: 15 },
     ];
-    render(<Pagination {...defaultProps} itemsPerPage={5} options={options} />);
+    render(<Pagination {...defaultProps} pageSize={5} options={options} />);
     expect(screen.getAllByRole('option')).toHaveLength(options.length);
     expect(screen.getByRole('option', { name: '5' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: '15' })).toBeInTheDocument();
   });
 
-  it("should throw an error if itemsPerPage isn't one of the options", () => {
+  it('should announce pagination information', () => {
+    render(<Pagination {...defaultProps} />);
+    expect(screen.getByText('10 items - page 2 of 5')).toHaveAttribute(
+      'role',
+      'status',
+    );
+  });
+
+  it("should throw an error if pageSize isn't one of the options", () => {
     process.env.NODE_ENV = 'development';
     const expectedError = new CircuitError(
       'DataGrid Pagination',
-      'The `itemsPerPage` value must be one of the provided options`',
+      'The `pageSize` value must be one of the provided options`',
     );
 
-    expect(() =>
-      render(<Pagination {...defaultProps} itemsPerPage={5} />),
-    ).toThrow(expectedError);
+    expect(() => render(<Pagination {...defaultProps} pageSize={5} />)).toThrow(
+      expectedError,
+    );
     process.env.NODE_ENV = 'test';
   });
 
@@ -79,6 +87,31 @@ describe('Pagination', () => {
     render(<Pagination {...defaultProps} />);
 
     expect(screen.getByText('2 of 5')).toBeVisible();
+  });
+
+  it('should render with unknow page total', () => {
+    render(
+      <Pagination
+        {...defaultProps}
+        totalPages={-1}
+        unknownPageTotalLabel="Unknown"
+      />,
+    );
+
+    expect(screen.getByText('2 of Unknown')).toBeVisible();
+  });
+
+  it('should throw an error if totalPages is -1 and unknownPageTotalLabel is not provided', () => {
+    process.env.NODE_ENV = 'development';
+    const expectedError = new CircuitError(
+      'DataGrid Pagination',
+      'The `unknownPageTotalLabel` value must provided when total number of pages is known',
+    );
+
+    expect(() =>
+      render(<Pagination {...defaultProps} totalPages={-1} />),
+    ).toThrow(expectedError);
+    process.env.NODE_ENV = 'test';
   });
 
   it('should disable the previous button on the first page', async () => {
@@ -137,12 +170,12 @@ describe('Pagination', () => {
     render(<Pagination {...defaultProps} />);
 
     await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: defaultProps.itemsPerPageLabel }),
+      screen.getByRole('combobox', { name: defaultProps.pageSizeLabel }),
       '25',
     );
 
-    expect(onItemsPerPageChange).toHaveBeenCalledTimes(1);
-    expect(onItemsPerPageChange).toHaveBeenCalledWith(25);
+    expect(onPageSizeChange).toHaveBeenCalledTimes(1);
+    expect(onPageSizeChange).toHaveBeenCalledWith(25);
   });
 
   it('should meet accessibility guidelines', async () => {

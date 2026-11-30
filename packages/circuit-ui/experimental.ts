@@ -26,4 +26,10 @@ export type {
   Column,
   ColumnType,
   MobileConfig,
+  PaginationConfig,
+  StateScreenConfig,
+  ColumnPickerConfig,
+  FiltersConfig,
+  SearchBarConfig,
+  SortConfig,
 } from './components/DataGrid/types.js';

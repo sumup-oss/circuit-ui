@@ -21,6 +21,10 @@ import {
 } from './fixtures.js';
 import type { MobileConfig } from './types.js';
 
+declare const process: {
+  env: { NODE_ENV: string };
+};
+
 vi.mock('../../hooks/useMedia/index.js');
 
 const mobileConfig = {
@@ -37,6 +41,7 @@ const searchConfig = {
   label: 'Search',
   onSearch,
   clearLabel: 'Clear',
+  debounceDelay: 300,
 };
 const onFilter = vi.fn();
 
@@ -47,12 +52,49 @@ const filtersConfig = {
   clearAllLabel: 'Clear all',
 };
 
+const noResultsConfig = {
+  title: 'No results',
+  description: 'No results found.',
+  action: {
+    children: 'Try again',
+    onClick: vi.fn(),
+  },
+};
+
+const noDataConfig = {
+  title: 'No data',
+  description: 'No data found.',
+  action: {
+    children: 'Try again',
+    onClick: vi.fn(),
+  },
+};
+
 const defaultProps = {
   columns,
   data: members.slice(0, 2),
   label: 'Members',
   formattingLocale: 'en-US',
+  noDataConfig,
 } satisfies DataGridProps<Member>;
+
+async function renderDataGridWithTimers(
+  additionalProps?: Partial<DataGridProps<Member>>,
+) {
+  vi.useFakeTimers();
+  render(<DataGrid {...defaultProps} {...additionalProps} />);
+  // Icon button tooltips position themselves on the next task. Flush that
+  // update before changing the search value.
+  await act(async () => {
+    await vi.runAllTimersAsync();
+  });
+}
+
+function changeSearch(value: string) {
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
+    target: { value },
+  });
+}
 
 describe('DataGrid', () => {
   beforeEach(() => {
@@ -107,6 +149,119 @@ describe('DataGrid', () => {
     expect(screen.getByText('39,99 €')).toBeVisible();
   });
 
+  describe('States', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    it('should initially load with skeletons', () => {
+      render(<DataGrid {...defaultProps} data={[]} isLoading />);
+      const grid = screen.getByRole('grid', { name: 'Members' });
+      expect(grid).toBeVisible();
+      expect(grid).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getAllByRole('row').length).toBe(11);
+      expect(screen.getAllByTestId('skeleton-row').length).toBe(10);
+    });
+    it('should show the no data state when no data is present', () => {
+      render(<DataGrid {...defaultProps} data={[]} />);
+      expect(
+        screen.queryByRole('grid', { name: 'Members' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText(noDataConfig.title)).toBeVisible();
+      expect(screen.getByText(noDataConfig.description)).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: noDataConfig.action.children }),
+      ).toBeVisible();
+    });
+
+    it('should show a custom no data screen when no data is present', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          data={[]}
+          noDataConfig={{ customScreen: <p>No data</p> }}
+        />,
+      );
+      expect(
+        screen.queryByRole('grid', { name: 'Members' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('No data')).toBeVisible();
+    });
+
+    it('should throw an error when it has search and noResultsConfig is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />),
+      ).toThrow(
+        '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
+    it('should throw an error when it has filters and noResultsConfig is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(
+          <DataGrid
+            {...defaultProps}
+            filtersConfig={filtersConfig}
+            columns={columnsWithFilters}
+          />,
+        ),
+      ).toThrow(
+        '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
+    it('should show the no results state when no results are found', async () => {
+      const { rerender } = render(
+        <DataGrid {...defaultProps} searchBarConfig={searchConfig} />,
+      );
+      changeSearch('ja');
+      rerender(
+        <DataGrid
+          {...defaultProps}
+          searchBarConfig={searchConfig}
+          data={[]}
+          noResultsConfig={noResultsConfig}
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByText(noResultsConfig.title)).toBeVisible();
+      expect(screen.getByText(noResultsConfig.description)).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: noResultsConfig.action.children }),
+      ).toBeVisible();
+      expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
+    });
+
+    it('should show a custom no results screen when no data is present', async () => {
+      const { rerender } = render(
+        <DataGrid
+          {...defaultProps}
+          searchBarConfig={searchConfig}
+          noResultsConfig={{ customScreen: <p>No results</p> }}
+        />,
+      );
+      changeSearch('ja');
+      rerender(
+        <DataGrid
+          {...defaultProps}
+          searchBarConfig={searchConfig}
+          noResultsConfig={{ customScreen: <p>No results</p> }}
+          data={[]}
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
+      expect(screen.getByText('No results')).toBeVisible();
+    });
+  });
+
   describe('Tabular content', () => {
     it('should render a column header for each column', () => {
       render(<DataGrid {...defaultProps} />);
@@ -149,8 +304,8 @@ describe('DataGrid', () => {
     });
   });
 
-  describe('FilterBar', () => {
-    it('should not render the FilterBar when no config is provided', () => {
+  describe('Toolbar', () => {
+    it('should not render the Toolbar when no config is provided', () => {
       render(<DataGrid {...defaultProps} />);
       expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     });
@@ -164,7 +319,7 @@ describe('DataGrid', () => {
         sessionStorage.clear();
       });
 
-      it('should render the FilterBar when columnPickerConfig is provided', () => {
+      it('should render the Toolbar when columnPickerConfig is provided', () => {
         render(
           <DataGrid
             {...defaultProps}
@@ -244,24 +399,21 @@ describe('DataGrid', () => {
       afterEach(() => {
         vi.useRealTimers();
       });
-      async function renderDataGridWithTimers() {
-        vi.useFakeTimers();
-        render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />);
-        // Icon button tooltips position themselves on the next task. Flush that
-        // update before changing the search value.
-        await act(async () => {
-          await vi.runAllTimersAsync();
-        });
-      }
 
-      function changeSearch(value: string) {
-        fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
-          target: { value },
-        });
-      }
       it('should render the search bar when searchBarConfig is provided', () => {
         render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />);
         expect(screen.getByRole('toolbar')).toBeVisible();
+      });
+
+      it('should render with preset search query', () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            searchBarConfig={{ ...searchConfig, initialSearchQuery: 'foo' }}
+          />,
+        );
+        expect(screen.getByRole('toolbar')).toBeVisible();
+        expect(screen.getByRole('searchbox')).toHaveValue('foo');
       });
       it('should call the onSearch when user types a query', async () => {
         render(
@@ -282,7 +434,7 @@ describe('DataGrid', () => {
         expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('P');
       });
       it('should call onSearch with the query after the debounce delay', async () => {
-        await renderDataGridWithTimers();
+        await renderDataGridWithTimers({ searchBarConfig: searchConfig });
 
         changeSearch('ja');
 
@@ -300,7 +452,7 @@ describe('DataGrid', () => {
       });
 
       it('should call onSearch once with the latest query', async () => {
-        await renderDataGridWithTimers();
+        await renderDataGridWithTimers({ searchBarConfig: searchConfig });
 
         changeSearch('j');
         act(() => {
@@ -335,7 +487,7 @@ describe('DataGrid', () => {
       });
     });
     describe('Filters', () => {
-      it('should not render the FilterBar when filtersConfig is omitted', () => {
+      it('should not render the Toolbar when filtersConfig is omitted', () => {
         render(
           <DataGrid
             {...defaultProps}
@@ -345,7 +497,7 @@ describe('DataGrid', () => {
         expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
       });
 
-      it('should render the FilterBar when at least one column has filtering', () => {
+      it('should render the Toolbar when at least one column has filtering', () => {
         render(
           <DataGrid
             {...defaultProps}
@@ -354,6 +506,23 @@ describe('DataGrid', () => {
           />,
         );
         expect(screen.getByRole('toolbar')).toBeVisible();
+      });
+
+      it('should render filter with initial state', () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            filtersConfig={{
+              ...filtersConfig,
+              initialFilters: { age: { min: 18 } },
+            }}
+            columns={columnsWithFilters.slice(0, 2)}
+          />,
+        );
+        expect(screen.getByRole('toolbar')).toBeVisible();
+        expect(
+          screen.getByRole('button', { name: 'Age (≥ 18)' }),
+        ).toBeVisible();
       });
 
       it('should not render the FilterBar when no column has filtering', () => {
@@ -406,9 +575,9 @@ describe('DataGrid', () => {
       totalPages: 3,
       nextPageLabel: 'next',
       previousPageLabel: 'previous',
-      onItemsPerPageChange: vi.fn(),
+      onPageSizeChange: vi.fn(),
       onPageChange: vi.fn(),
-      itemsPerPageLabel: 'Elements per page',
+      pageSizeLabel: 'Elements per page',
     };
     it('should not render the pagination when there is no data', () => {
       render(
@@ -416,7 +585,7 @@ describe('DataGrid', () => {
       );
       expect(
         screen.queryByRole('combobox', {
-          name: paginationConfig.itemsPerPageLabel,
+          name: paginationConfig.pageSizeLabel,
         }),
       ).not.toBeInTheDocument();
       expect(
@@ -434,7 +603,7 @@ describe('DataGrid', () => {
       render(<DataGrid {...defaultProps} pagination={paginationConfig} />);
       expect(
         screen.getByRole('combobox', {
-          name: paginationConfig.itemsPerPageLabel,
+          name: paginationConfig.pageSizeLabel,
         }),
       ).toBeVisible();
       expect(
@@ -491,6 +660,23 @@ describe('DataGrid', () => {
       );
 
       expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+    });
+
+    it('should render with initial sort state', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          columns={sortableColumns}
+          sortConfig={{
+            ...sortConfig,
+            initialSortValue: { columnId: 'age', direction: 'ascending' },
+          }}
+        />,
+      );
+      expect(screen.getByRole('columnheader', { name: 'Age' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
     });
 
     it('should sort from the sheet instead of the headers in the responsive view', () => {
@@ -562,6 +748,48 @@ describe('DataGrid', () => {
       await userEvent.tab();
 
       expect(firstHeader).toHaveFocus();
+    });
+
+    it('should keep the same active cell when data changes', async () => {
+      const { rerender } = render(<DataGrid {...defaultProps} />);
+      const cell = screen.getByText('Jonas Bergström');
+      const coordinates = [
+        cell.getAttribute('data-x'),
+        cell.getAttribute('data-y'),
+      ];
+
+      await userEvent.click(cell);
+      rerender(<DataGrid {...defaultProps} data={members.slice(3, 7)} />);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(25);
+      expect(
+        document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
+      ).toBe(24);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-x', coordinates[0]);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-y', coordinates[1]);
+    });
+
+    it('should reset the active cell to (0,0) when it no longer exists', async () => {
+      const { rerender } = render(
+        <DataGrid {...defaultProps} data={members} />,
+      );
+      const cell = screen.getByText('Greta Hoffmann');
+
+      await userEvent.click(cell);
+      rerender(<DataGrid {...defaultProps} />);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(15);
+      expect(
+        document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
+      ).toBe(14);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-x', '0');
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-y', '0');
     });
 
     describe('keyboard navigation', () => {
@@ -875,6 +1103,22 @@ describe('DataGrid', () => {
       expect(screen.getByText('Jonas Bergström')).toBeVisible();
       expect(screen.getByText('30')).toBeVisible();
       expect(screen.getByText('€39.99')).toBeVisible();
+    });
+
+    it('should initially load with skeletons', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          mobileConfig={mobileConfig}
+          data={[]}
+          isLoading
+        />,
+      );
+      const grid = screen.getByRole('grid', { name: 'Members' });
+      expect(grid).toBeVisible();
+      expect(grid).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getAllByRole('row').length).toBe(10);
+      expect(screen.getAllByTestId('skeleton-row').length).toBe(10);
     });
 
     it('should keep the full table view  when no mobile config is provided', () => {
