@@ -15,7 +15,7 @@
 
 'use client';
 
-import { useId, useState, type ChangeEvent } from 'react';
+import { memo, useId, useState, type ChangeEvent } from 'react';
 
 import { Body } from '../../../../../Body/index.js';
 import { Button } from '../../../../../Button/index.js';
@@ -25,7 +25,6 @@ import { RadioButtonGroup } from '../../../../../RadioButtonGroup/index.js';
 import { clsx } from '../../../../../../styles/clsx.js';
 import { useLatest } from '../../../../../../hooks/useLatest/index.js';
 import type {
-  Column,
   SortDirection,
   SortValue,
   SortConfig,
@@ -33,8 +32,9 @@ import type {
 } from '../../../../types.js';
 
 import classes from './SortSheet.module.css';
+import { useDataGridContext } from '../../../../DataGridContext.js';
 
-export interface SortSheetProps<P>
+export interface SortSheetProps
   extends Pick<SortConfig, 'title' | 'sortLabels'>,
     MobileSortConfig {
   /**
@@ -46,10 +46,6 @@ export interface SortSheetProps<P>
    * to `false` in response.
    */
   onClose: () => void;
-  /**
-   * The columns to sort by. Columns that are not sortable are skipped.
-   */
-  columns: Column<P>[];
   /**
    * The applied sorting.
    */
@@ -66,10 +62,9 @@ export interface SortSheetProps<P>
  * mobile. The choice is kept as a draft and only takes effect once the user
  * applies it.
  */
-export function SortSheet<P>({
+function SortSheetComponent({
   open,
   onClose,
-  columns,
   value,
   onApply,
   title,
@@ -79,8 +74,9 @@ export function SortSheet<P>({
   sortLabels,
   applyLabel,
   clearLabel,
-}: SortSheetProps<P>) {
+}: SortSheetProps) {
   const titleId = useId();
+  const { columns } = useDataGridContext();
   const openRef = useLatest(open);
   const [columnId, setColumnId] = useState(value?.columnId);
   const [direction, setDirection] = useState(value?.direction);
@@ -182,3 +178,5 @@ export function SortSheet<P>({
     </Modal>
   );
 }
+
+export const SortSheet = memo(SortSheetComponent);

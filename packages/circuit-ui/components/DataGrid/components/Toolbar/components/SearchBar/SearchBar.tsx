@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
 } from 'react';
@@ -11,30 +12,36 @@ import { SearchInput } from '../../../../../SearchInput/index.js';
 import { clsx } from '../../../../../../styles/clsx.js';
 import type { WithSearchBar } from '../../../../types.js';
 import classes from './SearchBar.module.css';
+import { useDataGridContext } from '../../../../DataGridContext.js';
 import { debounce } from '../../../../../../util/helpers.js';
 
-export interface SearchBarProps extends WithSearchBar {
-  searchQuery: string;
-  isMobile?: boolean;
-  isLoading?: boolean;
-}
+export interface SearchBarProps extends WithSearchBar {}
 
 export const SearchBar = memo(function SearchBarComponent({
   searchBarConfig,
-  searchQuery,
-  isMobile,
-  isLoading,
 }: SearchBarProps) {
   const { label, onSearch, clearLabel, debounceDelay } = searchBarConfig ?? {};
+
+  const { isMobile, isLoading, searchQuery, setSearchQuery } =
+    useDataGridContext('DataGridSearchBar', 'searchBar');
   const [searchDraft, setSearchDraft] = useState(searchQuery);
 
-  useEffect(() => {
-    setSearchDraft(searchQuery);
-  }, [searchQuery]);
+  // Keeps the debounced function stable, so that pending calls are neither
+  // lost nor run with stale callbacks when the grid's state changes.
+  const latest = useRef({ onSearch, setSearchQuery });
+  latest.current = { onSearch, setSearchQuery };
 
   const debouncedOnSearch = useMemo(
-    () => (onSearch ? debounce(onSearch, debounceDelay ?? 0) : undefined),
-    [debounceDelay, onSearch],
+    () =>
+      debounce((query: string) => {
+        const {
+          onSearch: onSearchLatest,
+          setSearchQuery: setSearchQueryLatest,
+        } = latest.current;
+        onSearchLatest?.(query, {});
+        setSearchQueryLatest(query);
+      }, debounceDelay ?? 0),
+    [debounceDelay],
   );
 
   useEffect(
@@ -43,6 +50,10 @@ export const SearchBar = memo(function SearchBarComponent({
     },
     [debouncedOnSearch],
   );
+
+  useEffect(() => {
+    setSearchDraft(searchQuery);
+  }, [searchQuery]);
 
   const onChange = useCallback(
     ({ target: { value: searchTerm } }: ChangeEvent<HTMLInputElement>) => {
@@ -56,8 +67,10 @@ export const SearchBar = memo(function SearchBarComponent({
     setSearchDraft('');
     // Clearing is immediate, so drop any pending debounced search.
     debouncedOnSearch?.cancel();
-    onSearch?.('');
-  }, [debouncedOnSearch, onSearch]);
+
+    onSearch?.('', {});
+    setSearchQuery('');
+  }, [onSearch, setSearchQuery, debouncedOnSearch]);
 
   if (!label || !onSearch) {
     return null;

@@ -15,6 +15,7 @@ import { useMedia } from '../../hooks/useMedia/index.js';
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
 import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
+import { DataGridFilters } from './components/Toolbar/components/Filters/Filters.js';
 import {
   columns,
   columnsWithFilters,
@@ -206,7 +207,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
             columns={columnsWithFilters}
           />,
         ),
@@ -422,7 +423,7 @@ describe('DataGrid', () => {
           <DataGrid
             {...defaultProps}
             searchBarConfig={searchConfig}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
           />,
         );
         await userEvent.type(
@@ -441,10 +442,8 @@ describe('DataGrid', () => {
             {...defaultProps}
             columns={columnsWithFilters}
             searchBarConfig={searchConfig}
-            filtersConfig={{
-              ...filtersConfig,
-              initialFilters: { age: { min: 18 } },
-            }}
+            filters={<DataGridFilters {...filtersConfig} />}
+            initialFilters={{ age: { min: 18 } }}
             noResultsConfig={noResultsConfig}
           />,
         );
@@ -463,7 +462,7 @@ describe('DataGrid', () => {
       });
     });
     describe('Filters', () => {
-      it('should not render the Toolbar when filtersConfig is omitted', () => {
+      it('should not render the Toolbar when the filters slot is omitted', () => {
         render(
           <DataGrid
             {...defaultProps}
@@ -477,7 +476,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
             columns={columnsWithFilters.slice(0, 2)}
           />,
         );
@@ -488,10 +487,8 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filtersConfig={{
-              ...filtersConfig,
-              initialFilters: { age: { min: 18 } },
-            }}
+            filters={<DataGridFilters {...filtersConfig} />}
+            initialFilters={{ age: { min: 18 } }}
             columns={columnsWithFilters.slice(0, 2)}
           />,
         );
@@ -505,7 +502,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
             columns={columns}
           />,
         );
@@ -516,12 +513,61 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
             searchBarConfig={searchConfig}
             columns={columns}
           />,
         );
         expect(screen.getByRole('searchbox', { name: 'Search' })).toBeVisible();
+      });
+
+      it('should render the filters in the responsive layout', () => {
+        (useMedia as Mock).mockReturnValue(true);
+        render(
+          <DataGrid
+            {...defaultProps}
+            filters={<DataGridFilters {...filtersConfig} />}
+            columns={columnsWithFilters.slice(0, 2)}
+            mobileConfig={mobileConfig}
+          />,
+        );
+        expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
+      });
+
+      it('should not call onFilter when the search changes and no filter is active', () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            searchBarConfig={searchConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
+            columns={columnsWithFilters.slice(0, 2)}
+          />,
+        );
+
+        changeSearch('j');
+
+        expect(onFilter).not.toHaveBeenCalled();
+      });
+
+      it('should call the onFilter with the search query when a filter is set', async () => {
+        const age = columnsWithFilters[1];
+        render(
+          <DataGrid
+            {...defaultProps}
+            columns={columnsWithFilters.slice(0, 2)}
+            searchBarConfig={{ ...searchConfig, initialSearchQuery: 'foo' }}
+            filters={<DataGridFilters {...filtersConfig} />}
+          />,
+        );
+        await userEvent.click(screen.getByRole('button', { name: age.label }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Older than' }), {
+          target: { value: '18' },
+        });
+        await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
+          { [age.id]: { min: 18 } },
+          'foo',
+        );
       });
 
       it('should call the onFilter when a filter is set', async () => {
@@ -530,7 +576,7 @@ describe('DataGrid', () => {
           <DataGrid
             {...defaultProps}
             columns={columnsWithFilters.slice(0, 2)}
-            filtersConfig={filtersConfig}
+            filters={<DataGridFilters {...filtersConfig} />}
           />,
         );
         await userEvent.click(screen.getByRole('button', { name: age.label }));
@@ -538,9 +584,12 @@ describe('DataGrid', () => {
           target: { value: '18' },
         });
         await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith({
-          [age.id]: { min: 18 },
-        });
+        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
+          {
+            [age.id]: { min: 18 },
+          },
+          '',
+        );
       });
     });
   });

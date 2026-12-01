@@ -12,6 +12,7 @@ import {
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
 import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
+import { DataGridFilters } from './components/Toolbar/components/Filters/Filters.js';
 import type { Column, SortValue } from './types.js';
 import {
   Close,
@@ -427,14 +428,17 @@ export const Full = (args: DataGridProps<Member>) => {
     <DataGrid
       {...args}
       isLoading={isLoading}
+      initialFilters={{ age: { min: 18 } }}
       data={data}
       loadingRowCount={pagination.size}
-      filtersConfig={{
-        onFilter: (filters, query) => search({ filters, query }),
-        clearAllLabel: 'Clear all',
-        applyFilterLabel: 'Apply',
-        clearFilterLabel: 'Clear',
-      }}
+      filters={
+        <DataGridFilters
+          onFilter={(filters, query) => search({ filters, query })}
+          clearAllLabel="Clear all"
+          applyFilterLabel="Apply"
+          clearFilterLabel="Clear"
+        />
+      }
       searchBarConfig={{
         label: 'Search everywhere...',
         clearLabel: 'Clear',
@@ -555,13 +559,15 @@ export const WithFilters = (args: DataGridProps<Member>) => {
       {...args}
       isLoading={isLoading}
       data={data}
-      filtersConfig={{
-        onFilter: (filters) => search({ filters }),
-        clearAllLabel: 'Clear all',
-        applyFilterLabel: 'Apply',
-        clearFilterLabel: 'Clear',
-        initialFilters,
-      }}
+      initialFilters={initialFilters}
+      filters={
+        <DataGridFilters
+          onFilter={(filters) => search({ filters })}
+          clearAllLabel="Clear all"
+          applyFilterLabel="Apply"
+          clearFilterLabel="Clear"
+        />
+      }
     />
   );
 };

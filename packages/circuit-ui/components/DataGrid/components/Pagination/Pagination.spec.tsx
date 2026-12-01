@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { axe, render, screen, userEvent } from '../../../../util/test-utils.js';
 
-import { DataGridContext } from '../../DataGridContext.js';
+import { DataGridProvider } from '../../DataGridContext.js';
 import {
   DataGridPagination,
   type DataGridPaginationProps,
@@ -31,16 +31,17 @@ const Pagination = ({
   count = 10,
   ...props
 }: DataGridPaginationProps & { count?: number }) => (
-  <DataGridContext.Provider
-    value={{
+  <DataGridProvider
+    {...{
       count,
       columns: [],
-      visibleColumnIds: [],
-      setVisibleColumnIds: vi.fn(),
+      isMobile: false,
+      isLoading: false,
+      searchQuery: '',
     }}
   >
     <DataGridPagination {...props} />
-  </DataGridContext.Provider>
+  </DataGridProvider>
 );
 
 describe('DataGridPagination', () => {

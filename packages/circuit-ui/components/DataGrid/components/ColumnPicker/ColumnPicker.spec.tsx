@@ -69,6 +69,12 @@ describe('DataGridColumnPicker', () => {
           columns,
           visibleColumnIds,
           setVisibleColumnIds,
+          isMobile: false,
+          isLoading: false,
+          searchQuery: '',
+          setSearchQuery: vi.fn(),
+          activeFilters: {},
+          setActiveFilters: vi.fn(),
         }}
       >
         <DataGridColumnPicker {...baseProps} />

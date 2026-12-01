@@ -29,7 +29,14 @@ import {
 } from '../../../../columns/index.js';
 import type { Column } from '../../../../types.js';
 
-import { Filters, type FiltersProps } from './Filters.js';
+import {
+  DataGridFilters as Filters,
+  type DataGridFiltersProps as FiltersProps,
+} from './Filters.js';
+import {
+  DataGridProvider,
+  type DataGridProviderProps,
+} from '../../../../DataGridContext.js';
 
 interface Member {
   name: string;
@@ -63,22 +70,11 @@ describe('Filters', () => {
   const onFilter = vi.fn();
 
   const baseProps = {
-    columns,
-    activeFilters: {},
-    searchQuery: '',
-    filtersConfig: {
-      onFilter,
-      applyFilterLabel: 'Apply',
-      clearFilterLabel: 'Clear',
-      clearAllLabel: 'Clear all',
-    },
-  } satisfies FiltersProps<Member>;
-
-  const searchBarConfig = {
-    label: 'Search',
-    onSearch: vi.fn(),
-    clearLabel: 'Clear search',
-  };
+    onFilter,
+    applyFilterLabel: 'Apply',
+    clearFilterLabel: 'Clear',
+    clearAllLabel: 'Clear all',
+  } satisfies FiltersProps;
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -89,17 +85,20 @@ describe('Filters', () => {
     vi.clearAllMocks();
   });
 
+  function renderFilters(
+    props: Partial<FiltersProps> = {},
+    context?: Partial<DataGridProviderProps>,
+  ) {
+    return render(
+      <DataGridProvider columns={columns} count={10} {...context}>
+        <Filters {...baseProps} {...props} />
+      </DataGridProvider>,
+    );
+  }
+
   describe('on desktop', () => {
-    it('should render nothing without a filters config', () => {
-      const { container } = render(
-        <Filters {...baseProps} filtersConfig={undefined} />,
-      );
-
-      expect(container).toBeEmptyDOMElement();
-    });
-
     it('should render a filter for every column that has a filter', () => {
-      render(<Filters {...baseProps} />);
+      renderFilters();
 
       expect(screen.getByRole('button', { name: 'Status' })).toBeVisible();
       expect(screen.getByRole('button', { name: 'Age' })).toBeVisible();
@@ -109,11 +108,11 @@ describe('Filters', () => {
     });
 
     it('should show the value of the active filters', () => {
-      render(
-        <Filters
-          {...baseProps}
-          activeFilters={{ status: ['active'], age: { min: 18 } }}
-        />,
+      renderFilters(
+        {},
+        {
+          initialFilters: { status: ['active'], age: { min: 18 } },
+        },
       );
 
       expect(screen.getByRole('button', { name: 'Status (1)' })).toBeVisible();
@@ -121,12 +120,9 @@ describe('Filters', () => {
     });
 
     it('should disable the filters while loading', () => {
-      render(
-        <Filters
-          {...baseProps}
-          activeFilters={{ status: ['active'] }}
-          isLoading
-        />,
+      renderFilters(
+        {},
+        { initialFilters: { status: ['active'] }, isLoading: true },
       );
 
       for (const name of ['Status (1)', 'Age', 'Clear all']) {
@@ -138,7 +134,7 @@ describe('Filters', () => {
     });
 
     it('should not show the clear all button without active filters', () => {
-      render(<Filters {...baseProps} />);
+      renderFilters();
 
       expect(
         screen.queryByRole('button', { name: 'Clear all' }),
@@ -146,35 +142,39 @@ describe('Filters', () => {
     });
 
     it('should add a filter to the active filters', async () => {
-      render(<Filters {...baseProps} activeFilters={{ age: { min: 18 } }} />);
+      renderFilters({}, { initialFilters: { age: { min: 18 } } });
 
       await userEvent.click(screen.getByRole('button', { name: 'Status' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
       await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith({
-        age: { min: 18 },
-        status: ['active'],
-      });
+      expect(onFilter).toHaveBeenCalledExactlyOnceWith(
+        {
+          age: { min: 18 },
+          status: ['active'],
+        },
+        '',
+      );
     });
 
     it('should remove a cleared filter and keep the other filters', async () => {
-      render(
-        <Filters
-          {...baseProps}
-          activeFilters={{ status: ['active'], age: { min: 18 } }}
-        />,
+      renderFilters(
+        {},
+        { initialFilters: { status: ['active'], age: { min: 18 } } },
       );
 
       await userEvent.click(screen.getByRole('button', { name: 'Status (1)' }));
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith({ age: { min: 18 } });
+      expect(onFilter).toHaveBeenCalledExactlyOnceWith(
+        { age: { min: 18 } },
+        '',
+      );
     });
 
     it('should not mutate the active filters', async () => {
       const activeFilters = { status: ['active'] };
-      render(<Filters {...baseProps} activeFilters={activeFilters} />);
+      renderFilters({}, { initialFilters: activeFilters });
 
       await userEvent.click(screen.getByRole('button', { name: 'Status (1)' }));
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -183,27 +183,19 @@ describe('Filters', () => {
     });
 
     it('should remove all filters when clicking Clear all', async () => {
-      render(
-        <Filters
-          {...baseProps}
-          activeFilters={{ status: ['active'], age: { min: 18 } }}
-        />,
+      renderFilters(
+        {},
+        { initialFilters: { status: ['active'], age: { min: 18 } } },
       );
 
       await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith({});
+      expect(onFilter).toHaveBeenCalledExactlyOnceWith({}, '');
     });
 
     describe('with a search bar', () => {
       it('should pass the search query when a filter changes', async () => {
-        render(
-          <Filters
-            {...baseProps}
-            searchBarConfig={searchBarConfig}
-            searchQuery="foo"
-          />,
-        );
+        renderFilters({}, { initialSearchQuery: 'foo' });
 
         await userEvent.click(screen.getByRole('button', { name: 'Status' }));
         await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
@@ -216,13 +208,12 @@ describe('Filters', () => {
       });
 
       it('should pass the search query when clicking Clear all', async () => {
-        render(
-          <Filters
-            {...baseProps}
-            searchBarConfig={searchBarConfig}
-            searchQuery="foo"
-            activeFilters={{ status: ['active'] }}
-          />,
+        renderFilters(
+          {},
+          {
+            initialFilters: { status: ['active'] },
+            initialSearchQuery: 'foo',
+          },
         );
 
         await userEvent.click(
@@ -236,7 +227,7 @@ describe('Filters', () => {
 
   describe('on mobile', () => {
     it('should render a single trigger instead of the filters', () => {
-      render(<Filters {...baseProps} isMobile />);
+      renderFilters({}, { isMobile: true });
 
       expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
       expect(
@@ -247,19 +238,13 @@ describe('Filters', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('should not render the trigger without a filters config', () => {
-      render(<Filters {...baseProps} filtersConfig={undefined} isMobile />);
-
-      expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    });
-
     it('should describe the number of active filters on the trigger', () => {
-      render(
-        <Filters
-          {...baseProps}
-          isMobile
-          activeFilters={{ status: ['active'], age: { min: 18 } }}
-        />,
+      renderFilters(
+        {},
+        {
+          initialFilters: { status: ['active'], age: { min: 18 } },
+          isMobile: true,
+        },
       );
 
       expect(
@@ -268,7 +253,7 @@ describe('Filters', () => {
     });
 
     it('should not describe the trigger without active filters', () => {
-      render(<Filters {...baseProps} isMobile />);
+      renderFilters({}, { isMobile: true });
 
       expect(
         screen.getByRole('button', { name: 'Filters' }),
@@ -276,7 +261,7 @@ describe('Filters', () => {
     });
 
     it('should disable the trigger while loading', () => {
-      render(<Filters {...baseProps} isMobile isLoading />);
+      renderFilters({}, { isMobile: true, isLoading: true });
 
       expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute(
         'aria-disabled',
@@ -285,7 +270,7 @@ describe('Filters', () => {
     });
 
     it('should open the filter sheet when clicking the trigger', async () => {
-      render(<Filters {...baseProps} isMobile />);
+      renderFilters({}, { isMobile: true });
 
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -297,14 +282,7 @@ describe('Filters', () => {
     });
 
     it('should apply the filters and close the sheet', async () => {
-      render(
-        <Filters
-          {...baseProps}
-          isMobile
-          searchBarConfig={searchBarConfig}
-          searchQuery="foo"
-        />,
-      );
+      renderFilters({}, { isMobile: true, initialSearchQuery: 'foo' });
 
       await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
@@ -321,7 +299,7 @@ describe('Filters', () => {
     });
 
     it('should close the sheet without applying the filters', async () => {
-      render(<Filters {...baseProps} isMobile />);
+      renderFilters({}, { isMobile: true });
 
       await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
@@ -336,21 +314,20 @@ describe('Filters', () => {
   });
 
   it('should have no accessibility violations', async () => {
-    const { container } = render(
-      <Filters {...baseProps} activeFilters={{ status: ['active'] }} />,
+    const { container } = renderFilters(
+      {},
+      { isMobile: true, initialFilters: { status: ['active'] } },
     );
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();
   });
 
   it('should have no accessibility violations on mobile', async () => {
-    const { container } = render(
-      <Filters
-        {...baseProps}
-        isMobile
-        activeFilters={{ status: ['active'] }}
-      />,
+    const { container } = renderFilters(
+      {},
+      { isMobile: true, initialFilters: { status: ['active'] } },
     );
+
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();
   });
