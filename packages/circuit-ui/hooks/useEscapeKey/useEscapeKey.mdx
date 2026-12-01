@@ -38,4 +38,6 @@ In the following example, a modal is opened from a side panel. Pressing the esca
 
 Pass the refs of your component's elements, including the element that opens it, as `containers` to only call the callback while the focus is inside one of them. If the topmost component doesn't have focus, nothing is dismissed. Move the focus into the component when you open it.
 
-Omit `containers` for components that should be dismissable without having focus, such as tooltips that are shown on hover. An open tooltip is dismissed first, and the component beneath it on the next key press.
+Omit `containers` for components that should be dismissable without having focus, such as a menu that is opened on hover.
+
+The Tooltip component only uses the hook while its reference element has focus. A focused tooltip is dismissed first, and the component it's in, e.g. a modal, on the next key press. A tooltip that is only hovered closes along with that component on the same key press.
