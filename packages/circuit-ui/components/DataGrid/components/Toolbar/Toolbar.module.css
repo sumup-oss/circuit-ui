@@ -23,10 +23,6 @@
   display: none;
 }
 
-.search input {
-  border-radius: var(--cui-border-radius-pill);
-}
-
 .mobile-view {
   gap: var(--cui-spacings-kilo);
   justify-content: start;
@@ -35,8 +31,7 @@
   margin-bottom: var(--cui-spacings-kilo);
 }
 
-.mobile-view .tools,
-.mobile-view .search {
+.mobile-view .tools {
   flex: 1;
 }
 
