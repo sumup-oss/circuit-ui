@@ -4,6 +4,7 @@ import type { CustomAction } from './components/DefaultComponents/QuickActions/Q
 import type { ClickEvent } from '../../types/events.js';
 import type { FilterLabels } from './components/FilterBar/components/Filters/Filter/types.js';
 import type { FilterValues } from './components/FilterBar/components/Filters/FilterSheet/index.js';
+import type { TimestampProps } from '../Timestamp/index.js';
 
 export interface WithColumnPicker {
   columnPickerConfig?: {
@@ -299,6 +300,17 @@ type SelectionUnknownOptions = {
   getOptionValue: (option: any) => string;
 };
 
+/**
+ * A column of type 'date' renders a Circuit UI Timestamp component.
+ * The provided value must be a datetime in the [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601)
+ * format (`YYYY-MM-DDThh:mm:ss.sss[time-zone-id]`). Must include an
+ * [IANA time zone identifier](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+ * in brackets.
+ */
+type Date = {
+  name: 'date';
+} & Pick<TimestampProps, 'formatStyle' | 'includeTime' | 'variant'>;
+
 type SingleSelection = SingleSelectionBase &
   (SelectionStringOptions | SelectionUnknownOptions);
 type MultiSelection = MultiSelectionBase &
@@ -317,21 +329,7 @@ export type ColumnType<P> =
        */
       formattingOptions?: Intl.NumberFormatOptions;
     }
-  | {
-      name: 'date';
-      /**
-       * The verbosity of the displayed datetime value.
-       * @default 'short'
-       */
-      formatStyle?: 'long' | 'short' | 'narrow';
-
-      /**
-       * Whether to include the time when displaying the datetime as an absolute
-       * value.
-       * @default false
-       */
-      includeTime?: boolean;
-    }
+  | Date
   | SingleSelection
   | MultiSelection
   | RowActions<P>

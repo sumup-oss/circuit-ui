@@ -108,13 +108,19 @@ const columns: Column<Member>[] = [
 
 ##### Date
 
-`{ name: 'date', formatStyle?, includeTime? }` displays an absolute date. The value is a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), the same format the [Timestamp](Components/Timestamp/Docs) component accepts.
+`{ name: 'date', formatStyle?, includeTime?, variant? }` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
 ```tsx
-dateOfBirth: "1996-05-21T00:00[Europe/Berlin]";
+{
+  id: 'updated_at',
+  label: 'Last updated',
+  type: {
+    name: 'date',
+    formatStyle: 'long',
+    variant: 'auto'
+  }
+}
 ```
-
-`formatStyle` controls the verbosity: `'long'`, `'short'` (the default), or `'narrow'`. Set `includeTime` to `true` to append the time. The default is `false`.
 
 ##### Single selection
 
@@ -250,6 +256,22 @@ A column whose `id` is `row-actions` keeps its header available to assistive tec
 }
 ```
 
+##### Custom
+
+Use this column definition to skip the default types mentioned above and have complete control over how the data renders.
+It accepts a single `render` method with the record as an argument:
+
+```tsx
+{
+  id: 'custom-col',
+  label: 'Custom Column',
+  type: {
+      name: 'custom';
+      render: (value) => <MyCustomComponent foo={value.bar}/>
+  }
+}
+```
+
 #### Column visibility
 
 The grid can show and hide columns through a column picker control in the toolbar. By default, the picker is hidden and all columns are visible.
@@ -290,7 +312,7 @@ Missing values (`null` or `undefined`) render an empty cell. Action columns (`qu
 | `text`            | `string`                     | The string, in a small Body.                                                            |
 | `number`          | `number` or numeric `string` | The number, formatted with `formattingLocale` and `formattingOptions`, in a small Body. |
 | `boolean`         | `boolean` `"true"/"false"`   | A success checkmark or a danger close icon.                                             |
-| `date`            | Zoned date-time `string`     | An absolute date label. `formatStyle` defaults to `'short'`.                            |
+| `date`            | Zoned date-time `string`     | A Circuit-UI [Timestamp](Components/Timestamp/Docs).                                    |
 | `singleSelection` | `string or number`           | The label of the matching option, in a small Body.                                      |
 | `multiSelection`  | `string[] or number []`      | The selected labels, joined with a comma.                                               |
 | `quick-actions`   | —                            | Icon buttons.                                                                           |
@@ -299,7 +321,6 @@ Missing values (`null` or `undefined`) render an empty cell. Action columns (`qu
 The grid throws when a present value does not match its column type (`custom` being the exception):
 
 - A `boolean` column type with a value that is not an actual boolean or `"true"`/`"false"` strings.
-- A date that is not a valid zoned date-time string.
 - A number column whose value is not a number or a numeric string, or whose value parses as `NaN`.
 - A single-selection value that is not a string or number, or a multiple-selection value that is not an array of strings or numbers.
 - Selection `options` that are not `{ label, value }` objects and are missing `getOptionLabel` or `getOptionValue`.
@@ -332,9 +353,9 @@ Filters are configured on both column and component levels:
 - <strong>On columns</strong>: Set `filter: true` on a column to add a filter
   for it. Only columns of type `boolean`, `date`, `number`, `singleSelection`
   and `multiSelection` support filtering. Filters are not available on
-  `quick-actions` and `row-actions` columns. For other column types, use the
-  [general search](#general-search ) feature. Use `filterConfig` to provide
-  other additional configuration data, such as labels.
+  `quick-actions`, `row-actions` and `custom` columns. For other column types,
+  use the [general search](#general-search ) feature. Use `filterConfig` to
+  provide other additional configuration data, such as labels.
 
 | Type              | Filter                | Required labels  | Applied value                                                        |
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
@@ -411,7 +432,12 @@ Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events an
     currentPage: 1,
     onPageChange: updateCurrentPage,
     onItemsPerPageChange: updateItemsPerPage,
-    options: [{label: "10", value: 10}, {label: "20", value: 20}, {label: "50", value: 50}, {label: "100", value: 100}],
+    options: [
+      { label: "10", value: 10 },
+      { label: "20", value: 20 },
+      { label: "50", value: 50 },
+      { label: "100", value: 100 },
+    ],
   }}
 />
 ```
