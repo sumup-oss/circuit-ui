@@ -15,7 +15,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderHook, userEvent } from '../../util/test-utils.js';
+import { fireEvent, renderHook, userEvent } from '../../util/test-utils.js';
 
 import { useEscapeKey } from './useEscapeKey.js';
 
@@ -88,6 +88,27 @@ describe('useEscapeKey', () => {
     expect(callback).not.toHaveBeenCalled();
   });
 
+  it("should prevent the key's default action", () => {
+    renderHook(() => useEscapeKey(vi.fn()));
+
+    const isNotPrevented = fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(isNotPrevented).toBe(false);
+  });
+
+  it("should not prevent the key's default action when disabled, but still block the components beneath", () => {
+    const callback = vi.fn();
+    const topmost = vi.fn();
+    renderHook(() => useEscapeKey(callback));
+    renderHook(() => useEscapeKey(topmost, true, { preventDefault: false }));
+
+    const isNotPrevented = fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(isNotPrevented).toBe(true);
+    expect(topmost).toHaveBeenCalledTimes(1);
+    expect(callback).not.toHaveBeenCalled();
+  });
+
   describe('with containers', () => {
     function createButton() {
       const button = document.createElement('button');
@@ -102,7 +123,9 @@ describe('useEscapeKey', () => {
     it('should call the callback when the focus is inside a container', async () => {
       const callback = vi.fn();
       const button = createButton();
-      renderHook(() => useEscapeKey(callback, true, { current: button }));
+      renderHook(() =>
+        useEscapeKey(callback, true, { containers: { current: button } }),
+      );
 
       button.focus();
       await userEvent.keyboard('{Escape}');
@@ -116,7 +139,9 @@ describe('useEscapeKey', () => {
       const inside = createButton();
       const outside = createButton();
       renderHook(() => useEscapeKey(first));
-      renderHook(() => useEscapeKey(second, true, [{ current: inside }]));
+      renderHook(() =>
+        useEscapeKey(second, true, { containers: [{ current: inside }] }),
+      );
 
       outside.focus();
       await userEvent.keyboard('{Escape}');

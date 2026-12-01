@@ -23,9 +23,23 @@ type Containers =
   | RefObject<HTMLElement | null>
   | RefObject<HTMLElement | null>[];
 
+type UseEscapeKeyOptions = {
+  /**
+   * The component's elements, including the element that opens it. The
+   * callback is only called while the focus is inside one of them.
+   */
+  containers?: Containers;
+  /**
+   * Whether to prevent the key's default action, so that native dialogs
+   * beneath don't close. Disable it to let the browser handle the close
+   * request of a native modal dialog. Default: `true`.
+   */
+  preventDefault?: boolean;
+};
+
 type Entry = {
   callback: { current: (event: KeyboardEvent) => void };
-  containers: { current: Containers | undefined };
+  options: { current: UseEscapeKeyOptions };
 };
 
 /**
@@ -46,14 +60,17 @@ function handleKeyDown(event: KeyboardEvent) {
     return;
   }
   const top = stack[stack.length - 1];
-  if (
-    !top ||
-    (top.containers.current && !isInside(event, top.containers.current))
-  ) {
+  if (!top) {
     return;
   }
-  // Prevents native dialogs beneath the top entry from closing as well.
-  event.preventDefault();
+  const { containers, preventDefault = true } = top.options.current;
+  if (containers && !isInside(event, containers)) {
+    return;
+  }
+  if (preventDefault) {
+    // Prevents native dialogs beneath the top entry from closing as well.
+    event.preventDefault();
+  }
   top.callback.current(event);
 }
 
@@ -78,19 +95,18 @@ function unregister(entry: Entry) {
  * Calls a function when the escape key is pressed. When multiple components
  * are active, only the most recently activated one is called. Pass a no-op
  * callback to block the escape key from reaching the components beneath.
- * Pass the component's elements as `containers` to only call the callback
- * while the focus is inside one of them. Deactivate it when not used to improve performance.
+ * Deactivate it when not used to improve performance.
  */
 export function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
-  containers?: Containers,
+  options: UseEscapeKeyOptions = {},
 ): void {
   const callbackRef = useLatest(callback);
-  const containersRef = useLatest(containers);
+  const optionsRef = useLatest(options);
   const entry = useRef<Entry>({
     callback: callbackRef,
-    containers: containersRef,
+    options: optionsRef,
   });
 
   useEffect(() => {

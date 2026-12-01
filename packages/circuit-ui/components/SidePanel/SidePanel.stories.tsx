@@ -313,8 +313,8 @@ const PanelWithModal = ({ preventClose }: WithModalProps) => {
       <Body style={{ marginBottom: '1rem' }}>
         Open the modal and press the escape key or click outside of it. The
         modal closes first and the side panel closes on the next escape key
-        press. With `preventClose`, the modal stays open and so does the side
-        panel.
+        press. With `preventClose`, the side panel stays open and so does the
+        modal, unless the browser closes it on a repeated escape key press.
       </Body>
       <Button
         type="button"
