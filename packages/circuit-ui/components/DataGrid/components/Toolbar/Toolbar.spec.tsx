@@ -10,8 +10,13 @@ import {
   waitFor,
 } from '../../../../util/test-utils.js';
 
-import { columns, columnsWithFilters, type Member } from '../../fixtures.js';
+import { columns } from '../../fixtures.js';
 import { Toolbar, type ToolbarProps } from './Toolbar.js';
+import { DataGridFilters } from './components/Filters/Filters.js';
+import {
+  DataGridProvider,
+  type DataGridProviderProps,
+} from '../../DataGridContext.js';
 
 /**
  * `userEvent` turns the act() environment off while it dispatches events, then
@@ -38,7 +43,7 @@ async function settle(action?: () => Promise<void>) {
   });
 }
 
-const [, age, status, subscriptionPrice] = columns;
+const [, age] = columns;
 const columnPickerLabel = 'Toggle columns visibility';
 const columnPicker = <button type="button">{columnPickerLabel}</button>;
 
@@ -50,25 +55,34 @@ const searchBarConfig = {
 };
 
 const defaultProps = {
-  columns,
   searchQuery: '',
-  activeFilters: {},
-} satisfies ToolbarProps<Member>;
+} satisfies ToolbarProps;
 
 describe('Toolbar', () => {
-  const onFilter = vi.fn();
-  const filtersConfig = {
-    onFilter,
-    applyFilterLabel: 'Apply',
-    clearFilterLabel: 'Clear',
-    clearAllLabel: 'Clear all',
-  };
   afterEach(() => {
     vi.clearAllMocks();
   });
 
-  function renderToolbar(props: Partial<ToolbarProps<Member>> = {}) {
-    return render(<Toolbar {...defaultProps} {...props} />);
+  const sortableColumns = columns.map((column) => ({
+    ...column,
+    sortable: column.id === 'age',
+  }));
+
+  function renderToolbar(
+    props: Partial<ToolbarProps> = {},
+    context: Partial<DataGridProviderProps> = {},
+  ) {
+    return render(
+      <DataGridProvider
+        count={10}
+        columns={sortableColumns}
+        isMobile={false}
+        isLoading={false}
+        {...context}
+      >
+        <Toolbar {...defaultProps} {...props} />
+      </DataGridProvider>,
+    );
   }
 
   it('should render the search field, filter button, and column picker', async () => {
@@ -83,205 +97,28 @@ describe('Toolbar', () => {
   });
 
   describe('Filters', () => {
-    it('should not show any filter if no visible column has filtering option', async () => {
-      renderToolbar({ columns: columns.slice(0, 3) });
-      expect(screen.queryAllByRole('button').length).toBe(0);
+    const filtersLabel = 'Filters slot';
+    const filters = <button type="button">{filtersLabel}</button>;
+
+    it('should not render the filters when the slot is empty', () => {
+      renderToolbar();
+      expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
-    it('should not show any filter if filters prop is not provided', async () => {
-      renderToolbar({ columns: columnsWithFilters });
-      expect(screen.queryAllByRole('button').length).toBe(0);
+    it('should render the filters slot', () => {
+      renderToolbar({ filters });
+      expect(screen.getByRole('button', { name: filtersLabel })).toBeVisible();
     });
-    it('should render filter', async () => {
-      renderToolbar({ columns: columnsWithFilters, filtersConfig });
+    it('should render the filters slot on mobile', () => {
+      renderToolbar({ filters, isMobile: true });
+      expect(screen.getByRole('button', { name: filtersLabel })).toBeVisible();
+    });
+    it('should render the filters before the other tools on desktop', () => {
+      renderToolbar({ filters, searchBarConfig });
       expect(
-        screen.getByRole('button', { name: columnsWithFilters[1].label }),
-      ).toBeVisible();
-      expect(
-        screen.getByRole('button', { name: columnsWithFilters[2].label }),
-      ).toBeVisible();
-      expect(
-        screen.getByRole('button', { name: columnsWithFilters[3].label }),
-      ).toBeVisible();
-    });
-    it('should call onFilter when a filter value changes', async () => {
-      renderToolbar({ columns: columnsWithFilters, filtersConfig });
-      await click(
-        screen.getByRole('button', { name: columnsWithFilters[2].label }),
-      );
-      await click(screen.getByRole('checkbox', { name: 'Active' }));
-      await click(screen.getByRole('button', { name: 'Apply' }));
-      expect(onFilter).toHaveBeenCalledTimes(1);
-      expect(onFilter).toHaveBeenCalledWith({
-        [columnsWithFilters[2].id]: ['active'],
-      });
-      await settle();
-    });
-    it('should call onFilter when a filter is cleared', async () => {
-      renderToolbar({
-        columns: columnsWithFilters,
-        filtersConfig,
-        activeFilters: {
-          [columnsWithFilters[2].id]: ['active'],
-        },
-      });
-      await click(
-        screen.getByRole('button', {
-          name: `${columnsWithFilters[2].label} (1)`,
-        }),
-      );
-      await click(screen.getByRole('button', { name: 'Clear' }));
-      expect(onFilter).toHaveBeenCalledTimes(1);
-      expect(onFilter).toHaveBeenCalledWith({});
-
-      await settle();
-    });
-    it("should call onFilter when 'Clear all' button is clicked", async () => {
-      renderToolbar({
-        columns: columnsWithFilters,
-        filtersConfig,
-        activeFilters: {
-          [columnsWithFilters[2].id]: ['active'],
-        },
-      });
-      await click(
-        screen.getByRole('button', {
-          name: `${columnsWithFilters[2].label} (1)`,
-        }),
-      );
-
-      await click(screen.getByRole('button', { name: 'Clear all' }));
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith({});
-      await settle();
-    });
-    describe('With search', () => {
-      const searchQuery = 'foo';
-      it('should call onFilter with current search term when a filter value changes', async () => {
-        renderToolbar({
-          columns: columnsWithFilters,
-          filtersConfig,
-          searchQuery,
-          searchBarConfig,
-        });
-        await click(
-          screen.getByRole('button', { name: columnsWithFilters[2].label }),
-        );
-        await click(screen.getByRole('checkbox', { name: 'Active' }));
-        await click(screen.getByRole('button', { name: 'Apply' }));
-        expect(onFilter).toHaveBeenCalledTimes(1);
-        expect(onFilter).toHaveBeenCalledWith(
-          {
-            [columnsWithFilters[2].id]: ['active'],
-          },
-          searchQuery,
-        );
-        await settle();
-      });
-      it('should call onFilter with current search term when a filter is cleared', async () => {
-        renderToolbar({
-          columns: columnsWithFilters,
-          filtersConfig,
-          activeFilters: {
-            [columnsWithFilters[2].id]: ['active'],
-          },
-          searchQuery,
-          searchBarConfig,
-        });
-        await click(
-          screen.getByRole('button', {
-            name: `${columnsWithFilters[2].label} (1)`,
-          }),
-        );
-        await click(screen.getByRole('button', { name: 'Clear' }));
-        expect(onFilter).toHaveBeenCalledTimes(1);
-        expect(onFilter).toHaveBeenCalledWith({}, searchQuery);
-
-        await settle();
-      });
-      it("should call onFilter with current search term when 'Clear all' button is clicked", async () => {
-        renderToolbar({
-          columns: columnsWithFilters,
-          filtersConfig,
-          activeFilters: {
-            [columnsWithFilters[2].id]: ['active'],
-          },
-          searchQuery,
-          searchBarConfig,
-        });
-        await click(
-          screen.getByRole('button', {
-            name: `${columnsWithFilters[2].label} (1)`,
-          }),
-        );
-
-        await click(screen.getByRole('button', { name: 'Clear all' }));
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith({}, searchQuery);
-        await settle();
-      });
-    });
-    describe('On mobile', () => {
-      it('should render with active filters', async () => {
-        renderToolbar({
-          columns: columnsWithFilters,
-          isMobile: true,
-          filtersConfig,
-          activeFilters: {
-            [columnsWithFilters[2].id]: ['active'],
-          },
-        });
-        expect(
-          screen.getByRole('button', { name: 'Filters' }),
-        ).toHaveAccessibleDescription('1 Filters');
-        await settle();
-      });
-      it('should render filters in a modal on mobile', async () => {
-        renderToolbar({
-          columns: columnsWithFilters,
-          isMobile: true,
-          filtersConfig,
-        });
-        expect(
-          screen.queryByRole('button', { name: columnsWithFilters[2].label }),
-        ).not.toBeInTheDocument();
-        const filtersTrigger = screen.getByRole('button', { name: 'Filters' });
-        expect(filtersTrigger).toBeVisible();
-        await click(filtersTrigger);
-        expect(screen.getByRole('dialog', { name: 'Filters' })).toBeVisible();
-        screen.getByRole('group', { name: age.label });
-        screen.getByRole('group', { name: status.label });
-        screen.getByRole('group', { name: subscriptionPrice.label });
-        await settle();
-      });
-      it('should apply a filter, call onFilter and close the modal', async () => {
-        vi.useFakeTimers({ shouldAdvanceTime: true });
-        renderToolbar({
-          columns: columnsWithFilters,
-          isMobile: true,
-          filtersConfig,
-          searchQuery: 'foo',
-          searchBarConfig,
-        });
-        expect(
-          screen.queryByRole('button', { name: columnsWithFilters[2].label }),
-        ).not.toBeInTheDocument();
-        const filtersTrigger = screen.getByRole('button', { name: 'Filters' });
-        expect(filtersTrigger).toBeVisible();
-        await click(filtersTrigger);
-        expect(screen.getByRole('dialog', { name: 'Filters' })).toBeVisible();
-        await click(screen.getByRole('checkbox', { name: 'Active' }));
-        await click(screen.getByRole('button', { name: 'Apply' }));
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-          {
-            status: ['active'],
-          },
-          'foo',
-        );
-        vi.runAllTimers();
-        expect(
-          screen.queryByRole('dialog', { name: 'Filters' }),
-        ).not.toBeInTheDocument();
-        vi.useRealTimers();
-        await settle();
-      });
+        screen
+          .getByRole('button', { name: filtersLabel })
+          .compareDocumentPosition(screen.getByRole('searchbox')),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 
@@ -295,7 +132,7 @@ describe('Toolbar', () => {
 
     describe('debouncing', () => {
       async function renderToolbarWithTimers(
-        props: Partial<ToolbarProps<Member>> = {},
+        props: Partial<ToolbarProps> = {},
       ) {
         vi.useFakeTimers();
         const view = renderToolbar(props);
@@ -332,7 +169,10 @@ describe('Toolbar', () => {
         act(() => {
           vi.advanceTimersByTime(1);
         });
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja');
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
+          'ja',
+          {},
+        );
       });
 
       it('should call onSearch immediately when no debounce delay is set', async () => {
@@ -345,7 +185,10 @@ describe('Toolbar', () => {
           vi.advanceTimersByTime(0);
         });
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja');
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
+          'ja',
+          {},
+        );
       });
 
       it('should update the input value immediately', async () => {
@@ -373,6 +216,7 @@ describe('Toolbar', () => {
 
         expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
           'jane',
+          {},
         );
       });
 
@@ -399,7 +243,10 @@ describe('Toolbar', () => {
           screen.getByRole('button', { name: searchBarConfig.clearLabel }),
         );
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('');
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
+          '',
+          {},
+        );
 
         act(() => {
           vi.advanceTimersByTime(300);
@@ -413,12 +260,29 @@ describe('Toolbar', () => {
     });
 
     it('should not call onFilter when the search changes', async () => {
-      renderToolbar({
-        searchBarConfig: { ...searchBarConfig, debounceDelay: 0 },
-        columns: columnsWithFilters,
-        filtersConfig,
-        activeFilters: { age: { min: 18 } },
-      });
+      const onFilter = vi.fn();
+      const columnsWithFilters = columns.map((column) => ({
+        ...column,
+        filter: column.id === 'age',
+      }));
+
+      renderToolbar(
+        {
+          searchBarConfig: { ...searchBarConfig, debounceDelay: 0 },
+          filters: (
+            <DataGridFilters
+              onFilter={onFilter}
+              applyFilterLabel="Apply"
+              clearFilterLabel="Clear"
+              clearAllLabel="Clear all"
+            />
+          ),
+        },
+        {
+          columns: columnsWithFilters,
+          initialFilters: { age: { min: 18 } },
+        },
+      );
 
       await userEvent.type(
         screen.getByRole('searchbox', { name: 'Search' }),
@@ -426,19 +290,26 @@ describe('Toolbar', () => {
       );
 
       await waitFor(() =>
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('j'),
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
+          'j',
+          {},
+        ),
       );
-      expect(filtersConfig.onFilter).not.toHaveBeenCalled();
+      expect(onFilter).not.toHaveBeenCalled();
     });
 
     it('should clearSearch', async () => {
-      renderToolbar({
-        searchBarConfig: { ...searchBarConfig, clearLabel: 'Clear' },
-        searchQuery: 'foo',
-      });
+      renderToolbar(
+        {
+          searchBarConfig: { ...searchBarConfig, clearLabel: 'Clear' },
+        },
+        {
+          initialSearchQuery: 'foo',
+        },
+      );
 
       await click(screen.getByRole('button', { name: 'Clear' }));
-      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('');
+      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('', {});
       await settle();
     });
   });
@@ -469,13 +340,9 @@ describe('Toolbar', () => {
       applyLabel: 'Apply',
       clearLabel: 'Clear',
     };
-    const sortableColumns = columns.map((column) => ({
-      ...column,
-      sortable: column.id === 'age',
-    }));
 
     it('should not render the sort button on desktop', () => {
-      renderToolbar({ columns: sortableColumns, sortConfig });
+      renderToolbar({ sortConfig });
 
       expect(
         screen.queryByRole('button', { name: 'Sort by' }),
@@ -483,7 +350,7 @@ describe('Toolbar', () => {
     });
 
     it('should open the sort sheet from the sort button on mobile', async () => {
-      renderToolbar({ columns: sortableColumns, sortConfig, isMobile: true });
+      renderToolbar({ sortConfig, isMobile: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
 
@@ -493,7 +360,7 @@ describe('Toolbar', () => {
     });
 
     it('should call onSort and close the sheet when applying', async () => {
-      renderToolbar({ columns: sortableColumns, sortConfig, isMobile: true });
+      renderToolbar({ sortConfig, isMobile: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
       await click(screen.getByRole('radio', { name: age.label }));

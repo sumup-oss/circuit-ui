@@ -44,10 +44,6 @@ export type FiltersConfig = {
    */
   onFilter: (value: FilterValues, query?: string) => void;
   /**
-   * Presets the grid's filters on the first load
-   */
-  initialFilters?: FilterValues;
-  /**
    * A Label for the action of applying a given filter
    */
   applyFilterLabel: string;
@@ -63,11 +59,17 @@ export type FiltersConfig = {
 
 export interface WithFilters {
   /**
-   * Configures the filters of the grid.
-   * Specific column filtering config is set
-   * on the column definition level
+   * Slot for the filters. Pass the `DataGridFilters` component, which is only
+   * bundled when you import it. Specific column filtering config is set on the
+   * column definition level. When omitted, the grid has no filters.
    */
-  filtersConfig?: FiltersConfig;
+  filters?: ReactNode;
+  /**
+   * Presets the grid's filters on the first load.
+   * Set it to the filters your initial data is filtered by, so that the grid
+   * can tell empty results from an empty data set.
+   */
+  initialFilters?: FilterValues;
 }
 
 export type SortDirection = 'ascending' | 'descending';

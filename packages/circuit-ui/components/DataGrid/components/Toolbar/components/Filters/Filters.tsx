@@ -1,45 +1,56 @@
+'use client';
+
 import { useId, useState } from 'react';
 import { Filter as FilterIcon, Refresh } from '@sumup-oss/icons';
 
 import classes from './Filters.module.css';
-import type { Column, WithFilters, WithSearchBar } from '../../../../types.js';
+import type { FiltersConfig } from '../../../../types.js';
+import { useDataGridContext } from '../../../../DataGridContext.js';
 import { Button } from '../../../../../Button/index.js';
 import { Status } from '../../../../../Status/index.js';
 import { useTranslations } from '../../../../../../hooks/useTranslations/useTranslations.js';
 import { translations } from '../../translations/index.js';
 import { TriggerButton } from '../TriggerButton/TriggerButton.js';
 import { Filter } from './Filter/Filter.js';
+import { getFilterKind } from './Filter/FilterService.js';
 import type { FilterValue, FilterValues } from './Filter/types.js';
 import { FilterSheet } from './FilterSheet/FilterSheet.js';
 
-export interface FiltersProps<P> extends WithFilters, WithSearchBar {
-  columns: Column<P>[];
-  activeFilters: FilterValues;
-  searchQuery: string;
-  isMobile?: boolean;
-  isLoading?: boolean;
-}
+export type DataGridFiltersProps = FiltersConfig;
 
-export const Filters = <P,>({
-  columns,
-  activeFilters,
-  filtersConfig,
-  searchBarConfig,
-  searchQuery,
-  isMobile,
-  isLoading,
-}: FiltersProps<P>) => {
+/**
+ * The filters of the DataGrid. Pass it to the grid's `filters` slot. It
+ * renders a filter for each column that has one, or a button that opens them
+ * all in a sheet in the responsive layout. It renders nothing when no visible
+ * column has a filter.
+ */
+export function DataGridFilters({
+  onFilter,
+  applyFilterLabel,
+  clearFilterLabel,
+  clearAllLabel,
+}: DataGridFiltersProps) {
+  const {
+    columns,
+    visibleColumnIds,
+    isMobile,
+    isLoading,
+    searchQuery,
+    activeFilters,
+    setActiveFilters,
+  } = useDataGridContext('DataGridFilters', 'filters');
   const filterCountId = useId();
   const [open, setOpen] = useState(false);
   const { filtersLabel } = useTranslations({}, translations);
   const activeFiltersCount = Object.keys(activeFilters).length;
 
+  const hasFilters = columns.some(
+    (column) => visibleColumnIds.includes(column.id) && getFilterKind(column),
+  );
+
   const applyFilters = (value: FilterValues) => {
-    if (searchBarConfig) {
-      filtersConfig?.onFilter(value, searchQuery);
-      return;
-    }
-    filtersConfig?.onFilter(value);
+    setActiveFilters(value);
+    onFilter(value, searchQuery);
   };
 
   const onFilterChange = (column: string, filter?: FilterValue) => {
@@ -53,6 +64,10 @@ export const Filters = <P,>({
   };
 
   const clearAllFilters = () => applyFilters({});
+
+  if (!hasFilters) {
+    return null;
+  }
 
   if (isMobile) {
     return (
@@ -68,34 +83,26 @@ export const Filters = <P,>({
             {`${activeFiltersCount} ${filtersLabel}`}
           </Status>
         )}
-        {filtersConfig && (
-          <>
-            <TriggerButton
-              disabled={isLoading}
-              icon={FilterIcon}
-              onClick={() => setOpen(true)}
-              aria-describedby={filterCountId}
-            >
-              {filtersLabel}
-            </TriggerButton>
-            <FilterSheet
-              open={open}
-              onClose={() => setOpen(false)}
-              columns={columns}
-              values={activeFilters}
-              onApply={applyFilters}
-              title={filtersLabel}
-              clearAllButtonLabel={filtersConfig.clearAllLabel}
-              applyButtonLabel={filtersConfig.applyFilterLabel}
-            />
-          </>
-        )}
+        <TriggerButton
+          disabled={isLoading}
+          icon={FilterIcon}
+          onClick={() => setOpen(true)}
+          aria-describedby={filterCountId}
+        >
+          {filtersLabel}
+        </TriggerButton>
+        <FilterSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          columns={columns}
+          values={activeFilters}
+          onApply={applyFilters}
+          title={filtersLabel}
+          clearAllButtonLabel={clearAllLabel}
+          applyButtonLabel={applyFilterLabel}
+        />
       </div>
     );
-  }
-
-  if (!filtersConfig) {
-    return null;
   }
 
   return (
@@ -106,8 +113,8 @@ export const Filters = <P,>({
             disabled={isLoading}
             key={`${id}-filter`}
             labels={filterConfig?.labels}
-            applyFilterLabel={filtersConfig.applyFilterLabel}
-            clearFilterLabel={filtersConfig.clearFilterLabel}
+            applyFilterLabel={applyFilterLabel}
+            clearFilterLabel={clearFilterLabel}
             column={{ type, label, filter }}
             value={activeFilters[id]}
             variant="popover"
@@ -124,9 +131,9 @@ export const Filters = <P,>({
           size="s"
           variant="tertiary"
         >
-          {filtersConfig.clearAllLabel}
+          {clearAllLabel}
         </Button>
       )}
     </div>
   );
-};
+}

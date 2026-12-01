@@ -38,7 +38,6 @@ import type {
   WithSearchBar,
   WithPagination,
   WithSorting,
-  FiltersConfig,
 } from './types.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
 import type { Locale } from '../../util/i18n.js';
@@ -47,12 +46,11 @@ import { utilClasses } from '../../styles/utility.js';
 import { Toolbar } from './components/Toolbar/Toolbar.js';
 import { getFilterKind } from './components/Toolbar/components/Filters/Filter/FilterService.js';
 import { CircuitError } from '../../util/errors.js';
-import type { FilterValues } from './components/Toolbar/components/Filters/Filter/types.js';
 import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
-import { DataGridContext } from './DataGridContext.js';
+import { DataGridProvider, useDataGridContext } from './DataGridContext.js';
 
 export interface DataGridProps<P>
   extends WithPagination,
@@ -126,17 +124,46 @@ export interface DataGridProps<P>
  * edit, and act on records directly within the table.
  */
 export function DataGrid<P>({
+  mobileBreakpoint = 768,
+  initialFilters,
+  ...props
+}: DataGridProps<P>) {
+  const { columns, data, searchBarConfig, isLoading = false } = props;
+  const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
+
+  return (
+    <DataGridProvider
+      count={data.length}
+      columns={columns}
+      isMobile={isMobile}
+      isLoading={isLoading}
+      initialSearchQuery={searchBarConfig?.initialSearchQuery}
+      initialFilters={initialFilters}
+    >
+      <DataGridContent {...props} isMobile={isMobile} />
+    </DataGridProvider>
+  );
+}
+
+type DataGridContentProps<P> = Omit<
+  DataGridProps<P>,
+  'mobileBreakpoint' | 'initialFilters'
+> & {
+  isMobile: boolean;
+};
+
+function DataGridContent<P>({
   data,
   columns,
   getRowId,
   className,
   label,
+  isMobile,
   mobileConfig,
   formattingLocale: customFormattingLocale,
-  mobileBreakpoint = 768,
   searchBarConfig,
   ref,
-  filtersConfig,
+  filters,
   sortConfig,
   columnPicker,
   pagination,
@@ -145,60 +172,32 @@ export function DataGrid<P>({
   noDataConfig,
   noResultsConfig,
   ...props
-}: DataGridProps<P>) {
+}: DataGridContentProps<P>) {
   const gridId = useId();
-  const [searchQuery, setSearchQuery] = useState(
-    searchBarConfig?.initialSearchQuery ?? '',
-  );
-  const [activeFilters, setActiveFilters] = useState<FilterValues>(
-    filtersConfig?.initialFilters ?? {},
-  );
+  const { searchQuery, activeFilters, visibleColumnIds } = useDataGridContext();
   const [sort, setSort] = useState<SortValue | undefined>(
     sortConfig?.initialSortValue,
   );
-  const [visibleColumnIds, setVisibleColumnIds] = useState<string[]>();
   const lastActiveCell = useRef<number[]>([0, 0]);
 
-  const visibleColumns = useMemo(() => {
-    const filtered = visibleColumnIds
-      ? columns.filter(({ id }) => visibleColumnIds.includes(id))
-      : columns;
-    return filtered.length > 0 ? filtered : columns;
-  }, [columns, visibleColumnIds]);
-
-  const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
+  const visibleColumns = useMemo(
+    () => columns.filter(({ id }) => visibleColumnIds.includes(id)),
+    [columns, visibleColumnIds],
+  );
   const isMobileView = isMobile && mobileConfig !== undefined;
   const { formattingLocale } = useI18n({
     formattingLocale: customFormattingLocale,
   });
   const internalRef = useRef<HTMLTableElement>(null);
 
-  const onSearchChange = useCallback(
-    (query: string) => {
-      if (searchBarConfig) {
-        searchBarConfig.onSearch(query, {});
-        setSearchQuery(query);
-        setActiveFilters({});
-      }
-    },
-    [searchBarConfig],
-  );
-
-  const onActiveFiltersChange: FiltersConfig['onFilter'] = useCallback(
-    (...args) => {
-      const [filters] = args;
-      setActiveFilters(filters);
-      filtersConfig?.onFilter(...args);
-    },
-    [filtersConfig],
-  );
+  const hasActiveFilters = Object.keys(activeFilters).length > 0;
 
   const onSortChange = useCallback(
     (value?: SortValue) => {
       setSort(value);
       sortConfig?.onSort(value);
     },
-    [sortConfig],
+    [sortConfig?.onSort],
   );
 
   const updateActiveCell = useCallback(
@@ -349,13 +348,10 @@ export function DataGrid<P>({
     });
   }, [columns]);
 
-  const toolBarFiltersConfig = useMemo(
-    () =>
-      filtersConfig && columns.some((column) => getFilterKind(column))
-        ? { ...filtersConfig, onFilter: onActiveFiltersChange }
-        : undefined,
-    [filtersConfig, columns, onActiveFiltersChange],
-  );
+  // The filters are only displayed when a visible column has a filter.
+  const filtersSlot = columns.some((column) => getFilterKind(column))
+    ? filters
+    : undefined;
 
   const mobileSortConfig = mobileConfig?.sort;
   const filterBarSortConfig = useMemo(
@@ -383,7 +379,7 @@ export function DataGrid<P>({
   if (
     process.env.NODE_ENV !== 'production' &&
     process.env.NODE_ENV !== 'test' &&
-    (toolBarFiltersConfig || searchBarConfig) &&
+    (filtersSlot || searchBarConfig) &&
     !noResultsConfig
   ) {
     throw new CircuitError(
@@ -399,12 +395,12 @@ export function DataGrid<P>({
       : '';
 
   const showToolbar =
-    toolBarFiltersConfig ||
+    filtersSlot ||
     searchBarConfig ||
     columnPicker ||
     (isMobile && filterBarSortConfig);
 
-  const hasActiveSearch = searchQuery || Object.keys(activeFilters).length > 0;
+  const hasActiveSearch = searchQuery || hasActiveFilters;
 
   const showSkeletons = data.length === 0 && isLoading;
   const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
@@ -412,119 +408,98 @@ export function DataGrid<P>({
 
   const gridRefs = useMemo(() => applyMultipleRefs(ref, internalRef), [ref]);
 
-  const contextValue = useMemo(
-    () => ({
-      count: data.length,
-      columns,
-      visibleColumnIds: visibleColumns.map(({ id }) => id),
-      setVisibleColumnIds,
-    }),
-    [data.length, columns, visibleColumns],
-  );
-
   if (isEmptyState) {
     return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
   }
 
   return (
-    <DataGridContext.Provider value={contextValue}>
-      <div className={classes.wrapper}>
-        {showToolbar && (
-          <Toolbar
+    <div className={classes.wrapper}>
+      {showToolbar && (
+        <Toolbar
+          searchBarConfig={searchBarConfig}
+          isMobile={isMobile}
+          filters={filtersSlot}
+          searchQuery={searchQuery}
+          columnPicker={columnPicker}
+          sortConfig={filterBarSortConfig}
+          sort={sort}
+        />
+      )}
+      <div className={classes.table}>
+        {isEmptyResults && noResultsConfig ? (
+          <StateScreen
             isLoading={isLoading}
-            searchBarConfig={
-              searchBarConfig
-                ? { ...searchBarConfig, onSearch: onSearchChange }
-                : undefined
-            }
-            columns={columns}
             isMobile={isMobile}
-            activeFilters={activeFilters}
-            filtersConfig={toolBarFiltersConfig}
-            searchQuery={searchQuery}
-            columnPicker={columnPicker}
-            sortConfig={filterBarSortConfig}
-            sort={sort}
+            type="no-results"
+            {...noResultsConfig}
           />
-        )}
-        <div className={classes.table}>
-          {isEmptyResults && noResultsConfig ? (
-            <StateScreen
-              isLoading={isLoading}
-              isMobile={isMobile}
-              type="no-results"
-              {...noResultsConfig}
-            />
-          ) : (
-            <table
-              ref={gridRefs}
-              className={clsx(
-                classes.base,
-                isMobileView && classes['mobile-view'],
-                isLoading && classes.loading,
-                className,
-              )}
-              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
-              role="grid"
-              inert={isLoading}
-              aria-busy={isLoading}
-              {...props}
-            >
-              <caption className={utilClasses.hideVisually}>{label}</caption>
-              {!isMobileView && (
-                <TableHeader
-                  columns={visibleColumns}
-                  sort={sort}
-                  onSortChange={sortConfig ? onSortChange : undefined}
-                />
-              )}
+        ) : (
+          <table
+            ref={gridRefs}
+            className={clsx(
+              classes.base,
+              isMobileView && classes['mobile-view'],
+              isLoading && classes.loading,
+              className,
+            )}
+            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
+            role="grid"
+            inert={isLoading}
+            aria-busy={isLoading}
+            {...props}
+          >
+            <caption className={utilClasses.hideVisually}>{label}</caption>
+            {!isMobileView && (
+              <TableHeader
+                columns={visibleColumns}
+                sort={sort}
+                onSortChange={sortConfig ? onSortChange : undefined}
+              />
+            )}
 
-              <tbody>
-                {showSkeletons ? (
-                  <SkeletonGrid
-                    gridId={gridId}
-                    isMobile={isMobileView}
-                    pageSize={loadingRowCount}
-                    columns={visibleColumns}
-                  />
-                ) : (
-                  data.map((value, index) =>
-                    isMobileView ? (
-                      <MobileRow
-                        columns={columns}
-                        formattingLocale={formattingLocale}
-                        key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                        rowIndex={index}
-                        rowId={
-                          getRowId ? getRowId(value) : `${gridId}-${index}`
-                        }
-                        data={value}
-                        mobileConfig={mobileConfig}
-                      />
-                    ) : (
-                      <Row
-                        rowIndex={index}
-                        key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                        columns={visibleColumns}
-                        formattingLocale={formattingLocale}
-                        data={value}
-                      />
-                    ),
-                  )
-                )}
-              </tbody>
-            </table>
-          )}
-        </div>
-        {pagination}
-        <div
-          role="status"
-          aria-live="polite"
-          className={utilClasses.hideVisually}
-        >
-          {sortAnnouncement}
-        </div>
+            <tbody>
+              {showSkeletons ? (
+                <SkeletonGrid
+                  gridId={gridId}
+                  isMobileView={isMobileView}
+                  pageSize={loadingRowCount}
+                  columns={visibleColumns}
+                />
+              ) : (
+                data.map((value, index) =>
+                  isMobileView ? (
+                    <MobileRow
+                      columns={columns}
+                      formattingLocale={formattingLocale}
+                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      rowIndex={index}
+                      rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      data={value}
+                      mobileConfig={mobileConfig}
+                    />
+                  ) : (
+                    <Row
+                      rowIndex={index}
+                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      columns={visibleColumns}
+                      formattingLocale={formattingLocale}
+                      data={value}
+                    />
+                  ),
+                )
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
-    </DataGridContext.Provider>
+      {pagination}
+      <div
+        role="status"
+        aria-live="polite"
+        className={utilClasses.hideVisually}
+      >
+        {sortAnnouncement}
+      </div>
+    </div>
   );
 }

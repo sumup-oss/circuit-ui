@@ -370,9 +370,9 @@ Filters are configured on both column and component levels:
 - <strong>On columns</strong>: Set `filter: true` on a column to add a filter
   for it. Only columns of type `boolean`, `date`, `number`, `singleSelection`
   and `multiSelection` support filtering. Filters are not available on
-  `quick-actions`, `row-actions` and `custom` columns. For other column types,
-  use the [general search](#general-search ) feature. Use `filterConfig` to
-  provide other additional configuration data, such as labels.
+  `quick-actions` and `row-actions` columns. For other column types, use the
+  [general search](#general-search ) feature. Use `filterConfig` to provide
+  other additional configuration data, such as labels.
 
 | Type              | Filter                | Required labels  | Applied value                                                        |
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
@@ -398,24 +398,31 @@ Filters are configured on both column and component levels:
 ```
 
 - <strong>On the component:</strong>
-  Pass a `filtersConfig` object to configure the filtering behavior. This prop
-  is required for the filters' rendering. When used with the [General
+  Filters are a slot. Pass the `DataGridFilters` component to the grid's
+  `filters` prop to render them. It takes the labels the filters need and the
+  `onFilter` callback. When used with the [General
   Search](#general-search) feature, `onFilter` will be called with the current
   search query alongside the active selection of filters.
 
 ```tsx
+import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   label="Gym members"
   columns={columns}
   data={filterMembers(filters)}
-  filtersConfig={{
-    onFilter: searchRecords,
-    clearAllLabel: "Reset filters",
-    applyFilterLabel: "Apply",
-    clearFilterLabel: "Clear",
-  }}
-/>
+  filters={
+    <DataGridFilters
+      onFilter={searchRecords}
+      clearAllLabel="Reset filters"
+      applyFilterLabel="Apply"
+      clearFilterLabel="Clear"
+    />
+  }
+/>;
 ```
+
+To preset the filters on the first load, pass them to the grid's `initialFilters` prop. The grid needs them to tell an empty data set from empty results.
 
 <Story of={Stories.WithFilters} />
 

@@ -26,6 +26,8 @@ export { DataGridPagination } from './components/DataGrid/components/Pagination/
 export type { DataGridPaginationProps } from './components/DataGrid/components/Pagination/Pagination.js';
 export { DataGridColumnPicker } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
 export type { DataGridColumnPickerProps } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
+export { DataGridFilters } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
+export type { DataGridFiltersProps } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
 
 export {
   booleanType,

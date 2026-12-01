@@ -8,15 +8,12 @@
   margin-bottom: var(--cui-spacings-tera);
 }
 
-.flex-end {
-  justify-content: flex-end;
-}
-
 .tools {
   display: flex;
   flex-shrink: 0;
   gap: var(--cui-spacings-kilo);
   align-items: center;
+  margin-left: auto;
 }
 
 .tools:empty {
