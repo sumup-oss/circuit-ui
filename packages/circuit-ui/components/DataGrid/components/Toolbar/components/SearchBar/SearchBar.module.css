@@ -1,0 +1,7 @@
+.base input {
+  border-radius: var(--cui-border-radius-pill);
+}
+
+.mobile {
+  flex: 1;
+}
