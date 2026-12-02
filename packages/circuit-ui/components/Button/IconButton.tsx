@@ -42,6 +42,8 @@ import {
 import classes from './IconButton.module.css';
 import type { TextLabel } from '../../types/prop-types.js';
 
+type IconButtonTooltipPlacement = NonNullable<TooltipProps['placement']>;
+
 export type IconButtonProps = SharedButtonProps & {
   /**
    * Communicates the action that will be performed when the user interacts
@@ -60,7 +62,7 @@ export type IconButtonProps = SharedButtonProps & {
    * The preferred position and alignment of the tooltip relative to the button.
    * The tooltip automatically moves if there isn't enough space. Default: 'top'.
    */
-  tooltipPlacement?: TooltipProps['placement'];
+  tooltipPlacement?: IconButtonTooltipPlacement;
 };
 
 /**
