@@ -159,6 +159,7 @@ export function Calendar(props: CalendarProps) {
     nextMonthButtonLabel,
     modifiers,
     numberOfMonths = 1,
+    className,
     ...rest
   } = useTranslations(props, translations);
   const [{ months, focusedDate, hoveredDate, today }, dispatch] = useReducer(
@@ -274,7 +275,39 @@ export function Calendar(props: CalendarProps) {
   }
 
   return (
-    <div ref={applyMultipleRefs(ref, calendarRef)} role="group" {...rest}>
+    <div
+      ref={applyMultipleRefs(ref, calendarRef)}
+      role="group"
+      className={clsx(classes.base, className)}
+      {...rest}
+    >
+      {/* The months precede the header in the DOM so the dates come first
+          in the tab sequence, e.g. when a parent dialog focuses its first
+          focusable element. The visual order is restored with CSS. */}
+      <div className={classes.months}>
+        {months.map((month) => (
+          <Month
+            key={month.toString()}
+            yearMonth={month}
+            selection={selection}
+            focusedDate={focusedDate}
+            hoveredDate={hoveredDate}
+            minDate={minDate}
+            maxDate={maxDate}
+            today={today}
+            firstDayOfWeek={firstDayOfWeek}
+            daysInWeek={daysInWeek}
+            formattingLocale={formattingLocale}
+            modifiers={modifiers}
+            onFocus={handleFocusDate}
+            onSelect={onSelect}
+            onKeyDown={handleKeyDown}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            {...touchHandlers}
+          />
+        ))}
+      </div>
       <div className={classes.header}>
         <div className={classes.prev}>
           <IconButton
@@ -304,30 +337,6 @@ export function Calendar(props: CalendarProps) {
             {nextMonthButtonLabel}
           </IconButton>
         </div>
-      </div>
-      <div className={classes.months}>
-        {months.map((month) => (
-          <Month
-            key={month.toString()}
-            yearMonth={month}
-            selection={selection}
-            focusedDate={focusedDate}
-            hoveredDate={hoveredDate}
-            minDate={minDate}
-            maxDate={maxDate}
-            today={today}
-            firstDayOfWeek={firstDayOfWeek}
-            daysInWeek={daysInWeek}
-            formattingLocale={formattingLocale}
-            modifiers={modifiers}
-            onFocus={handleFocusDate}
-            onSelect={onSelect}
-            onKeyDown={handleKeyDown}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            {...touchHandlers}
-          />
-        ))}
       </div>
     </div>
   );

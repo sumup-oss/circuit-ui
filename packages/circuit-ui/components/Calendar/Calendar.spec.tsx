@@ -123,7 +123,7 @@ describe('Calendar', () => {
       expect(spy).toHaveBeenCalledWith('2020-04');
     });
 
-    it('should tab to the focused date', async () => {
+    it('should tab to the focused date before the month navigation', async () => {
       render(<Calendar {...baseProps} />);
       const prevButton = screen.getByRole('button', {
         name: /previous month/i,
@@ -131,11 +131,11 @@ describe('Calendar', () => {
       const nextButton = screen.getByRole('button', { name: /next month/i });
       const selectedDay = getSelectedDayElement();
       await userEvent.tab();
+      expect(document.activeElement).toEqual(selectedDay);
+      await userEvent.tab();
       expect(document.activeElement).toEqual(prevButton);
       await userEvent.tab();
       expect(document.activeElement).toEqual(nextButton);
-      await userEvent.tab();
-      expect(document.activeElement).toEqual(selectedDay);
     });
 
     it('should navigate the date grid using the arrow keys', async () => {

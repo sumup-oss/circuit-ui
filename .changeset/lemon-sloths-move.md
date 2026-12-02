@@ -1,5 +1,5 @@
 ---
-"@sumup-oss/circuit-ui": patch
+"@sumup-oss/circuit-ui": minor
 ---
 
-Fixed the calendar popover of the DateInput component not closing when pressing the escape key. Opening the calendar now moves the focus to the selected date, or today's date.
+Changed the tab order of the Calendar component so the dates come before the previous and next month buttons.
