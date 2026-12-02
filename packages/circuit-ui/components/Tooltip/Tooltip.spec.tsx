@@ -73,6 +73,26 @@ describe('Tooltip', () => {
     expect(tooltip).not.toBeInTheDocument();
   });
 
+  it('should be hidden until the Popover API support has been detected', () => {
+    // Moves the shared tooltip state out of the CSS-only initial state
+    render(<Tooltip {...baseProps} />);
+    const onRef = vi.fn();
+
+    render(
+      <Tooltip
+        {...baseProps}
+        ref={(element) => {
+          if (element) {
+            onRef(element.hidden);
+          }
+        }}
+      />,
+    );
+
+    expect(onRef).toHaveBeenNthCalledWith(1, true);
+    expect(onRef).toHaveBeenLastCalledWith(false);
+  });
+
   it('should be open when the reference element is focused', async () => {
     render(<Tooltip {...baseProps} />);
 
