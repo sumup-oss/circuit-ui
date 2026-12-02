@@ -28,7 +28,11 @@ import type { IconComponentType } from '@sumup-oss/icons';
 import { clsx } from '../../styles/clsx.js';
 import { eachFn } from '../../util/helpers.js';
 import { deprecate } from '../../util/logger.js';
-import { Tooltip, type TooltipReferenceProps } from '../Tooltip/index.js';
+import {
+  Tooltip,
+  type TooltipProps,
+  type TooltipReferenceProps,
+} from '../Tooltip/index.js';
 
 import {
   BaseButton,
@@ -52,6 +56,11 @@ export type IconButtonProps = SharedButtonProps & {
    * search field submission.
    */
   icon: IconComponentType;
+  /**
+   * The preferred position and alignment of the tooltip relative to the button.
+   * The tooltip automatically moves if there isn't enough space. Default: 'top'.
+   */
+  tooltipPlacement?: TooltipProps['placement'];
 };
 
 /**
@@ -61,6 +70,7 @@ export type IconButtonProps = SharedButtonProps & {
 export function IconButton({
   className,
   size: legacySize = 'm',
+  tooltipPlacement,
   ...props
 }: IconButtonProps) {
   const size = legacyButtonSizeMap[legacySize] || legacySize;
@@ -130,6 +140,11 @@ export function IconButton({
   }
 
   return (
-    <Tooltip type="label" label={props.children} component={renderReference} />
+    <Tooltip
+      type="label"
+      label={props.children}
+      component={renderReference}
+      placement={tooltipPlacement}
+    />
   );
 }

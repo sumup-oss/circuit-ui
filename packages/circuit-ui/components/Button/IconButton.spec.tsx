@@ -88,6 +88,21 @@ describe('IconButton', () => {
     const tooltip = screen.getByRole('tooltip');
     expect(tooltip).toHaveTextContent('Close');
     expect(tooltip).toHaveAttribute('data-state', 'open');
+    expect(tooltip).toHaveAttribute('data-side', 'top');
+  });
+
+  it('should open the tooltip on the requested side', async () => {
+    render(
+      <IconButton icon={Close} tooltipPlacement="bottom-start">
+        Close
+      </IconButton>,
+    );
+    const button = screen.getByRole('button', { name: 'Close' });
+
+    await userEvent.hover(button);
+
+    expect(screen.getByRole('tooltip')).toHaveAttribute('data-side', 'bottom');
+    expect(button).not.toHaveAttribute('tooltipPlacement');
   });
 
   it('should open the tooltip when the button is focused', async () => {
