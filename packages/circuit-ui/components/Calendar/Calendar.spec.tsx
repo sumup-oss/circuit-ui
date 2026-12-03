@@ -123,7 +123,7 @@ describe('Calendar', () => {
       expect(spy).toHaveBeenCalledWith('2020-04');
     });
 
-    it('should tab to the focused date before the month navigation', async () => {
+    it('should tab to the focused date', async () => {
       render(<Calendar {...baseProps} />);
       const prevButton = screen.getByRole('button', {
         name: /previous month/i,
@@ -131,11 +131,11 @@ describe('Calendar', () => {
       const nextButton = screen.getByRole('button', { name: /next month/i });
       const selectedDay = getSelectedDayElement();
       await userEvent.tab();
-      expect(document.activeElement).toEqual(selectedDay);
-      await userEvent.tab();
       expect(document.activeElement).toEqual(prevButton);
       await userEvent.tab();
       expect(document.activeElement).toEqual(nextButton);
+      await userEvent.tab();
+      expect(document.activeElement).toEqual(selectedDay);
     });
 
     it('should navigate the date grid using the arrow keys', async () => {
@@ -342,6 +342,27 @@ describe('Calendar', () => {
     render(<Calendar {...baseProps} modifiers={modifiers} />);
     const march21 = getDayElement(21);
     expect(march21).toHaveAccessibleDescription('Booked');
+  });
+
+  it('should focus the selected date when autoFocus is enabled', async () => {
+    const selection = new Temporal.PlainDate(2020, 3, 21);
+    render(<Calendar {...baseProps} selection={selection} autoFocus />);
+
+    await waitFor(() => expect(getDayElement(21)).toHaveFocus());
+  });
+
+  it("should focus today's date when autoFocus is enabled without a selection", async () => {
+    render(<Calendar {...baseProps} selection={undefined} autoFocus />);
+
+    await waitFor(() => expect(getDayElement(12)).toHaveFocus());
+  });
+
+  it('should not move the focus by default', async () => {
+    render(<Calendar {...baseProps} />);
+
+    await act(() => wait(10));
+
+    expect(document.body).toHaveFocus();
   });
 
   it('should meet accessibility guidelines', async () => {

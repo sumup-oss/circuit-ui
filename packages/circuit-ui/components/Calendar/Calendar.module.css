@@ -1,8 +1,3 @@
-.base {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
 .header {
   position: relative;
   width: 100%;
