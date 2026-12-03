@@ -71,7 +71,7 @@ export function Pagination({
   ) {
     throw new CircuitError(
       'DataGrid Pagination',
-      'The `unknownPageTotalLabel` value must provided when total number of pages is known',
+      'The `unknownPageTotalLabel` value must be provided when the total number of pages is unknown.',
     );
   }
 

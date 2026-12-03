@@ -89,6 +89,7 @@ const ToolbarComponent = <P,>({
     [onSearch, filtersConfig, activeFiltersCount],
   );
   const onClear = useCallback(() => {
+    setSearchDraft('');
     onSearch?.('');
     // reset active filters if there are any
     if (filtersConfig && activeFiltersCount > 0) {
@@ -206,7 +207,11 @@ const ToolbarComponent = <P,>({
         )}
         {isMobile && sortConfig && (
           <>
-            <TriggerButton icon={Sort} onClick={() => setSortOpen(true)}>
+            <TriggerButton
+              disabled={isLoading}
+              icon={Sort}
+              onClick={() => setSortOpen(true)}
+            >
               {sortConfig.title}
             </TriggerButton>
             <SortSheet

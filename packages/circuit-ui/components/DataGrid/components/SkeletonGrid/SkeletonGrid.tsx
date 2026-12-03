@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Skeleton, SkeletonContainer } from '../../../Skeleton/index.js';
 
 import classes from './SkeletonGrid.module.css';
-import { clsx } from '../../../../index.js';
+import { clsx } from '../../../../styles/clsx.js';
 
 export interface SkeletonGridProps {
   /**
@@ -32,9 +32,7 @@ const SkeletonGridComponent = ({
         className={classes.row}
       >
         {isMobile ? (
-          <td
-            className={clsx(isMobile ? classes['mobile-cell'] : classes.cell)}
-          >
+          <td className={classes['mobile-cell']}>
             <SkeletonContainer isLoading className={classes.container}>
               <div className={classes.labels}>
                 <Skeleton className={classes.title}>
@@ -54,7 +52,7 @@ const SkeletonGridComponent = ({
           columns.map(({ id, type }, cellIndex) => (
             <td
               key={`${gridId}-skeleton-row-${rowIndex}-cell-${cellIndex}`}
-              className={clsx(classes.cell)}
+              className={classes.cell}
               style={{
                 width: `var(--${id}-col-width)`,
               }}
@@ -68,13 +66,13 @@ const SkeletonGridComponent = ({
                 <SkeletonContainer isLoading>
                   {type === 'quick-actions' ? (
                     <div className={classes['quick-actions']}>
-                      <Skeleton className={clsx(classes.circle)}>
+                      <Skeleton className={classes.circle}>
                         <span />
                       </Skeleton>
-                      <Skeleton className={clsx(classes.circle)}>
+                      <Skeleton className={classes.circle}>
                         <span />
                       </Skeleton>
-                      <Skeleton className={clsx(classes.circle)}>
+                      <Skeleton className={classes.circle}>
                         <span />
                       </Skeleton>
                     </div>

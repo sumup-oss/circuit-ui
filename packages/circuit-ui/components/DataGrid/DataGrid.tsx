@@ -332,14 +332,20 @@ export function DataGrid<P>({
     if (!table || !data.length) {
       return;
     }
-    const xMax = isMobileView ? 0 : visibleColumns.length;
+    const xMax = isMobileView ? 0 : visibleColumns.length - 1;
     const yMax = data.length;
 
     const [x, y] = lastActiveCell.current;
     const cellExists = x <= xMax && y <= yMax;
     const newCoords = cellExists ? [x, y] : [0, 0];
     updateActiveCell(newCoords[0], newCoords[1], false, true);
-  }, [data, isMobileView, visibleColumns.length, updateActiveCell]);
+  }, [
+    data,
+    isMobileView,
+    visibleColumns,
+    visibleColumns.length,
+    updateActiveCell,
+  ]);
 
   useEffect(() => {
     columns.forEach(({ width, id, type }) => {
