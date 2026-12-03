@@ -146,7 +146,6 @@ const columns: Column<Member>[] = [
         return null;
       },
     },
-
     label: 'Status',
   },
   {

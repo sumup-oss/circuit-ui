@@ -3,7 +3,9 @@
   gap: var(--cui-spacings-giga);
   justify-content: space-between;
   width: 100%;
-  padding-bottom: var(--cui-spacings-byte);
+  padding: 0 var(--cui-spacings-bit);
+  margin-top: var(--cui-spacings-bit);
+  margin-bottom: var(--cui-spacings-tera);
 }
 
 .flex-end {
@@ -15,6 +17,10 @@
   flex-shrink: 0;
   gap: var(--cui-spacings-kilo);
   align-items: center;
+}
+
+.tools:empty {
+  display: none;
 }
 
 .filters-wrapper {
@@ -29,7 +35,6 @@
   position: relative;
   display: flex;
   flex-direction: row;
-  padding: var(--cui-spacings-bit);
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -67,9 +72,8 @@
 .mobile-view {
   justify-content: start;
   width: 100%;
-  padding: 0 var(--cui-spacings-byte);
-  margin-top: var(--cui-spacings-kilo);
-  margin-bottom: var(--cui-spacings-mega);
+  padding: 0 var(--cui-spacings-bit);
+  margin-bottom: var(--cui-spacings-kilo);
 }
 
 .mobile-view .tools,

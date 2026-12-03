@@ -29,7 +29,7 @@ export const StateScreen = ({
       className={clsx(
         utilClasses.center,
         classes.base,
-        !isMobile && classes.radius,
+        isMobile && classes.radius,
         isLoading && classes.loading,
       )}
       aria-busy={isLoading}

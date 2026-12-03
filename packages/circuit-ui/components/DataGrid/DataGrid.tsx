@@ -430,8 +430,7 @@ export function DataGrid<P>({
 
   const hasActiveSearch = searchQuery || Object.keys(activeFilters).length > 0;
 
-  const isInitialLoadingState =
-    data.length === 0 && isLoading && !hasActiveSearch;
+  const showSkeletons = data.length === 0 && isLoading;
   const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
   const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
 
@@ -469,77 +468,74 @@ export function DataGrid<P>({
         />
       )}
       <div className={classes.table}>
-        <table
-          ref={applyMultipleRefs(ref, internalRef)}
-          className={clsx(
-            classes.base,
-            isLoading && classes.loading,
-            className,
-          )}
-          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
-          role="grid"
-          inert={isLoading}
-          aria-busy={isLoading}
-          {...props}
-        >
-          <caption className={utilClasses.hideVisually}>{label}</caption>
-          {!isMobileView && (
-            <TableHeader
-              columns={visibleColumns}
-              sort={sort}
-              onSortChange={sortConfig ? onSortChange : undefined}
-            />
-          )}
-
-          <tbody>
-            {isEmptyResults && noResultsConfig && (
-              <tr>
-                <td colSpan={visibleColumns.length}>
-                  <StateScreen
-                    isLoading={isLoading}
-                    isMobile={isMobileView}
-                    type="no-results"
-                    {...noResultsConfig}
-                  />
-                </td>
-              </tr>
+        {isEmptyResults && noResultsConfig ? (
+          <StateScreen
+            isLoading={isLoading}
+            isMobile={isMobileView}
+            type="no-results"
+            {...noResultsConfig}
+          />
+        ) : (
+          <table
+            ref={applyMultipleRefs(ref, internalRef)}
+            className={clsx(
+              classes.base,
+              isMobileView && classes['mobile-view'],
+              isLoading && classes.loading,
+              className,
             )}
-            {isInitialLoadingState ? (
-              <SkeletonGrid
-                gridId={gridId}
-                isMobile={isMobileView}
-                pageSize={pagination?.pageSize}
-                columns={visibleColumns.map(({ id, type: { name } }) => ({
-                  id,
-                  type: name,
-                }))}
+            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
+            role="grid"
+            inert={isLoading}
+            aria-busy={isLoading}
+            {...props}
+          >
+            <caption className={utilClasses.hideVisually}>{label}</caption>
+            {!isMobileView && (
+              <TableHeader
+                columns={visibleColumns}
+                sort={sort}
+                onSortChange={sortConfig ? onSortChange : undefined}
               />
-            ) : (
-              data.map((value, index) =>
-                isMobileView ? (
-                  <MobileRow
-                    columns={columns}
-                    formattingLocale={formattingLocale}
-                    key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                    rowIndex={index}
-                    rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                    data={value}
-                    mobileConfig={mobileConfig}
-                  />
-                ) : (
-                  <Row
-                    rowIndex={index}
-                    key={getRowId ? getRowId(value) : `${gridId}-${index}`}
-                    columns={visibleColumns}
-                    formattingLocale={formattingLocale}
-                    data={value}
-                    className={classes.row}
-                  />
-                ),
-              )
             )}
-          </tbody>
-        </table>
+
+            <tbody>
+              {showSkeletons ? (
+                <SkeletonGrid
+                  gridId={gridId}
+                  isMobile={isMobileView}
+                  pageSize={pagination?.pageSize}
+                  columns={visibleColumns.map(({ id, type: { name } }) => ({
+                    id,
+                    type: name,
+                  }))}
+                />
+              ) : (
+                data.map((value, index) =>
+                  isMobileView ? (
+                    <MobileRow
+                      columns={columns}
+                      formattingLocale={formattingLocale}
+                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      rowIndex={index}
+                      rowId={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      data={value}
+                      mobileConfig={mobileConfig}
+                    />
+                  ) : (
+                    <Row
+                      rowIndex={index}
+                      key={getRowId ? getRowId(value) : `${gridId}-${index}`}
+                      columns={visibleColumns}
+                      formattingLocale={formattingLocale}
+                      data={value}
+                    />
+                  ),
+                )
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
       {pagination && data.length > 0 && (
         <Pagination {...pagination} count={data.length} />
