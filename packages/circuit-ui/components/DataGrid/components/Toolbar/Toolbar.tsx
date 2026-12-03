@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useState,
   type ChangeEvent,
 } from 'react';
@@ -32,6 +33,7 @@ import {
   type FilterValues,
 } from './components/Filters/FilterSheet/index.js';
 import { SortSheet } from './components/SortSheet/index.js';
+import { debounce } from '../../../../util/helpers.js';
 
 export interface ToolbarProps<P>
   extends WithColumnPicker,
@@ -66,7 +68,12 @@ const ToolbarComponent = <P,>({
   isLoading,
 }: ToolbarProps<P>) => {
   const filterCountId = useId();
-  const { label: searchLabel, onSearch, clearLabel } = searchBarConfig ?? {};
+  const {
+    label: searchLabel,
+    onSearch,
+    clearLabel,
+    debounceDelay,
+  } = searchBarConfig ?? {};
   const [open, setOpen] = useState(false);
   const [searchDraft, setSearchDraft] = useState(searchQuery);
   const [sortOpen, setSortOpen] = useState(false);
@@ -77,25 +84,32 @@ const ToolbarComponent = <P,>({
     setSearchDraft(searchQuery);
   }, [searchQuery]);
 
+  const debouncedOnSearch = useMemo(
+    () => (onSearch ? debounce(onSearch, debounceDelay ?? 0) : undefined),
+    [debounceDelay, onSearch],
+  );
+
+  useEffect(
+    () => () => {
+      debouncedOnSearch?.cancel();
+    },
+    [debouncedOnSearch],
+  );
+
   const onChange = useCallback(
     ({ target: { value: searchTerm } }: ChangeEvent<HTMLInputElement>) => {
       setSearchDraft(searchTerm);
-      onSearch?.(searchTerm);
-      // reset active filters if there are any
-      if (filtersConfig && activeFiltersCount > 0) {
-        filtersConfig?.onFilter?.({}, searchTerm);
-      }
+      debouncedOnSearch?.(searchTerm);
     },
-    [onSearch, filtersConfig, activeFiltersCount],
+    [debouncedOnSearch],
   );
+
   const onClear = useCallback(() => {
     setSearchDraft('');
+    // Clearing is immediate, so drop any pending debounced search.
+    debouncedOnSearch?.cancel();
     onSearch?.('');
-    // reset active filters if there are any
-    if (filtersConfig && activeFiltersCount > 0) {
-      filtersConfig.onFilter?.({}, '');
-    }
-  }, [onSearch, filtersConfig, activeFiltersCount]);
+  }, [debouncedOnSearch, onSearch]);
 
   const onFilterChange = (column: string, filter?: FilterValue) => {
     const newValue = { ...activeFilters };

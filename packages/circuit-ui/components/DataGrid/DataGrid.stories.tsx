@@ -441,7 +441,7 @@ export const Full = (args: DataGridProps<Member>) => {
         label: 'Search everywhere...',
         clearLabel: 'Clear',
         debounceDelay: 300,
-        onSearch: (query) => search({ query, page: 1 }),
+        onSearch: (query, filters) => search({ query, page: 1, filters }),
       }}
       sortConfig={{
         onSort: (sort) => search({ sort }),

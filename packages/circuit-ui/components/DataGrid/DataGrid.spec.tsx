@@ -78,18 +78,6 @@ const defaultProps = {
   noDataConfig,
 } satisfies DataGridProps<Member>;
 
-async function renderDataGridWithTimers(
-  additionalProps?: Partial<DataGridProps<Member>>,
-) {
-  vi.useFakeTimers();
-  render(<DataGrid {...defaultProps} {...additionalProps} />);
-  // Icon button tooltips position themselves on the next task. Flush that
-  // update before changing the search value.
-  await act(async () => {
-    await vi.runAllTimersAsync();
-  });
-}
-
 function changeSearch(value: string) {
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
     target: { value },
@@ -218,6 +206,10 @@ describe('DataGrid', () => {
         <DataGrid {...defaultProps} searchBarConfig={searchConfig} />,
       );
       changeSearch('ja');
+      // wait for debounce
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
       rerender(
         <DataGrid
           {...defaultProps}
@@ -226,15 +218,14 @@ describe('DataGrid', () => {
           noResultsConfig={noResultsConfig}
         />,
       );
-      act(() => {
-        vi.advanceTimersByTime(300);
-      });
       expect(screen.getByText(noResultsConfig.title)).toBeVisible();
       expect(screen.getByText(noResultsConfig.description)).toBeVisible();
       expect(
         screen.getByRole('button', { name: noResultsConfig.action.children }),
       ).toBeVisible();
-      expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
+      expect(
+        screen.queryByRole('grid', { name: 'Members' }),
+      ).not.toBeInTheDocument();
     });
 
     it('should show a custom no results screen when no data is present', async () => {
@@ -246,6 +237,10 @@ describe('DataGrid', () => {
         />,
       );
       changeSearch('ja');
+      // wait for debounce
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
       rerender(
         <DataGrid
           {...defaultProps}
@@ -254,10 +249,9 @@ describe('DataGrid', () => {
           data={[]}
         />,
       );
-      act(() => {
-        vi.advanceTimersByTime(300);
-      });
-      expect(screen.getByRole('grid', { name: 'Members' })).toBeVisible();
+      expect(
+        screen.queryByRole('grid', { name: 'Members' }),
+      ).not.toBeInTheDocument();
       expect(screen.getByText('No results')).toBeVisible();
     });
   });
@@ -431,59 +425,33 @@ describe('DataGrid', () => {
         act(() => {
           vi.runAllTimers();
         });
-        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('P');
+        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('P', {});
       });
-      it('should call onSearch with the query after the debounce delay', async () => {
-        await renderDataGridWithTimers({ searchBarConfig: searchConfig });
+      it('should reset the active filters and pass them to onSearch when searching', async () => {
+        render(
+          <DataGrid
+            {...defaultProps}
+            columns={columnsWithFilters}
+            searchBarConfig={searchConfig}
+            filtersConfig={{
+              ...filtersConfig,
+              initialFilters: { age: { min: 18 } },
+            }}
+            noResultsConfig={noResultsConfig}
+          />,
+        );
+        expect(
+          screen.getByRole('button', { name: 'Age (≥ 18)' }),
+        ).toBeVisible();
 
         changeSearch('ja');
-
-        expect(searchConfig.onSearch).not.toHaveBeenCalled();
-
-        act(() => {
-          vi.advanceTimersByTime(299);
-        });
-        expect(searchConfig.onSearch).not.toHaveBeenCalled();
-
-        act(() => {
-          vi.advanceTimersByTime(1);
-        });
-        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja');
-      });
-
-      it('should call onSearch once with the latest query', async () => {
-        await renderDataGridWithTimers({ searchBarConfig: searchConfig });
-
-        changeSearch('j');
-        act(() => {
-          vi.advanceTimersByTime(200);
-        });
-
-        changeSearch('jane');
         act(() => {
           vi.advanceTimersByTime(300);
         });
 
-        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('jane');
-      });
-
-      it('should cancel a pending search when unmounting', async () => {
-        vi.useFakeTimers();
-        const { unmount } = render(
-          <DataGrid {...defaultProps} searchBarConfig={searchConfig} />,
-        );
-        await act(async () => {
-          await vi.runAllTimersAsync();
-        });
-
-        changeSearch('pending');
-        unmount();
-
-        act(() => {
-          vi.advanceTimersByTime(300);
-        });
-
-        expect(searchConfig.onSearch).not.toHaveBeenCalled();
+        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja', {});
+        expect(screen.getByRole('button', { name: 'Age' })).toBeVisible();
+        expect(onFilter).not.toHaveBeenCalled();
       });
     });
     describe('Filters', () => {

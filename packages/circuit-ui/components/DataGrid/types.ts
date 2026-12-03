@@ -143,11 +143,12 @@ export type SearchBarConfig = {
    */
   label: string;
   /**
-   * A callback fired when the main search bar query changes.
-   * If the grid has active filters, they will be reset when
-   * the search query changes or is cleared.
+   * A callback fired when the main search bar query changes, after the
+   * `debounceDelay`. If the grid has active filters, they are reset when
+   * the search query changes or is cleared, and the (empty) filters
+   * are passed as the second argument.
    */
-  onSearch: (query: string) => void;
+  onSearch: (query: string, filters?: FilterValues) => void;
   /**
    * Visually hidden text label on the clear button for screen readers.
    * Crucial for accessibility.

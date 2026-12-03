@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   act,
   axe,
+  fireEvent,
   render,
   screen,
   userEvent,
+  waitFor,
 } from '../../../../util/test-utils.js';
 
 import { columns, columnsWithFilters, type Member } from '../../fixtures.js';
@@ -49,6 +51,7 @@ const searchBarConfig = {
   label: 'Search',
   onSearch: vi.fn(),
   clearLabel: 'Clear search',
+  debounceDelay: 300,
 };
 
 const defaultProps = {
@@ -297,14 +300,142 @@ describe('Toolbar', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('should call onSearch', async () => {
-      renderToolbar({ searchBarConfig });
+    describe('debouncing', () => {
+      async function renderToolbarWithTimers(
+        props: Partial<ToolbarProps<Member>> = {},
+      ) {
+        vi.useFakeTimers();
+        const view = renderToolbar(props);
+        // Icon button tooltips position themselves on the next task. Flush that
+        // update before changing the search value.
+        await act(async () => {
+          await vi.runAllTimersAsync();
+        });
+        return view;
+      }
+
+      function changeSearch(value: string) {
+        fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
+          target: { value },
+        });
+      }
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('should call onSearch with the query after the debounce delay', async () => {
+        await renderToolbarWithTimers({ searchBarConfig });
+
+        changeSearch('ja');
+
+        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+
+        act(() => {
+          vi.advanceTimersByTime(299);
+        });
+        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja');
+      });
+
+      it('should call onSearch immediately when no debounce delay is set', async () => {
+        await renderToolbarWithTimers({
+          searchBarConfig: { ...searchBarConfig, debounceDelay: undefined },
+        });
+
+        changeSearch('ja');
+        act(() => {
+          vi.advanceTimersByTime(0);
+        });
+
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja');
+      });
+
+      it('should update the input value immediately', async () => {
+        await renderToolbarWithTimers({ searchBarConfig });
+
+        changeSearch('ja');
+
+        expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
+          'ja',
+        );
+      });
+
+      it('should call onSearch once with the latest query', async () => {
+        await renderToolbarWithTimers({ searchBarConfig });
+
+        changeSearch('j');
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+
+        changeSearch('jane');
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
+          'jane',
+        );
+      });
+
+      it('should cancel a pending search when unmounting', async () => {
+        const { unmount } = await renderToolbarWithTimers({ searchBarConfig });
+
+        changeSearch('pending');
+        unmount();
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+
+        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+      });
+
+      it('should clear the search immediately and cancel a pending search', async () => {
+        await renderToolbarWithTimers({
+          searchBarConfig,
+          searchQuery: 'foo',
+        });
+
+        changeSearch('pending');
+        fireEvent.click(
+          screen.getByRole('button', { name: searchBarConfig.clearLabel }),
+        );
+
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('');
+
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+
+        expect(searchBarConfig.onSearch).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
+          '',
+        );
+      });
+    });
+
+    it('should not call onFilter when the search changes', async () => {
+      renderToolbar({
+        searchBarConfig: { ...searchBarConfig, debounceDelay: 0 },
+        columns: columnsWithFilters,
+        filtersConfig,
+        activeFilters: { age: { min: 18 } },
+      });
 
       await userEvent.type(
         screen.getByRole('searchbox', { name: 'Search' }),
         'j',
       );
-      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('j');
+
+      await waitFor(() =>
+        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('j'),
+      );
+      expect(filtersConfig.onFilter).not.toHaveBeenCalled();
     });
 
     it('should clearSearch', async () => {
@@ -315,41 +446,6 @@ describe('Toolbar', () => {
 
       await click(screen.getByRole('button', { name: 'Clear' }));
       expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('');
-      await settle();
-    });
-    it('should reset active filters when user types a search term', async () => {
-      renderToolbar({
-        searchBarConfig,
-        columns: columnsWithFilters,
-        filtersConfig,
-        activeFilters: { age: { min: 18 } },
-      });
-      expect(screen.getByRole('button', { name: 'Age (≥ 18)' })).toBeVisible();
-
-      await userEvent.type(
-        screen.getByRole('searchbox', { name: 'Search' }),
-        'j',
-      );
-
-      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('j');
-      expect(filtersConfig.onFilter).toHaveBeenCalledExactlyOnceWith({}, 'j');
-    });
-    it('should reset active filters when the search field is cleared', async () => {
-      renderToolbar({
-        searchQuery: 'foo',
-        searchBarConfig,
-        columns: columnsWithFilters,
-        filtersConfig,
-        activeFilters: { age: { min: 18 } },
-      });
-      expect(screen.getByRole('button', { name: 'Age (≥ 18)' })).toBeVisible();
-
-      await click(
-        screen.getByRole('button', { name: searchBarConfig.clearLabel }),
-      );
-
-      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('');
-      expect(filtersConfig.onFilter).toHaveBeenCalledExactlyOnceWith({}, '');
       await settle();
     });
   });

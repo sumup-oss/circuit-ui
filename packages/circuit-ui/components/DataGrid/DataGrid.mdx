@@ -329,7 +329,7 @@ The grid throws when a present value does not match its column type (`custom` be
 ### General Search
 
 Pass a `searchBarConfig` prop to render a search bar above the grid. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
-Changes to the search bar will result into clearing any active [filters](#filtering) and firing the `onFilter` method. If both `onSearch` and `onFilter` call the same underlying search function, it's best to debounce it to avoid duplicate calls.
+Changes to the search bar clear any active [filters](#filtering). The `onSearch` callback receives the new query and the cleared filters as arguments, so a single call carries the full state. Use `debounceDelay` to limit how often `onSearch` fires while the user is typing.
 
 ```tsx
 <DataGrid

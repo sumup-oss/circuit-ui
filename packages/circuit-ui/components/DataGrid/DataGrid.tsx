@@ -46,7 +46,6 @@ import { useI18n } from '../../hooks/useI18n/useI18n.js';
 import { utilClasses } from '../../styles/utility.js';
 import { Toolbar } from './components/Toolbar/Toolbar.js';
 import { getFilterKind } from './components/Toolbar/components/Filters/Filter/FilterService.js';
-import { debounce } from '../../util/helpers.js';
 import { CircuitError } from '../../util/errors.js';
 import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
 import { Pagination } from './components/Pagination/Pagination.js';
@@ -173,33 +172,15 @@ export function DataGrid<P>({
   });
   const internalRef = useRef<HTMLTableElement>(null);
 
-  const debouncedOnSearch = useMemo(
-    () =>
-      searchBarConfig?.onSearch
-        ? debounce((query: string) => {
-            searchBarConfig.onSearch(query);
-            setSearchQuery(query);
-          }, searchBarConfig?.debounceDelay ?? 0)
-        : undefined,
-    [searchBarConfig],
-  );
-
   const onSearchChange = useCallback(
     (query: string) => {
       if (searchBarConfig) {
-        debouncedOnSearch?.(query);
+        searchBarConfig.onSearch(query, {});
+        setSearchQuery(query);
+        setActiveFilters({});
       }
     },
-    [debouncedOnSearch, searchBarConfig],
-  );
-
-  useEffect(
-    () => () => {
-      if (debouncedOnSearch) {
-        debouncedOnSearch.cancel();
-      }
-    },
-    [debouncedOnSearch],
+    [searchBarConfig],
   );
 
   const onActiveFiltersChange: FiltersConfig['onFilter'] = useCallback(
