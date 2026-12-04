@@ -8,22 +8,22 @@ CSS variables provided by the Circuit UI design system and their values.
 | `--cui-bg-normal-hovered` | `color` | no |  | `#f1f0e9` | `#0f0e0c` |
 | `--cui-bg-normal-pressed` | `color` | no |  | `#e3e2d6` | `#1a1816` |
 | `--cui-bg-normal-disabled` | `color` | no |  | `rgba(251, 251, 249, 0.4000)` | `rgba(10, 9, 8, 0.6000)` |
-| `--cui-bg-subtle` | `color` | no |  | `#f5f4ed` | `#211f1e` |
-| `--cui-bg-subtle-hovered` | `color` | no |  | `#f0eee7` | `#2b2827` |
-| `--cui-bg-subtle-pressed` | `color` | no |  | `#e8e6dc` | `#343130` |
-| `--cui-bg-subtle-disabled` | `color` | no |  | `rgba(221, 220, 212, 0.9000)` | `rgba(43, 41, 40, 0.4000)` |
-| `--cui-bg-highlight` | `color` | no |  | `#e8e6dc` | `#2e2c2b` |
-| `--cui-bg-highlight-hovered` | `color` | no |  | `#d9d6c7` | `#343231` |
-| `--cui-bg-highlight-pressed` | `color` | no |  | `#d6d2c0` | `#3f3d3c` |
-| `--cui-bg-highlight-disabled` | `color` | no |  | `rgba(117, 108, 108, 0.4000)` | `rgba(65, 61, 61, 0.3500)` |
+| `--cui-bg-subtle` | `color` | no |  | `#f0efe8` | `#211f1e` |
+| `--cui-bg-subtle-hovered` | `color` | no |  | `#e8e6df` | `#2b2827` |
+| `--cui-bg-subtle-pressed` | `color` | no |  | `#dbd8d2` | `#343130` |
+| `--cui-bg-subtle-disabled` | `color` | no |  | `rgba(240, 239, 232, 0.6000)` | `rgba(43, 41, 40, 0.4000)` |
+| `--cui-bg-highlight` | `color` | no |  | `#e2e0d6` | `#2e2c2b` |
+| `--cui-bg-highlight-hovered` | `color` | no |  | `#dad8ce` | `#343231` |
+| `--cui-bg-highlight-pressed` | `color` | no |  | `#cecbc2` | `#3f3d3c` |
+| `--cui-bg-highlight-disabled` | `color` | no |  | `rgba(226, 224, 214, 0.4000)` | `rgba(65, 61, 61, 0.3500)` |
 | `--cui-bg-strong` | `color` | no |  | `#1e1c1c` | `#f5f4ed` |
 | `--cui-bg-strong-hovered` | `color` | no |  | `#3f3a3a` | `#e8e6dc` |
 | `--cui-bg-strong-pressed` | `color` | no |  | `#756c6c` | `#d9d6c7` |
 | `--cui-bg-strong-disabled` | `color` | no |  | `rgba(30, 28, 28, 0.2000)` | `rgba(245, 244, 237, 0.2000)` |
-| `--cui-bg-accent` | `color` | no |  | `#f5f4ed` | `#1a1816` |
-| `--cui-bg-accent-hovered` | `color` | no |  | `#e8e6dc` | `#222018` |
-| `--cui-bg-accent-pressed` | `color` | no |  | `#d9d6c7` | `#2a2820` |
-| `--cui-bg-accent-disabled` | `color` | no |  | `rgba(227, 226, 214, 0.6000)` | `rgba(26, 24, 22, 0.6000)` |
+| `--cui-bg-accent` | `color` | no |  | `#f0efe8` | `#1a1816` |
+| `--cui-bg-accent-hovered` | `color` | no |  | `#e8e6df` | `#222018` |
+| `--cui-bg-accent-pressed` | `color` | no |  | `#dbd8d2` | `#2a2820` |
+| `--cui-bg-accent-disabled` | `color` | no |  | `rgba(240, 239, 232, 0.6000)` | `rgba(26, 24, 22, 0.6000)` |
 | `--cui-bg-accent-strong` | `color` | yes | `--cui-bg-strong` | `#1e1c1c` | `#f5f4ed` |
 | `--cui-bg-accent-strong-hovered` | `color` | yes | `--cui-bg-strong-hovered` | `#332f2f` | `#e8e6dc` |
 | `--cui-bg-accent-strong-pressed` | `color` | yes | `--cui-bg-strong-pressed` | `#4d4949` | `#d9d6c7` |
@@ -65,33 +65,33 @@ CSS variables provided by the Circuit UI design system and their values.
 | `--cui-bg-promo-pressed` | `color` | no |  | `#ffcafb` | `#663560` |
 | `--cui-bg-promo-disabled` | `color` | no |  | `rgba(255, 228, 253, 0.6000)` | `rgba(51, 24, 47, 0.6000)` |
 | `--cui-bg-promo-strong` | `color` | no |  | `#b342a9` | `#d464ca` |
-| `--cui-bg-promo-strong-hovered` | `color` | no |  | `#c64bbb` | `#dc76d2` |
-| `--cui-bg-promo-strong-pressed` | `color` | no |  | `#d14fc6` | `#e488dc` |
-| `--cui-bg-promo-strong-disabled` | `color` | no |  | `rgba(225, 85, 214, 0.4000)` | `rgba(212, 100, 202, 0.2000)` |
-| `--cui-bg-brand` | `color` | no |  | `#ff61f2` | `#ff61f2` |
-| `--cui-bg-brand-hovered` | `color` | no |  | `#eb58df` | `#eb58df` |
-| `--cui-bg-brand-pressed` | `color` | no |  | `#da4ece` | `#da4ece` |
-| `--cui-bg-brand-disabled` | `color` | no |  | `rgba(255, 97, 242, 0.2000)` | `rgba(255, 97, 242, 0.4000)` |
-| `--cui-bg-media` | `color` | no |  |  |  |
-| `--cui-bg-media-hovered` | `color` | no |  |  |  |
-| `--cui-bg-media-pressed` | `color` | no |  |  |  |
-| `--cui-bg-media-disabled` | `color` | no |  |  |  |
-| `--cui-bg-media-subtle` | `color` | no |  |  |  |
-| `--cui-bg-media-subtle-hovered` | `color` | no |  |  |  |
-| `--cui-bg-media-subtle-pressed` | `color` | no |  |  |  |
-| `--cui-bg-media-subtle-disabled` | `color` | no |  |  |  |
-| `--cui-bg-media-highlight` | `color` | no |  |  |  |
-| `--cui-bg-media-highlight-hovered` | `color` | no |  |  |  |
-| `--cui-bg-media-highlight-pressed` | `color` | no |  |  |  |
-| `--cui-bg-media-highlight-disabled` | `color` | no |  |  |  |
-| `--cui-bg-media-warning` | `color` | no |  |  |  |
-| `--cui-bg-media-warning-hovered` | `color` | no |  |  |  |
-| `--cui-bg-media-warning-pressed` | `color` | no |  |  |  |
-| `--cui-bg-media-warning-disabled` | `color` | no |  |  |  |
-| `--cui-bg-media-danger` | `color` | no |  |  |  |
-| `--cui-bg-media-danger-hovered` | `color` | no |  |  |  |
-| `--cui-bg-media-danger-pressed` | `color` | no |  |  |  |
-| `--cui-bg-media-danger-disabled` | `color` | no |  |  |  |
+| `--cui-bg-promo-strong-hovered` | `color` | no |  | `#c231b6` | `#d84ecc` |
+| `--cui-bg-promo-strong-pressed` | `color` | no |  | `#cd34c0` | `#e05ad6` |
+| `--cui-bg-promo-strong-disabled` | `color` | no |  | `rgba(221, 56, 208, 0.4000)` | `rgba(208, 66, 196, 0.2000)` |
+| `--cui-bg-brand` | `color` | no |  | `#fa40eb` | `#fa40eb` |
+| `--cui-bg-brand-hovered` | `color` | no |  | `#e63ad9` | `#e63ad9` |
+| `--cui-bg-brand-pressed` | `color` | no |  | `#d633c8` | `#d633c8` |
+| `--cui-bg-brand-disabled` | `color` | no |  | `rgba(250, 64, 235, 0.2000)` | `rgba(250, 64, 235, 0.4000)` |
+| `--cui-bg-media` | `color` | no |  | `#1e1c1c` | `#1e1c1c` |
+| `--cui-bg-media-hovered` | `color` | no |  | `#272525` | `#272525` |
+| `--cui-bg-media-pressed` | `color` | no |  | `#343131` | `#343131` |
+| `--cui-bg-media-disabled` | `color` | no |  | `rgba(30, 28, 28, 0.6000)` | `rgba(30, 28, 28, 0.6000)` |
+| `--cui-bg-media-subtle` | `color` | no |  | `#2b2928` | `#2b2928` |
+| `--cui-bg-media-subtle-hovered` | `color` | no |  | `#353231` | `#353231` |
+| `--cui-bg-media-subtle-pressed` | `color` | no |  | `#423e3d` | `#423e3d` |
+| `--cui-bg-media-subtle-disabled` | `color` | no |  | `rgba(51, 47, 47, 0.6000)` | `rgba(51, 47, 47, 0.6000)` |
+| `--cui-bg-media-highlight` | `color` | no |  | `#464242` | `#464242` |
+| `--cui-bg-media-highlight-hovered` | `color` | no |  | `#585050` | `#585050` |
+| `--cui-bg-media-highlight-pressed` | `color` | no |  | `#685f5f` | `#685f5f` |
+| `--cui-bg-media-highlight-disabled` | `color` | no |  | `rgba(70, 66, 66, 0.4000)` | `rgba(70, 66, 66, 0.4000)` |
+| `--cui-bg-media-warning` | `color` | no |  | `#462e12` | `#462e12` |
+| `--cui-bg-media-warning-hovered` | `color` | no |  | `#533715` | `#533715` |
+| `--cui-bg-media-warning-pressed` | `color` | no |  | `#644219` | `#644219` |
+| `--cui-bg-media-warning-disabled` | `color` | no |  | `rgba(70, 46, 18, 0.4000)` | `rgba(70, 46, 18, 0.4000)` |
+| `--cui-bg-media-danger` | `color` | no |  | `#582b1b` | `#582b1b` |
+| `--cui-bg-media-danger-hovered` | `color` | no |  | `#63301d` | `#63301d` |
+| `--cui-bg-media-danger-pressed` | `color` | no |  | `#733721` | `#733721` |
+| `--cui-bg-media-danger-disabled` | `color` | no |  | `rgba(88, 43, 27, 0.4000)` | `rgba(88, 43, 27, 0.4000)` |
 | `--cui-fg-normal` | `color` | no |  | `#1e1c1c` | `#f0eee7` |
 | `--cui-fg-normal-hovered` | `color` | no |  | `rgba(30, 28, 28, 0.9000)` | `#f0eee7` |
 | `--cui-fg-normal-pressed` | `color` | no |  | `rgba(30, 28, 28, 0.8000)` | `#f0eee7` |
@@ -133,21 +133,21 @@ CSS variables provided by the Circuit UI design system and their values.
 | `--cui-fg-danger-pressed` | `color` | no |  | `#e94403` | `#ffa070` |
 | `--cui-fg-danger-disabled` | `color` | no |  | `rgba(255, 72, 0, 0.6000)` | `rgba(255, 122, 71, 0.4000)` |
 | `--cui-fg-promo` | `color` | no |  | `#a33e9a` | `#ff61f2` |
-| `--cui-fg-promo-hovered` | `color` | no |  | `#ec58e0` | `#e08ed8` |
-| `--cui-fg-promo-pressed` | `color` | no |  | `#e04fd4` | `#e8a0e0` |
-| `--cui-fg-promo-disabled` | `color` | no |  | `rgba(255, 97, 242, 0.6000)` | `rgba(216, 124, 207, 0.4000)` |
-| `--cui-fg-brand` | `color` | no |  | `#ff61f2` | `#ff61f2` |
-| `--cui-fg-brand-hovered` | `color` | no |  | `#eb58df` | `#eb58df` |
-| `--cui-fg-brand-pressed` | `color` | no |  | `#da4ece` | `#da4ece` |
-| `--cui-fg-brand-disabled` | `color` | no |  | `rgba(255, 97, 242, 0.6000)` | `rgba(255, 97, 242, 0.4000)` |
-| `--cui-fg-on-media` | `color` | no |  |  |  |
-| `--cui-fg-on-media-hovered` | `color` | no |  |  |  |
-| `--cui-fg-on-media-pressed` | `color` | no |  |  |  |
-| `--cui-fg-on-media-disabled` | `color` | no |  |  |  |
-| `--cui-fg-on-media-subtle` | `color` | no |  |  |  |
-| `--cui-fg-on-media-subtle-hovered` | `color` | no |  |  |  |
-| `--cui-fg-on-media-subtle-pressed` | `color` | no |  |  |  |
-| `--cui-fg-on-media-subtle-disabled` | `color` | no |  |  |  |
+| `--cui-fg-promo-hovered` | `color` | no |  | `#c231b6` | `#dc5ed2` |
+| `--cui-fg-promo-pressed` | `color` | no |  | `#dc34ce` | `#e36ada` |
+| `--cui-fg-promo-disabled` | `color` | no |  | `rgba(160, 41, 150, 0.4000)` | `rgba(212, 82, 201, 0.4000)` |
+| `--cui-fg-brand` | `color` | no |  | `#fa40eb` | `#fa40eb` |
+| `--cui-fg-brand-hovered` | `color` | no |  | `#e63ad9` | `#e63ad9` |
+| `--cui-fg-brand-pressed` | `color` | no |  | `#d633c8` | `#d633c8` |
+| `--cui-fg-brand-disabled` | `color` | no |  | `rgba(250, 64, 235, 0.6000)` | `rgba(250, 64, 235, 0.4000)` |
+| `--cui-fg-on-media` | `color` | no |  | `#fbfbf9` | `#fbfbf9` |
+| `--cui-fg-on-media-hovered` | `color` | no |  | `rgba(251, 251, 249, 0.9000)` | `rgba(251, 251, 249, 0.9000)` |
+| `--cui-fg-on-media-pressed` | `color` | no |  | `rgba(251, 251, 249, 0.8000)` | `rgba(251, 251, 249, 0.8000)` |
+| `--cui-fg-on-media-disabled` | `color` | no |  | `rgba(251, 251, 249, 0.4000)` | `rgba(251, 251, 249, 0.4000)` |
+| `--cui-fg-on-media-subtle` | `color` | no |  | `rgba(251, 251, 249, 0.7000)` | `rgba(251, 251, 249, 0.7000)` |
+| `--cui-fg-on-media-subtle-hovered` | `color` | no |  | `rgba(212, 201, 194, 0.9000)` | `rgba(212, 201, 194, 0.9000)` |
+| `--cui-fg-on-media-subtle-pressed` | `color` | no |  | `rgba(212, 201, 194, 0.8000)` | `rgba(212, 201, 194, 0.8000)` |
+| `--cui-fg-on-media-subtle-disabled` | `color` | no |  | `rgba(212, 201, 194, 0.3000)` | `rgba(212, 201, 194, 0.3000)` |
 | `--cui-border-normal` | `color` | no |  | `#d0cdc3` | `#46423d` |
 | `--cui-border-normal-hovered` | `color` | no |  | `#ded7cf` | `#3a3730` |
 | `--cui-border-normal-pressed` | `color` | no |  | `#cac4be` | `#454238` |
@@ -156,10 +156,10 @@ CSS variables provided by the Circuit UI design system and their values.
 | `--cui-border-subtle-hovered` | `color` | no |  | `#d0cdc3` | `#2c2923` |
 | `--cui-border-subtle-pressed` | `color` | no |  | `#b7b0a9` | `#36332c` |
 | `--cui-border-subtle-disabled` | `color` | no |  | `rgba(221, 220, 212, 0.9000)` | `rgba(34, 31, 27, 0.4000)` |
-| `--cui-border-divider` | `color` | no |  | `#E7E6DF` | `#2e2c29` |
-| `--cui-border-divider-hovered` | `color` | no |  | `#D8D7CA` | `#201e1a` |
-| `--cui-border-divider-pressed` | `color` | no |  | `#CBC8BD` | `#2a2822` |
-| `--cui-border-divider-disabled` | `color` | no |  | `#E7E6DF` | `rgba(23, 22, 20, 0.4000)` |
+| `--cui-border-divider` | `color` | no |  | `#e3e2d6` | `#2e2c29` |
+| `--cui-border-divider-hovered` | `color` | no |  | `#d8d7ca` | `#201e1a` |
+| `--cui-border-divider-pressed` | `color` | no |  | `#cbc8bd` | `#2a2822` |
+| `--cui-border-divider-disabled` | `color` | no |  | `rgba(231, 230, 223, 0.5000)` | `rgba(23, 22, 20, 0.4000)` |
 | `--cui-border-strong` | `color` | no |  | `#1e1c1c` | `#f0eee7` |
 | `--cui-border-strong-hovered` | `color` | no |  | `#494a4a` | `#e0ded6` |
 | `--cui-border-strong-pressed` | `color` | no |  | `#696969` | `#d0cdc5` |
@@ -181,13 +181,13 @@ CSS variables provided by the Circuit UI design system and their values.
 | `--cui-border-danger-pressed` | `color` | no |  | `#ad3302` | `#ffa070` |
 | `--cui-border-danger-disabled` | `color` | no |  | `rgba(255, 72, 0, 0.4000)` | `rgba(255, 122, 71, 0.4000)` |
 | `--cui-border-promo` | `color` | no |  | `#a63f9d` | `#d87ccf` |
-| `--cui-border-promo-hovered` | `color` | no |  | `#c150b7` | `#e08ed8` |
-| `--cui-border-promo-pressed` | `color` | no |  | `#e04fd4` | `#e8a0e0` |
-| `--cui-border-promo-disabled` | `color` | no |  | `rgba(237, 84, 224, 0.4000)` | `rgba(216, 124, 207, 0.4000)` |
-| `--cui-border-brand` | `color` | no |  | `#ff61f2` | `#ff61f2` |
-| `--cui-border-brand-hovered` | `color` | no |  | `#eb58df` | `#eb58df` |
-| `--cui-border-brand-pressed` | `color` | no |  | `#da4ece` | `#da4ece` |
-| `--cui-border-brand-disabled` | `color` | no |  | `rgba(255, 97, 242, 0.4000)` | `rgba(255, 97, 242, 0.4000)` |
+| `--cui-border-promo-hovered` | `color` | no |  | `#c231b6` | `#dc5ed2` |
+| `--cui-border-promo-pressed` | `color` | no |  | `#dc34ce` | `#e36ada` |
+| `--cui-border-promo-disabled` | `color` | no |  | `rgba(160, 41, 150, 0.4000)` | `rgba(212, 82, 201, 0.4000)` |
+| `--cui-border-brand` | `color` | no |  | `#fa40eb` | `#fa40eb` |
+| `--cui-border-brand-hovered` | `color` | no |  | `#e63ad9` | `#e63ad9` |
+| `--cui-border-brand-pressed` | `color` | no |  | `#d633c8` | `#d633c8` |
+| `--cui-border-brand-disabled` | `color` | no |  | `rgba(250, 64, 235, 0.4000)` | `rgba(250, 64, 235, 0.4000)` |
 | `--cui-bg-overlay` | `color` | no |  | `rgba(30, 28, 28, 0.7000)` | `rgba(0, 0, 0, 0.7000)` |
 | `--cui-bg-elevated` | `color` | no |  | `#fbfbf9` | `#191716` |
 | `--cui-border-focus` | `color` | no |  | `#1e1c1c` | `#f0eee7` |
