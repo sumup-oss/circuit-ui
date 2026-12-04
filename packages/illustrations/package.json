@@ -42,7 +42,7 @@
   "devDependencies": {
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "vitest": "^5.1.2",
     "fast-xml-parser": "^5.12.1"
   },
   "peerDependencies": {
