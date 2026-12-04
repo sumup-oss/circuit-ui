@@ -1,5 +1,6 @@
 import { Meta, Status, Props, Story } from '../../../../.storybook/components';
 import * as Stories from './Button.stories';
+import * as IconButtonStories from './IconButton.stories';
 import * as ButtonGroupStories from '../ButtonGroup/ButtonGroup.stories';
 
 <Meta of={Stories} />
@@ -67,6 +68,14 @@ The button component supports 2 different sizes:
 - A **navigation icon** hints that the button will perform an unexpected action, such as opening a dropdown or navigating the user to a new tab, so make sure you use them only when necessary. Navigation icons are not an alternative to leading icons and **should not** be used to provide additional context for the button!
 
 <Story of={Stories.WithIcons} />
+
+### IconButton tooltip placement
+
+The IconButton's built-in tooltip appears above the button by default. Set `tooltipPlacement` to change its preferred position and alignment, using the same values as [Tooltip's `placement` prop](Components/Tooltip/Docs). For example, `tooltipPlacement="bottom-start"` prefers to show the tooltip below the button, aligned to its start. The tooltip can move when there isn't enough room.
+
+Hover over or focus the button to see the tooltip.
+
+<Story of={IconButtonStories.TooltipPlacement} />
 
 ### Loading
 
