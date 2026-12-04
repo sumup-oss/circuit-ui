@@ -17,13 +17,7 @@ import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { createRef, useState } from 'react';
 import { waitFor } from '@testing-library/react';
 
-import {
-  render,
-  screen,
-  axe,
-  userEvent,
-  within,
-} from '../../util/test-utils.js';
+import { render, screen, axe, userEvent } from '../../util/test-utils.js';
 import { useMedia } from '../../hooks/useMedia/useMedia.js';
 
 import { DateInput } from './DateInput.js';
@@ -472,30 +466,29 @@ describe('DateInput', () => {
       expect(openCalendarButton).not.toHaveFocus();
     });
 
-    it('should place the selected date first in the tab sequence of the calendar', async () => {
+    it('should focus the selected date when opening the calendar', async () => {
       render(<DateInput {...props} defaultValue="2000-01-12" />);
 
       await userEvent.click(
         screen.getByRole('button', { name: /change date/i }),
       );
-      const [firstTabbableButton] = within(screen.getByRole('dialog'))
-        .getAllByRole('button')
-        .filter((button) => button.tabIndex >= 0);
 
-      expect(firstTabbableButton).toHaveTextContent('12');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: '12' })).toHaveFocus(),
+      );
     });
 
-    it("should place today's date first in the tab sequence of the calendar without a value", async () => {
+    it("should focus today's date when opening the calendar without a value", async () => {
       render(<DateInput {...props} />);
 
       await userEvent.click(
         screen.getByRole('button', { name: /change date/i }),
       );
-      const [firstTabbableButton] = within(screen.getByRole('dialog'))
-        .getAllByRole('button')
-        .filter((button) => button.tabIndex >= 0);
 
-      expect(firstTabbableButton).toHaveAttribute('aria-current', 'date');
+      await waitFor(() =>
+        // eslint-disable-next-line testing-library/no-node-access
+        expect(document.activeElement).toHaveAttribute('aria-current', 'date'),
+      );
     });
 
     it('should close the calendar when pressing escape', async () => {
