@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
-    "@sumup-oss/circuit-ui": "^12.7.0",
-    "@sumup-oss/design-tokens": "^11.1.0",
+    "@sumup-oss/circuit-ui": "^12.8.0",
+    "@sumup-oss/design-tokens": "^11.2.0",
     "@sumup-oss/icons": "^7.4.0",
     "@sumup-oss/intl": "^3.5.1",
     "@types/react": "^19.3.0",

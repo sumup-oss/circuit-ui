@@ -1,5 +1,17 @@
 # @sumup-oss/circuit-ui
 
+## 12.8.0
+
+### Minor Changes
+
+- [#4071](https://github.com/sumup-oss/circuit-ui/pull/4071) [`5073b98`](https://github.com/sumup-oss/circuit-ui/commit/5073b9823a65877acb7b2fc13ba414c1492c6b24) Thanks [@missating](https://github.com/missating)! - Added an `autoFocus` prop to the Calendar component to focus the selected date, or today's date, when the calendar is first rendered. The DateInput component uses it to move the focus into the calendar when opening it.
+
+### Patch Changes
+
+- [#4043](https://github.com/sumup-oss/circuit-ui/pull/4043) [`84ac40c`](https://github.com/sumup-oss/circuit-ui/commit/84ac40cf539dd46db4802372e5b847110ed7b607) Thanks [@sirineJ](https://github.com/sirineJ)! - Removed the close button from the modal ActionMenu on narrow viewports.
+
+- [#4052](https://github.com/sumup-oss/circuit-ui/pull/4052) [`3fc6a70`](https://github.com/sumup-oss/circuit-ui/commit/3fc6a708a6bfdace7a3ddc22a17f3b54536e1bb9) Thanks [@missating](https://github.com/missating)! - Delayed rendering the Tooltip until Popover API support is detected, preventing layout disruption caused by how browsers render the component.
+
 ## 12.7.1
 
 ### Patch Changes

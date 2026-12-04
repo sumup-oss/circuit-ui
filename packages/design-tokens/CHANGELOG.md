@@ -1,5 +1,13 @@
 # @sumup-oss/design-tokens
 
+## 11.2.0
+
+### Minor Changes
+
+- [#4072](https://github.com/sumup-oss/circuit-ui/pull/4072) [`1d95672`](https://github.com/sumup-oss/circuit-ui/commit/1d95672d4dd57564c47e70d72a71d23a4f6e8876) Thanks [@sirineJ](https://github.com/sirineJ)! - Updated brand color token for better legibility and contrast.
+
+- [#4072](https://github.com/sumup-oss/circuit-ui/pull/4072) [`1d95672`](https://github.com/sumup-oss/circuit-ui/commit/1d95672d4dd57564c47e70d72a71d23a4f6e8876) Thanks [@sirineJ](https://github.com/sirineJ)! - Updated background state color tokens in light mode to ensure a lighter, more distinguishable disabled state.
+
 ## 11.1.1
 
 ### Patch Changes
