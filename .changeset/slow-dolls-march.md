@@ -2,4 +2,4 @@
 "@sumup-oss/design-tokens": minor
 ---
 
-Updated border, border-divider, bg-highlight, bg-accent and bg-subtle color tokens.
+Updated background state color tokens in light mode to ensure a lighter, more distinguishable disabled state.  
