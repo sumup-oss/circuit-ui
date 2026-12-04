@@ -135,6 +135,7 @@ export interface DialogProps extends PublicDialogProps {
   preventOutsideClickClose?: boolean;
   /**
    * Prevent users from closing the dialog by pressing the escape key.
+   * The escape key still doesn't reach the components beneath the dialog.
    * On Chromium-based modal dialogs, this would prevent closing on the first press of the escape key
    * but would close the modal on the second press, as intended by Chromium.
    * To learn more about this particular behaviour, see https://issues.chromium.org/issues/41491338
@@ -338,30 +339,28 @@ export function Dialog(props: DialogProps) {
     return () => dialogElement?.removeEventListener('cancel', handleCancel);
   }, [preventEscapeKeyClose]);
 
-  const handleEscapeKey = useCallback(
-    (e: Event) => {
-      // get all potential dialog elements in this dialog's composed path
-      // and check if it is topmost dialog .
-      const isTopMostDialog =
-        e
-          .composedPath()
-          .filter((el) => el instanceof Node && el.nodeName === 'DIALOG')[0] ===
-        dialogRef.current;
-      if (
-        // if the event happened on another dialog element that is not a child of the current dialog, we don't want to close it
-        !dialogRef.current?.contains(e.target as Node) ||
-        // if the dialog is not the topmost dialog, we don't want to close it
-        !isTopMostDialog
-      ) {
-        return;
-      }
-      e.preventDefault();
+  const handleEscapeKey = useCallback(() => {
+    if (!preventEscapeKeyClose) {
       handleDialogClose();
-    },
-    [handleDialogClose],
-  );
+    }
+  }, [handleDialogClose, preventEscapeKeyClose]);
 
-  useEscapeKey(handleEscapeKey, open && !preventEscapeKeyClose);
+  // The elements that belong to the dialog, including its trigger
+  const containerRefs = preventOutsideClickRefs
+    ? // eslint-disable-next-line compat/compat
+      [dialogRef, preventOutsideClickRefs].flat()
+    : [dialogRef];
+
+  // Dialogs that can't be closed with the escape key still register, so that
+  // they block the escape key from closing the components beneath them.
+  // The rest of the page is inert while a modal dialog is open, so the escape
+  // key always belongs to it, even when the focus has moved to the body.
+  // Modal dialogs that can't be closed leave the close request to the browser,
+  // which may close them anyway on a repeated request to avoid trapping users.
+  useEscapeKey(handleEscapeKey, open, {
+    containers: isModal ? undefined : containerRefs,
+    preventDefault: !(isModal && preventEscapeKeyClose),
+  });
 
   useEffect(
     () => () => {
@@ -402,13 +401,8 @@ export function Dialog(props: DialogProps) {
     handleDialogClose();
   }, [handleDialogClose]);
 
-  const useClickOutsideRefs = preventOutsideClickRefs
-    ? // eslint-disable-next-line compat/compat
-      [dialogRef, preventOutsideClickRefs].flat()
-    : [dialogRef];
-
   useClickOutside(
-    useClickOutsideRefs,
+    containerRefs,
     handleOutsideClick,
     open && !preventOutsideClickClose,
   );

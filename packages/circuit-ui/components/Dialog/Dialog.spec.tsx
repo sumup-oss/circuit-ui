@@ -24,7 +24,9 @@ import {
   waitFor,
   act,
   fireEvent,
+  renderHook,
 } from '../../util/test-utils.js';
+import { useEscapeKey } from '../../hooks/useEscapeKey/index.js';
 
 import { Dialog } from './Dialog.js';
 
@@ -317,6 +319,8 @@ describe('Dialog', () => {
           hidden: true,
         });
         vi.spyOn(dialog, 'close');
+        // The first escape key press dismisses the open tooltip
+        await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         expect(dialog.close).toHaveBeenCalled();
         expect(props.onCloseEnd).toHaveBeenCalled();
@@ -353,6 +357,39 @@ describe('Dialog', () => {
         expect(dialog.close).not.toHaveBeenCalled();
         expect(props.onCloseEnd).not.toHaveBeenCalled();
         expect(props.onCloseStart).not.toHaveBeenCalled();
+      });
+
+      it('should leave the close request of a modal dialog to the browser but block the components beneath', () => {
+        const onEscapeBeneath = vi.fn();
+        renderHook(() => useEscapeKey(onEscapeBeneath));
+        render(<Dialog {...props} open isModal preventEscapeKeyClose />);
+
+        act(() => {
+          (document.activeElement as HTMLElement | null)?.blur();
+        });
+        const isNotPrevented = fireEvent.keyDown(document.body, {
+          key: 'Escape',
+        });
+
+        // Browsers may close the modal on a repeated close request to avoid
+        // trapping users, which is handled by the `cancel` event.
+        expect(isNotPrevented).toBe(true);
+        expect(onEscapeBeneath).not.toHaveBeenCalled();
+        expect(props.onCloseStart).not.toHaveBeenCalled();
+      });
+
+      it('should close a modal dialog when the focus is on the body', () => {
+        render(<Dialog {...props} open isModal />);
+
+        act(() => {
+          (document.activeElement as HTMLElement | null)?.blur();
+        });
+        const isNotPrevented = fireEvent.keyDown(document.body, {
+          key: 'Escape',
+        });
+
+        expect(isNotPrevented).toBe(false);
+        expect(props.onCloseStart).toHaveBeenCalledOnce();
       });
     });
 

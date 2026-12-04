@@ -1,5 +1,6 @@
 import { Meta, Status, Story } from '../../../../.storybook/components';
 import * as Stories from './useEscapeKey.stories';
+import * as SidePanelStories from '../../components/SidePanel/SidePanel.stories';
 
 <Meta of={Stories} />
 
@@ -15,6 +16,12 @@ Calls a function when the escape key is pressed.
 function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
+  options?: {
+    containers?:
+      | RefObject<HTMLElement | null>
+      | RefObject<HTMLElement | null>[];
+    preventDefault?: boolean; // Default: true
+  },
 ): void;
 ```
 
@@ -23,3 +30,23 @@ function useEscapeKey(
 Application menus, modals, and other components with an "open" state should be dismissable by pressing the escape key. Whenever possible, use standard Circuit UI components since they have keyboard support and other accessibility features built-in by default.
 
 In the rare case when you need to build a custom component, you can use this hook to enable users to dismiss it by pressing the escape key. The hook's event listener can be deactivated when the component isn't active (i.e. closed) to improve performance.
+
+## Stacked components
+
+When multiple components use the hook at the same time, only the most recently activated one is called. This way, stacked components are dismissed one at a time, starting with the topmost one.
+
+In the following example, a modal is opened from a side panel. Pressing the escape key closes the modal first and the side panel on the next key press. A modal with the `preventClose` prop blocks the escape key, so the side panel stays open as well.
+
+<Story of={SidePanelStories.WithModal} />
+
+### Native dialogs
+
+The hook prevents the escape key's default action, so that native modal dialogs beneath the topmost component don't close as well. Set `preventDefault` to `false` to leave the close request to the browser instead, while still blocking the components beneath. To avoid trapping users, browsers may close a native modal dialog on a repeated close request even when its `cancel` event is prevented: Chromium and Firefox only block the first escape key press after a user interaction. The Modal component's `preventClose` prop relies on this behavior.
+
+### Focus
+
+Pass the refs of your component's elements, including the element that opens it, as the `containers` option to only call the callback while the focus is inside one of them. If the topmost component doesn't have focus, nothing is dismissed. Move the focus into the component when you open it.
+
+Omit `containers` for components that should be dismissable without having focus, such as a menu that is opened on hover, or a modal dialog, since the rest of the page is inert while it's open.
+
+The Tooltip component only uses the hook while its reference element has focus. A focused tooltip is dismissed first, and the component it's in, e.g. a modal, on the next key press. A tooltip that is only hovered closes along with that component on the same key press.
