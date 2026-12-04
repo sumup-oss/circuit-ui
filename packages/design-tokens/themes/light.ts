@@ -38,42 +38,42 @@ export const light = [
   },
   {
     name: '--cui-bg-subtle',
-    value: '#f5f4ed',
+    value: '#f0efe8',
     type: 'color',
   },
   {
     name: '--cui-bg-subtle-hovered',
-    value: '#f0eee7',
+    value: '#e8e6df',
     type: 'color',
   },
   {
     name: '--cui-bg-subtle-pressed',
-    value: '#e8e6dc',
+    value: '#dbd8d2',
     type: 'color',
   },
   {
     name: '--cui-bg-subtle-disabled',
-    value: 'rgba(221, 220, 212, 0.9000)',
+    value: 'rgba(240, 239, 232, 0.6000)',
     type: 'color',
   },
   {
     name: '--cui-bg-highlight',
-    value: '#e8e6dc',
+    value: '#e2e0d6',
     type: 'color',
   },
   {
     name: '--cui-bg-highlight-hovered',
-    value: '#d9d6c7',
+    value: '#dad8ce',
     type: 'color',
   },
   {
     name: '--cui-bg-highlight-pressed',
-    value: '#d6d2c0',
+    value: '#cecbc2',
     type: 'color',
   },
   {
     name: '--cui-bg-highlight-disabled',
-    value: 'rgba(117, 108, 108, 0.4000)',
+    value: 'rgba(226, 224, 214, 0.4000)',
     type: 'color',
   },
   {
@@ -98,22 +98,22 @@ export const light = [
   },
   {
     name: '--cui-bg-accent',
-    value: '#f5f4ed',
+    value: '#f0efe8',
     type: 'color',
   },
   {
     name: '--cui-bg-accent-hovered',
-    value: '#e8e6dc',
+    value: '#e8e6df',
     type: 'color',
   },
   {
     name: '--cui-bg-accent-pressed',
-    value: '#d9d6c7',
+    value: '#dbd8d2',
     type: 'color',
   },
   {
     name: '--cui-bg-accent-disabled',
-    value: 'rgba(227, 226, 214, 0.6000)',
+    value: 'rgba(240, 239, 232, 0.6000)',
     type: 'color',
   },
   /* eslint-disable circuit-ui/no-deprecated-custom-properties */
@@ -325,37 +325,37 @@ export const light = [
   },
   {
     name: '--cui-bg-promo-strong-hovered',
-    value: '#c64bbb',
+    value: '#c231b6',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-pressed',
-    value: '#d14fc6',
+    value: '#cd34c0',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-disabled',
-    value: 'rgba(225, 85, 214, 0.4000)',
+    value: 'rgba(221, 56, 208, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-bg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.2000)',
+    value: 'rgba(250, 64, 235, 0.2000)',
     type: 'color',
   },
   {
@@ -665,37 +665,37 @@ export const light = [
   },
   {
     name: '--cui-fg-promo-hovered',
-    value: '#ec58e0',
+    value: '#c231b6',
     type: 'color',
   },
   {
     name: '--cui-fg-promo-pressed',
-    value: '#e04fd4',
+    value: '#dc34ce',
     type: 'color',
   },
   {
     name: '--cui-fg-promo-disabled',
-    value: 'rgba(255, 97, 242, 0.6000)',
+    value: 'rgba(160, 41, 150, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-fg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.6000)',
+    value: 'rgba(250, 64, 235, 0.6000)',
     type: 'color',
   },
   {
@@ -780,22 +780,22 @@ export const light = [
   },
   {
     name: '--cui-border-divider',
-    value: '#E7E6DF',
+    value: '#e3e2d6',
     type: 'color',
   },
   {
     name: '--cui-border-divider-hovered',
-    value: '#D8D7CA',
+    value: '#d8d7ca',
     type: 'color',
   },
   {
     name: '--cui-border-divider-pressed',
-    value: '#CBC8BD',
+    value: '#cbc8bd',
     type: 'color',
   },
   {
     name: '--cui-border-divider-disabled',
-    value: '#E7E6DF',
+    value: 'rgba(231, 230, 223, 0.5000)',
     type: 'color',
   },
   {
@@ -905,37 +905,37 @@ export const light = [
   },
   {
     name: '--cui-border-promo-hovered',
-    value: '#c150b7',
+    value: '#c231b6',
     type: 'color',
   },
   {
     name: '--cui-border-promo-pressed',
-    value: '#e04fd4',
+    value: '#dc34ce',
     type: 'color',
   },
   {
     name: '--cui-border-promo-disabled',
-    value: 'rgba(237, 84, 224, 0.4000)',
+    value: 'rgba(160, 41, 150, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-border-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-border-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-border-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-border-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {

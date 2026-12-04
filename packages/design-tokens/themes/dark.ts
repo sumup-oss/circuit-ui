@@ -325,37 +325,37 @@ export const dark = [
   },
   {
     name: '--cui-bg-promo-strong-hovered',
-    value: '#dc76d2',
+    value: '#d84ecc',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-pressed',
-    value: '#e488dc',
+    value: '#e05ad6',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-disabled',
-    value: 'rgba(212, 100, 202, 0.2000)',
+    value: 'rgba(208, 66, 196, 0.2000)',
     type: 'color',
   },
   {
     name: '--cui-bg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {
@@ -665,37 +665,37 @@ export const dark = [
   },
   {
     name: '--cui-fg-promo-hovered',
-    value: '#e08ed8',
+    value: '#dc5ed2',
     type: 'color',
   },
   {
     name: '--cui-fg-promo-pressed',
-    value: '#e8a0e0',
+    value: '#e36ada',
     type: 'color',
   },
   {
     name: '--cui-fg-promo-disabled',
-    value: 'rgba(216, 124, 207, 0.4000)',
+    value: 'rgba(212, 82, 201, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-fg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {
@@ -905,37 +905,37 @@ export const dark = [
   },
   {
     name: '--cui-border-promo-hovered',
-    value: '#e08ed8',
+    value: '#dc5ed2',
     type: 'color',
   },
   {
     name: '--cui-border-promo-pressed',
-    value: '#e8a0e0',
+    value: '#e36ada',
     type: 'color',
   },
   {
     name: '--cui-border-promo-disabled',
-    value: 'rgba(216, 124, 207, 0.4000)',
+    value: 'rgba(212, 82, 201, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-border-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-border-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-border-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-border-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {

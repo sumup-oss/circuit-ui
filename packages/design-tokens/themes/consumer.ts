@@ -300,7 +300,7 @@ export const consumer = [
   },
   {
     name: '--cui-bg-promo',
-    value: 'rgba(255, 97, 242, 0.1800)',
+    value: 'rgba(250, 64, 235, 0.1800)',
     type: 'color',
   },
   {
@@ -315,7 +315,7 @@ export const consumer = [
   },
   {
     name: '--cui-bg-promo-disabled',
-    value: 'rgba(255, 97, 242, 0.6000)',
+    value: 'rgba(250, 64, 235, 0.6000)',
     type: 'color',
   },
   {
@@ -325,37 +325,37 @@ export const consumer = [
   },
   {
     name: '--cui-bg-promo-strong-hovered',
-    value: '#bb54b1',
+    value: '#d84ecc',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-pressed',
-    value: '#c366bb',
+    value: '#e05ad6',
     type: 'color',
   },
   {
     name: '--cui-bg-promo-strong-disabled',
-    value: 'rgba(179, 66, 169, 0.4000)',
+    value: 'rgba(208, 66, 196, 0.4000)',
     type: 'color',
   },
   {
     name: '--cui-bg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-bg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {
@@ -680,22 +680,22 @@ export const consumer = [
   },
   {
     name: '--cui-fg-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-fg-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {
@@ -900,7 +900,7 @@ export const consumer = [
   },
   {
     name: '--cui-border-promo',
-    value: '#b342a9',
+    value: '#d87ccf',
     type: 'color',
   },
   {
@@ -920,22 +920,22 @@ export const consumer = [
   },
   {
     name: '--cui-border-brand',
-    value: '#ff61f2',
+    value: '#fa40eb',
     type: 'color',
   },
   {
     name: '--cui-border-brand-hovered',
-    value: '#eb58df',
+    value: '#e63ad9',
     type: 'color',
   },
   {
     name: '--cui-border-brand-pressed',
-    value: '#da4ece',
+    value: '#d633c8',
     type: 'color',
   },
   {
     name: '--cui-border-brand-disabled',
-    value: 'rgba(255, 97, 242, 0.4000)',
+    value: 'rgba(250, 64, 235, 0.4000)',
     type: 'color',
   },
   {
