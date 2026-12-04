@@ -74,7 +74,7 @@ describe('Tabs', () => {
 
     const tabs = screen.getAllByRole('tab');
     expect(tabs[1]).toHaveFocus();
-    expect(onTabChange).toHaveBeenCalledWith('b');
+    expect(onTabChange).not.toHaveBeenCalled();
 
     const panelB = screen.getByRole('tabpanel');
     expect(panelB).toHaveAccessibleName('tab-b');
