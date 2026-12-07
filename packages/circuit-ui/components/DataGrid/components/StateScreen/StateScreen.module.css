@@ -3,7 +3,7 @@
   padding: 0 var(--cui-spacings-exa) var(--cui-spacings-exa);
   text-align: center;
   background-color: var(--cui-bg-normal);
-  border-radius: var(--cui-border-radius-mega);
+  border-radius: var(--cui-border-radius-giga);
 }
 
 .base::after {

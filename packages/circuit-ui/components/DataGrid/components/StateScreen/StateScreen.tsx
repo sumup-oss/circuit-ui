@@ -17,7 +17,7 @@ export const StateScreen = ({
   isLoading,
 }: StateScreenConfig & {
   type: 'empty' | 'no-results';
-  isMobile: boolean;
+  isMobile?: boolean;
   isLoading?: boolean;
 }) =>
   customScreen ? (

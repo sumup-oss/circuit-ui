@@ -404,14 +404,7 @@ export function DataGrid<P>({
   const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
 
   if (isEmptyState) {
-    return (
-      <StateScreen
-        isLoading={isLoading}
-        isMobile={isMobile}
-        type="empty"
-        {...noDataConfig}
-      />
-    );
+    return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
   }
 
   return (
@@ -440,7 +433,7 @@ export function DataGrid<P>({
         {isEmptyResults && noResultsConfig ? (
           <StateScreen
             isLoading={isLoading}
-            isMobile={isMobileView}
+            isMobile={isMobile}
             type="no-results"
             {...noResultsConfig}
           />
