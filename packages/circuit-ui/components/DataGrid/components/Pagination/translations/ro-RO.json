@@ -1,5 +1,4 @@
 {
   "of": "din",
-  "page": "pagina",
-  "items": "elemente"
+  "announcement": "$count elemente - pagina $currentPage din"
 }

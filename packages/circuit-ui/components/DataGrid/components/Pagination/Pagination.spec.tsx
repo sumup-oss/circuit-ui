@@ -105,7 +105,7 @@ describe('Pagination', () => {
     process.env.NODE_ENV = 'development';
     const expectedError = new CircuitError(
       'DataGrid Pagination',
-      'The `unknownPageTotalLabel` value must provided when total number of pages is known',
+      'The `unknownPageTotalLabel` value must be provided when the total number of pages is unknown.',
     );
 
     expect(() =>

@@ -45,7 +45,7 @@ export function Pagination({
   isLoading,
   count,
 }: PaginationProps) {
-  const { of, items, page } = useTranslations({}, translations);
+  const { of, announcement } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
   const isValueInOptions = (options ?? DEFAULT_OPTIONS).some(
     (option) => option.value === pageSize,
@@ -86,8 +86,11 @@ export function Pagination({
   const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
     onPageSizeChange(Number(event.target.value));
   };
+  const announcementWithCount = announcement
+    .replace('$currentPage', currentPage.toString())
+    .replace('$count', count.toString());
 
-  const paginationAnnouncement = `${count} ${items} - ${page} ${currentPage} ${of} ${totalPages < 0 ? unknownPageTotalLabel : totalPages}`;
+  const paginationAnnouncement = `${announcementWithCount} ${totalPages < 0 ? unknownPageTotalLabel : totalPages}`;
 
   return (
     <div className={classes.base}>

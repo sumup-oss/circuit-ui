@@ -1,5 +1,4 @@
 {
   "of": "av",
-  "page": "sida",
-  "items": "objekt"
+  "announcement": "$count objekt - sida $currentPage av"
 }

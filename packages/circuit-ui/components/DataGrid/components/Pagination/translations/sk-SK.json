@@ -1,5 +1,4 @@
 {
   "of": "z",
-  "page": "stránka",
-  "items": "položiek"
+  "announcement": "$count položiek - stránka $currentPage z"
 }

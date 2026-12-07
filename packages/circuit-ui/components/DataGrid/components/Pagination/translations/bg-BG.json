@@ -1,5 +1,4 @@
 {
   "of": "от",
-  "page": "страница",
-  "items": "елемента"
+  "announcement": "$count елемента - страница $currentPage от"
 }

@@ -1,5 +1,4 @@
 {
   "of": "av",
-  "page": "side",
-  "items": "elementer"
+  "announcement": "$count elementer - side $currentPage av"
 }

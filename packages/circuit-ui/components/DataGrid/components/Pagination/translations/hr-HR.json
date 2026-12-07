@@ -1,5 +1,4 @@
 {
   "of": "od",
-  "page": "stranica",
-  "items": "stavki"
+  "announcement": "$count stavki - stranica $currentPage od"
 }

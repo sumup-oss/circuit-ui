@@ -1,5 +1,4 @@
 {
   "of": "iš",
-  "page": "puslapis",
-  "items": "elementai"
+  "announcement": "$count elementai - puslapis $currentPage iš"
 }

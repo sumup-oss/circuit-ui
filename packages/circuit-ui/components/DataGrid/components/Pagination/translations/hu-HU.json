@@ -1,5 +1,4 @@
 {
   "of": "/",
-  "page": "oldal",
-  "items": "elem"
+  "announcement": "$count elem - oldal $currentPage /"
 }

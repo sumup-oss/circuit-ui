@@ -1,5 +1,4 @@
 {
   "of": "z",
-  "page": "strona",
-  "items": "elementów"
+  "announcement": "$count elementów - strona $currentPage z"
 }

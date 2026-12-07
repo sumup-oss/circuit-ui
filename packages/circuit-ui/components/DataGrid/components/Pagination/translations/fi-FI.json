@@ -1,5 +1,4 @@
 {
   "of": "/",
-  "page": "sivu",
-  "items": "kohdetta"
+  "announcement": "$count kohdetta - sivu $currentPage /"
 }

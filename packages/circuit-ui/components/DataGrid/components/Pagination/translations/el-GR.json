@@ -1,5 +1,4 @@
 {
   "of": "από",
-  "page": "σελίδα",
-  "items": "στοιχεία"
+  "announcement": "$count στοιχεία - σελίδα $currentPage από"
 }
