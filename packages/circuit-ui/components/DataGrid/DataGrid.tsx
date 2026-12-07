@@ -151,7 +151,7 @@ export function DataGrid<P>({
     sortConfig?.initialSortValue,
   );
   const [visibleColumns, setVisibleColumns] = useState(columns);
-  const lastActiveCell = useRef<number[]>([]);
+  const lastActiveCell = useRef<number[]>([0, 0]);
 
   useEffect(() => {
     const storedColumns = sessionStorage
@@ -304,29 +304,17 @@ export function DataGrid<P>({
     };
   }, [handleKeyboardEvent, handleClickEvent]);
 
-  // When the data changes, the active cell position
-  // must be maintained so the user is not disoriented.
-  // If the last cell is no longer available, set the
-  // first cell (0, 0) as active instead.
+  // When the data or the view change,
+  // reset the tabbing coordinates to (0,0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: we want to apply this effect whenever visibleColumns or isMobileView change
   useEffect(() => {
     const table = internalRef.current;
     if (!table || !data.length) {
       return;
     }
-    const xMax = isMobileView ? 0 : visibleColumns.length - 1;
-    const yMax = data.length;
 
-    const [x, y] = lastActiveCell.current;
-    const cellExists = x <= xMax && y <= yMax;
-    const newCoords = cellExists ? [x, y] : [0, 0];
-    updateActiveCell(newCoords[0], newCoords[1], false, true);
-  }, [
-    data,
-    isMobileView,
-    visibleColumns,
-    visibleColumns.length,
-    updateActiveCell,
-  ]);
+    updateActiveCell(0, 0, false, true);
+  }, [data, visibleColumns, isMobileView, updateActiveCell]);
 
   useEffect(() => {
     columns.forEach(({ width, id, type }) => {

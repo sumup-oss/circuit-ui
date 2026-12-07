@@ -27,6 +27,12 @@ declare const process: {
 
 vi.mock('../../hooks/useMedia/index.js');
 
+const columnPickerConfig = {
+  gridId: 'foo',
+  pickerLabel: 'Choose columns to display',
+  triggerLabel: 'Toggle column visibility',
+};
+
 const mobileConfig = {
   slots: {
     label: 'full_name',
@@ -304,11 +310,6 @@ describe('DataGrid', () => {
       expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     });
     describe('Column visibility', () => {
-      const columnPickerConfig = {
-        gridId: 'foo',
-        pickerLabel: 'Choose columns to display',
-        triggerLabel: 'Toggle column visibility',
-      };
       afterEach(() => {
         sessionStorage.clear();
       });
@@ -718,13 +719,9 @@ describe('DataGrid', () => {
       expect(firstHeader).toHaveFocus();
     });
 
-    it('should keep the same active cell when data changes', async () => {
+    it('should reset the active cell when data changes', async () => {
       const { rerender } = render(<DataGrid {...defaultProps} />);
       const cell = screen.getByText('Jonas Bergström');
-      const coordinates = [
-        cell.getAttribute('data-x'),
-        cell.getAttribute('data-y'),
-      ];
 
       await userEvent.click(cell);
       rerender(<DataGrid {...defaultProps} data={members.slice(3, 7)} />);
@@ -734,24 +731,58 @@ describe('DataGrid', () => {
       ).toBe(24);
       expect(
         document.querySelector(':is(td, th)[tabindex="0"]'),
-      ).toHaveAttribute('data-x', coordinates[0]);
+      ).toHaveAttribute('data-x', '0');
       expect(
         document.querySelector(':is(td, th)[tabindex="0"]'),
-      ).toHaveAttribute('data-y', coordinates[1]);
+      ).toHaveAttribute('data-y', '0');
     });
 
-    it('should reset the active cell to (0,0) when it no longer exists', async () => {
-      const { rerender } = render(
-        <DataGrid {...defaultProps} data={members} />,
+    it('should reset the active cell when visible columns change', async () => {
+      sessionStorage.setItem(
+        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+        'full_name|age',
       );
-      const cell = screen.getByText('Greta Hoffmann');
+
+      const { rerender } = render(
+        <DataGrid {...defaultProps} columnPickerConfig={columnPickerConfig} />,
+      );
+      const cell = screen.getByText('Jonas Bergström');
 
       await userEvent.click(cell);
+
+      sessionStorage.setItem(
+        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+        'full_name|age|status',
+      );
       rerender(<DataGrid {...defaultProps} />);
       expect(document.querySelectorAll(':is(td, th)').length).toBe(15);
       expect(
         document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
       ).toBe(14);
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-x', '0');
+      expect(
+        document.querySelector(':is(td, th)[tabindex="0"]'),
+      ).toHaveAttribute('data-y', '0');
+      sessionStorage.removeItem(
+        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+      );
+    });
+
+    it('should reset the active cell when grid layout changes', async () => {
+      (useMedia as Mock).mockReturnValue(true);
+
+      const { rerender } = render(<DataGrid {...defaultProps} />);
+      const cell = screen.getByText('Jonas Bergström');
+
+      await userEvent.click(cell);
+
+      rerender(<DataGrid {...defaultProps} mobileConfig={mobileConfig} />);
+      expect(document.querySelectorAll(':is(td, th)').length).toBe(2);
+      expect(
+        document.querySelectorAll(':is(td, th)[tabindex="-1"]').length,
+      ).toBe(1);
       expect(
         document.querySelector(':is(td, th)[tabindex="0"]'),
       ).toHaveAttribute('data-x', '0');
