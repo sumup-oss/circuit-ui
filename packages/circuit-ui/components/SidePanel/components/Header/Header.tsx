@@ -56,7 +56,15 @@ export const Header = ({
         {backButtonLabel}
       </IconButton>
     )}
-    <Headline id={id} size="s" as="h2" className={classes.headline}>
+    <Headline
+      id={id}
+      size="s"
+      as="h2"
+      className={clsx(
+        classes.headline,
+        onBack && backButtonLabel && classes.nested,
+      )}
+    >
       {headline}
     </Headline>
     {closeButtonLabel && (

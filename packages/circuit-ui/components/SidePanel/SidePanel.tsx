@@ -73,7 +73,12 @@ export function SidePanel(props: SidePanelProps) {
     };
 
     useEffect(() => {
-      setAnimationClass(open ? classes.open : undefined);
+      const timeout = setTimeout(() =>
+        setAnimationClass(open ? classes.open : undefined),
+      );
+      return () => {
+        clearTimeout(timeout);
+      };
     }, [open]);
 
     useEffect(
