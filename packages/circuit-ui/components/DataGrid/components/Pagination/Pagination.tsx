@@ -66,7 +66,7 @@ export function Pagination({
   if (
     process.env.NODE_ENV !== 'production' &&
     process.env.NODE_ENV !== 'test' &&
-    totalPages === -1 &&
+    totalPages === 'unknown' &&
     !unknownPageTotalLabel
   ) {
     throw new CircuitError(
@@ -90,7 +90,10 @@ export function Pagination({
     .replace('$currentPage', currentPage.toString())
     .replace('$count', count.toString());
 
-  const paginationAnnouncement = `${announcementWithCount} ${totalPages < 0 ? unknownPageTotalLabel : totalPages}`;
+  const totalPagesDisplay =
+    totalPages === 'unknown' ? unknownPageTotalLabel : totalPages;
+
+  const paginationAnnouncement = `${announcementWithCount} ${totalPagesDisplay}`;
 
   return (
     <div className={classes.base}>
@@ -112,8 +115,7 @@ export function Pagination({
       </div>
       <div className={classes.controls}>
         <Body size="s" color="subtle">
-          {currentPage} {of}{' '}
-          {totalPages < 0 ? unknownPageTotalLabel : totalPages}
+          {currentPage} {of} {totalPagesDisplay}
         </Body>
         <IconButton
           className={classes.previous}

@@ -172,7 +172,7 @@ export interface WithSearchBar {
   searchBarConfig?: SearchBarConfig;
 }
 
-export interface PaginationConfig {
+type PaginationConfigBase = {
   /**
    * The currently displayed page
    */
@@ -195,15 +195,6 @@ export interface PaginationConfig {
    */
   previousPageLabel: string;
   /**
-   * Label for unknown page count.
-   */
-  unknownPageTotalLabel?: string;
-  /**
-   * The total number of pages. If the page count is unknow, set to -1
-   * to display unknownPageTotalLabel instead
-   */
-  totalPages: number;
-  /**
    * Options of the selector of items per page
    * @default 10 - 25 - 50 options
    */
@@ -217,7 +208,30 @@ export interface PaginationConfig {
    * Callback fired when the page size parameter changes
    */
   onPageSizeChange: (size: number) => void;
-}
+};
+
+export type PaginationConfig = PaginationConfigBase &
+  (
+    | {
+        /**
+         * The total number of pages. If the page count is unknown, set to
+         * `'unknown'` and provide `unknownPageTotalLabel`.
+         */
+        totalPages: 'unknown';
+        /**
+         * Label for unknown page count.
+         */
+        unknownPageTotalLabel: string;
+      }
+    | {
+        /**
+         * The total number of pages. If the page count is unknown, set to
+         * `'unknown'` and provide `unknownPageTotalLabel`.
+         */
+        totalPages: number;
+        unknownPageTotalLabel?: never;
+      }
+  );
 
 export interface WithPagination {
   /**

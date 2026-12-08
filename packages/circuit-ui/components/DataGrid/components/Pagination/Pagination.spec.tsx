@@ -89,11 +89,11 @@ describe('Pagination', () => {
     expect(screen.getByText('2 of 5')).toBeVisible();
   });
 
-  it('should render with unknow page total', () => {
+  it('should render with unknown page total', () => {
     render(
       <Pagination
         {...defaultProps}
-        totalPages={-1}
+        totalPages="unknown"
         unknownPageTotalLabel="Unknown"
       />,
     );
@@ -101,7 +101,7 @@ describe('Pagination', () => {
     expect(screen.getByText('2 of Unknown')).toBeVisible();
   });
 
-  it('should throw an error if totalPages is -1 and unknownPageTotalLabel is not provided', () => {
+  it('should throw an error if totalPages is unknown and unknownPageTotalLabel is not provided', () => {
     process.env.NODE_ENV = 'development';
     const expectedError = new CircuitError(
       'DataGrid Pagination',
@@ -109,7 +109,8 @@ describe('Pagination', () => {
     );
 
     expect(() =>
-      render(<Pagination {...defaultProps} totalPages={-1} />),
+      // @ts-expect-error Testing runtime guard when unknownPageTotalLabel is omitted
+      render(<Pagination {...defaultProps} totalPages="unknown" />),
     ).toThrow(expectedError);
     process.env.NODE_ENV = 'test';
   });
