@@ -1,5 +1,11 @@
 # @sumup-oss/circuit-ui
 
+## 12.8.1
+
+### Patch Changes
+
+- [#4073](https://github.com/sumup-oss/circuit-ui/pull/4073) [`99c61b2`](https://github.com/sumup-oss/circuit-ui/commit/99c61b2b5a4d7d5619819cf3e6d54ffd09bcf446) Thanks [@sirineJ](https://github.com/sirineJ)! - Fixed the alignment of nested SidePanel headers, as well as the opening animation of the SidePanel.
+
 ## 12.8.0
 
 ### Minor Changes
