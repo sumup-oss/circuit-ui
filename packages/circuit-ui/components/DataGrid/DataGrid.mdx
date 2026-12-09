@@ -53,7 +53,11 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
 
 ```tsx
-import { numberType, textType, type Column } from "@sumup-oss/circuit-ui/experimental";
+import {
+  numberType,
+  textType,
+  type Column,
+} from "@sumup-oss/circuit-ui/experimental";
 
 type Member = {
   firstName: string;
@@ -92,7 +96,37 @@ const columns: Column<Member>[] = [
 ];
 ```
 
-#### Column types
+### Cell rendering
+
+The grid chooses cell content in this order:
+
+1. A column of type `custom` will call the `render` function with the row, and its result is the cell content.
+2. Otherwise, the value comes from `getValue(row)` when that function is set, and from `row[id]` otherwise.
+3. The value is then formatted for the column type.
+
+Missing values (`null` or `undefined`) render an empty cell. Action columns (`quick-actions` and `row-actions`) do not read a value from the row.
+
+#### Default formatting
+
+| Type              | Value                        | Displayed as                                                                            |
+| ----------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| `text`            | `string`                     | The string, in a small Body.                                                            |
+| `number`          | `number` or numeric `string` | The number, formatted with `formattingLocale` and `formattingOptions`, in a small Body. |
+| `boolean`         | `boolean` `"true"/"false"`   | A success checkmark or a danger close icon.                                             |
+| `date`            | Zoned date-time `string`     | A Circuit-UI [Timestamp](Components/Timestamp/Docs).                                    |
+| `singleSelection` | `string or number`           | The label of the matching option, in a small Body.                                      |
+| `multiSelection`  | `string[] or number []`      | The selected labels, joined with a comma.                                               |
+| `quick-actions`   | —                            | Icon buttons.                                                                           |
+| `row-actions`     | —                            | A more-actions menu.                                                                    |
+
+The grid throws when a present value does not match its column type (`custom` being the exception):
+
+- A `boolean` column type with a value that is not an actual boolean or `"true"`/`"false"` strings.
+- A number column whose value is not a number or a numeric string, or whose value parses as `NaN`.
+- A single-selection value that is not a string or number, or a multiple-selection value that is not an array of strings or numbers.
+- Selection `options` that are not `{ label, value }` objects, or are missing `getOptionLabel` or `getOptionValue`.
+
+### Column types
 
 The `type` of a column is created with a function exported from `@sumup-oss/circuit-ui/experimental`, such as `numberType()` or `dateType()`.
 Each function carries the code that renders its cells, so the grid only bundles the column types you import. Every column type is created the same way, including `textType()` and `customType()`.
@@ -106,33 +140,19 @@ import {
 } from "@sumup-oss/circuit-ui/experimental";
 ```
 
-##### Text
+#### Text
 
 `textType()` displays a string.
 
-##### Custom
-
-`customType({ render })` displays whatever the `render` function returns for the row. Use it for content the other column types can't express, such as a flag next to a city. `render` receives the row, and is called for every row, also when the cell has no value.
-
-```tsx
-{
-  id: 'address',
-  label: 'Address',
-  type: customType({
-    render: ({ address: { country, city } }) => `${city}, ${country}`,
-  }),
-}
-```
-
-##### Number
+#### Number
 
 `numberType({ formattingOptions? })` displays a number or a numeric string. Optional `formattingOptions` follow the [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options). The value is formatted with the `formattingLocale` prop, or with the locale from the [internationalization context](Introduction/Internationalization/Docs) when the `formattingLocale` prop is not provided.
 
-##### Boolean
+#### Boolean
 
 `booleanType({ accessibleLabel })` displays a checkmark icon when the value is `true` and a close icon when the value is `false`. The icon's accessible name is provided by the `accessibleLabel` function.
 
-##### Date
+#### Date
 
 `dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
@@ -148,7 +168,7 @@ import {
 }
 ```
 
-##### Single selection
+#### Single selection
 
 `singleSelectionType({ options, filterOptions?, render? })` maps a string value to a label. `options` is a list of `{ label, value }` objects, that can be filtered by the `filterOptions` function based on the current row.
 
@@ -196,7 +216,7 @@ render: ({ value, label }) => (
 
 A value with no matching option is displayed as the raw string.
 
-##### Multiple selection
+#### Multiple selection
 
 `multiSelectionType({ options, render? })` maps an array of string values to labels. Options work the same way as single selection.
 
@@ -212,7 +232,7 @@ render: (allergy, _options, key) => (
 );
 ```
 
-##### Quick actions
+#### Quick actions
 
 `quickActionsType({ actions })` renders a row of icon buttons in the cell. `actions` is an array, or a function that returns an array for the current row so the available actions can depend on the data.
 
@@ -239,7 +259,7 @@ Each action is an icon button, and receives an object that is an augmented `Icon
 }
 ```
 
-##### Row actions
+#### Row actions
 
 `rowActionsType({ actions, label, labelDescription })` renders a "more" menu using the [ActionMenu](Components/ActionMenu/Docs) component. Use it for secondary actions that should stay out of the row.
 
@@ -278,23 +298,23 @@ A column whose `id` is `row-actions` keeps its header available to assistive tec
 }
 ```
 
-##### Custom
+#### Custom
 
+`customType({ render })` displays whatever the `render` function returns for the row.
 Use this column definition to skip the default types mentioned above and have complete control over how the data renders.
-It accepts a single `render` method with the record as an argument:
+It accepts a single `render` method with the row as an argument:
 
 ```tsx
 {
-  id: 'custom-col',
-  label: 'Custom Column',
-  type: {
-      name: 'custom';
-      render: (value) => <MyCustomComponent foo={value.bar}/>
-  }
+  id: 'address',
+  label: 'Address',
+  type: customType({
+    render: ({ address: { country, city } }) => <>{city}, <Flag country={country}/></>,
+  }),
 }
 ```
 
-#### Column visibility
+### Column visibility
 
 The grid can show and hide columns through a column picker control in the toolbar. By default, the picker is hidden and all columns are visible.
 To display the column picker, pass a `columnPickerConfig` prop. The prop is an object containing the labels the picker needs to render:
@@ -316,36 +336,6 @@ In responsive mode, the picker is not available.
 <Story of={Stories.VisibleColumns} />
 
 The selection is saved in `sessionStorage` and restored when the grid mounts in the same browser tab. It is scoped to the grid `label`: grids that share a `label` share a selection.
-
-### Cell rendering
-
-The grid chooses cell content in this order:
-
-1. A column of type `custom` will call the `render` function with the row, and its result is the cell content.
-2. Otherwise, the value comes from `getValue(row)` when that function is set, and from `row[id]` otherwise.
-3. The value is then formatted for the column type.
-
-Missing values (`null` or `undefined`) render an empty cell. Action columns (`quick-actions` and `row-actions`) do not read a value from the row.
-
-#### Default formatting
-
-| Type              | Value                        | Displayed as                                                                            |
-| ----------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| `text`            | `string`                     | The string, in a small Body.                                                            |
-| `number`          | `number` or numeric `string` | The number, formatted with `formattingLocale` and `formattingOptions`, in a small Body. |
-| `boolean`         | `boolean` `"true"/"false"`   | A success checkmark or a danger close icon.                                             |
-| `date`            | Zoned date-time `string`     | A Circuit-UI [Timestamp](Components/Timestamp/Docs).                                    |
-| `singleSelection` | `string or number`           | The label of the matching option, in a small Body.                                      |
-| `multiSelection`  | `string[] or number []`      | The selected labels, joined with a comma.                                               |
-| `quick-actions`   | —                            | Icon buttons.                                                                           |
-| `row-actions`     | —                            | A more-actions menu.                                                                    |
-
-The grid throws when a present value does not match its column type (`custom` being the exception):
-
-- A `boolean` column type with a value that is not an actual boolean or `"true"`/`"false"` strings.
-- A number column whose value is not a number or a numeric string, or whose value parses as `NaN`.
-- A single-selection value that is not a string or number, or a multiple-selection value that is not an array of strings or numbers.
-- Selection `options` that are not `{ label, value }` objects and are missing `getOptionLabel` or `getOptionValue`.
 
 ### General Search
 
@@ -383,7 +373,7 @@ Filters are configured on both column and component levels:
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
 | `number`          | min/max number inputs | `"min"`, `"max"` | `{ min?: number; max?: number }`.                                    |
 | `date`            | from/to date inputs   | `"from"`, `"to"` | `{ from?: string; to?: string }`, each a `YYYY-MM-DD` calendar date. |
-| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false]` or both                           |
+| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false"]` or both                          |
 | `singleSelection` | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
 | `multiSelection`  | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
 
@@ -421,16 +411,6 @@ Filters are configured on both column and component levels:
   }}
 />
 ```
-
-<Callout
-  body={
-    <span>
-      Note that the displayed filter controls correspond the selection of
-      currently <a href="#column-visibility">visible columns</a> when using the
-      column visibility control.
-    </span>
-  }
-/>
 
 <Story of={Stories.WithFilters} />
 
@@ -478,6 +458,8 @@ Sortable columns show a sort icon when users hover over the header. Clicking the
 
 Describe the sort directions with `sortLabels` in the `sortConfig`, such as "Ascending" and "Descending". They apply to every sortable column.
 
+Use the `sortConfig.initialSortValue` property to set an initial sorting state of the grid.
+
 In the responsive view (a `mobileConfig` at widths up to `mobileBreakpoint`), the column headers are not rendered. Sort options are displayed in a modal sheet instead, accessible from the toolbar above the grid. Provide its labels with `mobileConfig.sort`. Without a `mobileConfig`, the table keeps its headers and scrolls horizontally on narrow screens, so users keep sorting from the headers.
 
 ```tsx
@@ -495,6 +477,10 @@ In the responsive view (a `mobileConfig` at widths up to `mobileBreakpoint`), th
     onSort: sortData,
     title: "Sort by",
     sortLabels: { ascending: "Ascending", descending: "Descending" },
+    initialSortValue: {
+      columnId: "name",
+      direction: "descending",
+    },
   }}
   mobileConfig={{
     slots: { label: "name" },
@@ -707,6 +693,8 @@ One cell is in the tab sequence at a time. The first column header is the initia
 Clicking a cell moves focus to that cell. Clicking a control inside a cell leaves focus on that control.
 
 Interactive elements inside a cell (buttons, links, inputs) stay out of the tab sequence until their cell is focused. They return to that state when the cell loses focus, so arrow-key navigation remains on the cells.
+
+Whenever the grid structure changes for any reason (the data, pagination, sort, or visible columns change), the unique tab stop of the grid is reset to the first cell of the first row.
 
 #### Sorting
 
