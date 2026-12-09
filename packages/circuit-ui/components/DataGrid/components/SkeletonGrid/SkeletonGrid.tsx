@@ -4,8 +4,9 @@ import { Skeleton, SkeletonContainer } from '../../../Skeleton/index.js';
 
 import classes from './SkeletonGrid.module.css';
 import { clsx } from '../../../../styles/clsx.js';
+import type { Column } from '../../types.js';
 
-export interface SkeletonGridProps {
+export interface SkeletonGridProps<P> {
   /**
    * The number of skeleton rows to render.
    */
@@ -13,17 +14,17 @@ export interface SkeletonGridProps {
   /**
    * The number of skeleton columns to render.
    */
-  columns: { id: string; type: string }[];
+  columns: Column<P>[];
   gridId: string;
   isMobile?: boolean;
 }
 
-const SkeletonGridComponent = ({
+const SkeletonGridComponent = <P,>({
   pageSize = 10,
   columns,
   gridId,
   isMobile,
-}: SkeletonGridProps) => (
+}: SkeletonGridProps<P>) => (
   <>
     {Array.from({ length: pageSize }, (_row, rowIndex) => (
       <tr
@@ -49,7 +50,7 @@ const SkeletonGridComponent = ({
             </SkeletonContainer>
           </td>
         ) : (
-          columns.map(({ id, type }, cellIndex) => (
+          columns.map(({ id, type: { name: type } }, cellIndex) => (
             <td
               key={`${gridId}-skeleton-row-${rowIndex}-cell-${cellIndex}`}
               className={classes.cell}

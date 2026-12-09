@@ -154,15 +154,34 @@ export function DataGrid<P>({
   const lastActiveCell = useRef<number[]>([0, 0]);
 
   useEffect(() => {
-    const storedColumns = sessionStorage
-      .getItem(`cui-grid-${columnPickerConfig?.gridId}-visible-columns`)
-      ?.split('|');
-    const isValid = isStringArray(storedColumns) && storedColumns.length > 0;
-    setVisibleColumns(
-      isValid
+    try {
+      if (!columnPickerConfig?.gridId) {
+        setVisibleColumns(columns);
+        return;
+      }
+      const storedColumns = sessionStorage
+        .getItem(`cui-grid-${columnPickerConfig?.gridId}-visible-columns`)
+        ?.split('|');
+      const isValid =
+        !!storedColumns &&
+        isStringArray(storedColumns) &&
+        storedColumns.length > 0;
+      const colsToUse = isValid
         ? columns.filter(({ id }) => storedColumns.includes(id))
-        : columns,
-    );
+        : columns;
+      // for stale column ids that no longer apply,
+      // clear up the session storage and default back to `columns`
+      if (colsToUse.length === 0) {
+        sessionStorage.removeItem(
+          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
+        );
+        setVisibleColumns(columns);
+      } else {
+        setVisibleColumns(colsToUse);
+      }
+    } catch {
+      setVisibleColumns(columns);
+    }
   }, [columns, columnPickerConfig?.gridId]);
 
   const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
@@ -208,15 +227,24 @@ export function DataGrid<P>({
       }
       const [currentX, currentY] = lastActiveCell.current;
       if (newX !== currentX || newY !== currentY || bypass) {
-        const newActiveCell = table.querySelector(
-          `[data-x="${newX}"][data-y="${newY}"]`,
-        ) as HTMLTableCellElement;
         lastActiveCell.current = [newX, newY];
+        let newActiveCell: HTMLTableCellElement | null;
+        newActiveCell = table.querySelector<HTMLTableCellElement>(
+          `[data-x="${newX}"][data-y="${newY}"]`,
+        );
+
+        // fallback to (0,0)
+        if (newActiveCell === null) {
+          newActiveCell = table.querySelector<HTMLTableCellElement>(
+            `[data-x="0"][data-y="0"]`,
+          );
+          lastActiveCell.current = [0, 0];
+        }
         const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
 
         activeCell?.setAttribute('tabindex', '-1');
         newActiveCell?.setAttribute('tabindex', '0');
-        if (focus && !newActiveCell.contains(document.activeElement)) {
+        if (focus && !newActiveCell?.contains(document.activeElement)) {
           newActiveCell?.focus();
         }
       }
@@ -230,8 +258,8 @@ export function DataGrid<P>({
       if (!target) {
         return;
       }
-      const newX = Number(target?.getAttribute('data-x'));
-      const newY = Number(target?.getAttribute('data-y'));
+      const newX = Number(target.getAttribute('data-x') ?? 0);
+      const newY = Number(target.getAttribute('data-y') ?? 0);
 
       updateActiveCell(newX, newY, true);
     },
@@ -240,7 +268,9 @@ export function DataGrid<P>({
 
   const handleKeyboardEvent = useCallback(
     (event: KeyboardEvent) => {
-      const totalRows = isMobileView ? data.length - 1 : data.length;
+      const totalRows = isMobileView
+        ? Math.max(data.length - 1, 0)
+        : data.length;
       const activeCell = (event.target as HTMLTableCellElement).closest(
         'th, td',
       );
@@ -250,8 +280,8 @@ export function DataGrid<P>({
       if ((event.target as HTMLElement).hasAttribute('data-focus-list')) {
         return;
       }
-      const currentX = Number(activeCell?.getAttribute('data-x'));
-      const currentY = Number(activeCell?.getAttribute('data-y'));
+      const currentX = Number(activeCell?.getAttribute('data-x') ?? 0);
+      const currentY = Number(activeCell?.getAttribute('data-y') ?? 0);
       let newX = currentX;
       let newY = currentY;
       if (isArrowUp(event) && currentY > 0) {
@@ -290,17 +320,24 @@ export function DataGrid<P>({
         newY = totalRows;
         newX = isMobileView ? 0 : visibleColumns.length - 1;
       }
+      if (newX !== currentX || newY !== currentY) {
+        event.preventDefault();
+      }
       updateActiveCell(newX, newY, true);
     },
     [data, visibleColumns, isMobileView, updateActiveCell],
   );
 
   useEffect(() => {
-    internalRef.current?.addEventListener('keydown', handleKeyboardEvent);
-    internalRef.current?.addEventListener('click', handleClickEvent);
+    const table = internalRef.current;
+    if (!table) {
+      return undefined;
+    }
+    table.addEventListener('keydown', handleKeyboardEvent);
+    table.addEventListener('click', handleClickEvent);
     return () => {
-      internalRef.current?.removeEventListener('keydown', handleKeyboardEvent);
-      internalRef.current?.removeEventListener('click', handleClickEvent);
+      table.removeEventListener('keydown', handleKeyboardEvent);
+      table.removeEventListener('click', handleClickEvent);
     };
   }, [handleKeyboardEvent, handleClickEvent]);
 
@@ -334,20 +371,24 @@ export function DataGrid<P>({
     (value: string[]) => {
       const newValue = columns.filter(({ id }) => value.includes(id));
       setVisibleColumns(newValue);
-      sessionStorage.setItem(
-        `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
-        value.join('|'),
-      );
+      try {
+        sessionStorage.setItem(
+          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
+          value.join('|'),
+        );
+      } catch {
+        // Ignore storage errors (e.g. disabled storage or quota exceeded)
+      }
     },
     [columns, columnPickerConfig?.gridId],
   );
 
-  const filterBarFiltersConfig = useMemo(
+  const toolBarFiltersConfig = useMemo(
     () =>
-      filtersConfig && visibleColumns.some((column) => getFilterKind(column))
+      filtersConfig && columns.some((column) => getFilterKind(column))
         ? { ...filtersConfig, onFilter: onActiveFiltersChange }
         : undefined,
-    [filtersConfig, visibleColumns, onActiveFiltersChange],
+    [filtersConfig, columns, onActiveFiltersChange],
   );
 
   const mobileSortConfig = mobileConfig?.sort;
@@ -376,7 +417,7 @@ export function DataGrid<P>({
   if (
     process.env.NODE_ENV !== 'production' &&
     process.env.NODE_ENV !== 'test' &&
-    (filterBarFiltersConfig || searchBarConfig) &&
+    (toolBarFiltersConfig || searchBarConfig) &&
     !noResultsConfig
   ) {
     throw new CircuitError(
@@ -392,7 +433,7 @@ export function DataGrid<P>({
       : '';
 
   const showToolbar =
-    filterBarFiltersConfig ||
+    toolBarFiltersConfig ||
     searchBarConfig ||
     columnPickerConfig ||
     (isMobile && filterBarSortConfig);
@@ -402,6 +443,8 @@ export function DataGrid<P>({
   const showSkeletons = data.length === 0 && isLoading;
   const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
   const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
+
+  const gridRefs = useMemo(() => applyMultipleRefs(ref, internalRef), [ref]);
 
   if (isEmptyState) {
     return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
@@ -422,7 +465,7 @@ export function DataGrid<P>({
           visibleColumns={visibleColumns}
           isMobile={isMobile}
           activeFilters={activeFilters}
-          filtersConfig={filterBarFiltersConfig}
+          filtersConfig={toolBarFiltersConfig}
           searchQuery={searchQuery}
           columnPickerConfig={columnPickerConfig}
           sortConfig={filterBarSortConfig}
@@ -439,7 +482,7 @@ export function DataGrid<P>({
           />
         ) : (
           <table
-            ref={applyMultipleRefs(ref, internalRef)}
+            ref={gridRefs}
             className={clsx(
               classes.base,
               isMobileView && classes['mobile-view'],
@@ -467,10 +510,7 @@ export function DataGrid<P>({
                   gridId={gridId}
                   isMobile={isMobileView}
                   pageSize={pagination?.pageSize}
-                  columns={visibleColumns.map(({ id, type: { name } }) => ({
-                    id,
-                    type: name,
-                  }))}
+                  columns={visibleColumns}
                 />
               ) : (
                 data.map((value, index) =>
@@ -500,7 +540,7 @@ export function DataGrid<P>({
         )}
       </div>
       {pagination && data.length > 0 && (
-        <Pagination {...pagination} count={data.length} />
+        <Pagination {...pagination} isLoading={isLoading} count={data.length} />
       )}
       <div
         role="status"

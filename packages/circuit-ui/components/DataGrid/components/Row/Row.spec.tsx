@@ -1,4 +1,4 @@
-import { customType, textType, numberType  } from '../../columns/index.js';
+import { customType, textType, numberType } from '../../columns/index.js';
 import { describe, expect, it } from 'vitest';
 import type { ReactElement } from 'react';
 

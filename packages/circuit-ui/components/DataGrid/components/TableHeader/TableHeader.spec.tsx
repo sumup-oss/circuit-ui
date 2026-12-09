@@ -1,4 +1,4 @@
-import { textType, numberType, rowActionsType  } from '../../columns/index.js';
+import { textType, numberType, rowActionsType } from '../../columns/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 

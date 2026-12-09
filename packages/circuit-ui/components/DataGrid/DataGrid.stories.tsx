@@ -83,7 +83,7 @@ const columns: Column<Member>[] = [
   {
     id: 'dateOfBirth',
     label: 'Date of Birth',
-    type: dateType({formatStyle: 'short'}),
+    type: dateType({ formatStyle: 'short' }),
   },
   {
     id: 'age',

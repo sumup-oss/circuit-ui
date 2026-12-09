@@ -1,7 +1,7 @@
 import { CircuitError } from '../../../util/errors.js';
 import { isNil, isString } from '../../../util/type-check.js';
 import type { ColumnTypeOf, ColumnTypeOptions } from '../types.js';
-import { Timestamp } from "../../Timestamp/index.js";
+import { Timestamp } from '../../Timestamp/index.js';
 
 /**
  * Creates a column type that displays an absolute date. The value is a
@@ -18,7 +18,9 @@ export function dateType(
         return null;
       }
       if (isString(value)) {
-        return <Timestamp datetime={value} formattingLocale={locale} {...options} />;
+        return (
+          <Timestamp datetime={value} formattingLocale={locale} {...options} />
+        );
       }
       throw new CircuitError(
         'DataGrid',
