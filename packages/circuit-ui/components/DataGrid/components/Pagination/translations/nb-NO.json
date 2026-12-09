@@ -1,3 +1,4 @@
 {
-  "of": "av"
+  "of": "av",
+  "announcement": "$count elementer - side $currentPage av"
 }

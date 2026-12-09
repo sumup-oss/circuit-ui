@@ -9,7 +9,7 @@ import { Callout } from "../Callout/index.tsx";
 
 <Status variant="experimental" />
 
-The DataGrid component displays tabular data and allows users to navigate, edit, and act on records directly within the table.
+The DataGrid component displays tabular data and allows users to navigate, edit, and perform actions on rows directly within the table.
 
 <Story of={Stories.Base} />
 <Props of={Stories.Base} />
@@ -48,6 +48,7 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `type`         | How the value is interpreted and formatted. See [column types](#column-types).                                                                 |
 | `getValue`     | Reads a nested or computed value from the row. Used when the value does not live at `row[id]`.                                                 |
 | `isRowHeader`  | Renders the cell as the row header (`th` with the `rowheader` role). Set this on the column that identifies the row, usually the first column. |
+| `width`        | Fixes the width of the column to the given value, expressed in pixels                                                                          |
 | `filter`       | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
 
@@ -328,7 +329,7 @@ The grid throws when a present value does not match its column type (`custom` be
 ### General Search
 
 Pass a `searchBarConfig` prop to render a search bar above the grid. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
-Changes to the search bar will result into clearing any active [filters](#filtering) and firing the `onFilter` method. If both `onSearch` and `onFilter` call the same underlying search function, it's best to debounce it to avoid duplicate calls.
+Changes to the search bar clear any active [filters](#filtering). The `onSearch` callback receives the new query and the cleared filters as arguments, so a single call carries the full state. Use `debounceDelay` to limit how often `onSearch` fires while the user is typing.
 
 ```tsx
 <DataGrid
@@ -416,22 +417,22 @@ Filters are configured on both column and component levels:
 
 Pass a `pagination` object to add pagination capabilities to the grid.
 By default, the grid will show 10 items per page, and have `10`, `25` and `50` as page size options.
-If the value of `itemsPerPage` is not in the option set, the component will throw an error in development time.
+If the value of `pageSize` is not in the option set, the component will throw an error in development time.
 
-Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events and update `currentPage` and `itemsPerPage` respectively, and the set of visible data.
+Use `onPageChange` and `onPageSizeChange` to respond to navigation events and update `currentPage` and `pageSize` respectively, and the set of visible data.
 
 ```tsx
 <DataGrid
   {...props}
   pagination={{
     total: 10,
-    itemsPerPage: 20,
+    pageSize: 20,
     nextPageLabel: "Next page",
     previousPageLabel: "Previous page",
-    itemsPerPageLabel: "Items per page",
+    pageSizeLabel: "Items per page",
     currentPage: 1,
     onPageChange: updateCurrentPage,
-    onItemsPerPageChange: updateItemsPerPage,
+    onPageSizeChange: updateItemsPerPage,
     options: [
       { label: "10", value: 10 },
       { label: "20", value: 20 },
@@ -442,7 +443,9 @@ Use `onPageChange` and `onItemsPerPageChange` to respond to navigation events an
 />
 ```
 
-In responsive mode, the page size selector is omitted and `itemsPerPage` will be used as page size.
+In responsive mode, the page size selector is omitted and the passed `pageSize` value will be used as page size.
+
+If the number of pages is unknown, set `totalPages` to `'unknown'` and provide an `unknownPageTotalLabel` to convey that to the user.
 
 <Story of={Stories.WithPagination} />
 
@@ -549,6 +552,112 @@ When present, `mobileConfig.menu` will render a list of actions as a trailing me
 />
 ```
 
+### Customization
+
+Use `isLoading`, `noDataConfig`, and `noResultsConfig` to cover loading, empty data, and empty search results.
+
+`noDataConfig` and `noResultsConfig` are required, you can provide either a structured screen or a `customScreen`.
+
+| Field              | Description                                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title` (required) | Heading of a structured screen. Required.                                                                                                                         |
+| `description`      | Supporting text under the heading.                                                                                                                                |
+| `illustration`     | Illustration name from the [Illustration](Features/Illustrations/Docs) library. Empty data defaults to `empty-state-1`. Empty results default to `empty-state-3`. |
+| `action`           | A [Button](Components/Button/Docs) rendered under the text.                                                                                                       |
+| `customScreen`     | Custom content in place of the structured screen. Pass it as the only field.                                                                                      |
+
+#### Empty data
+
+When loading has finished, `data` is empty, and there is no search query or active filter, the grid renders `noDataConfig`.
+Only the state screen is rendered, so put the primary next step on `action`, such as creating the first record.
+
+```tsx
+<DataGrid
+  label="Gym members"
+  columns={columns}
+  data={members}
+  noDataConfig={{
+    title: "No members yet",
+    description: "New members will appear here.",
+    action: {
+      children: "Add a member",
+      onClick: addMember,
+    },
+  }}
+  noResultsConfig={{
+    title: "No results",
+    description: "Try a different search or clear the filters.",
+  }}
+/>
+```
+
+Pass `customScreen` as the only field to supply your own content:
+
+```tsx
+noDataConfig={{
+  customScreen: <EmptyMembers onAdd={addMember} />,
+}}
+```
+
+<Story of={Stories.NoData} />
+
+#### Empty search results
+
+When users search for data using the search bar or the filters, and there are no results to be displayed, the grid renders `noResultsConfig` in the table body.
+The toolbar stays available, so the user can edit the search or clear the filters.
+`noResultsConfig` uses the same shape as `noDataConfig`.
+
+```tsx
+noResultsConfig={{
+  title: "No results",
+  description: "Try a different search or clear the filters.",
+  action: {
+    children: "Contact support",
+    variant: "tertiary",
+    onClick: openSupportChat,
+  }
+}}
+```
+
+#### Error states
+
+The grid has no dedicated error state. When a request fails, and the grid is left with no data, it will render with empty data (`noDataConfig`) or empty search results (`noResultsConfig`) configs. Use those configs to tell users what went wrong.
+
+Use the `title` and `description` to explain that the records could not be loaded and what users can do next.
+Add an `action`, such as a retry button, so users can recover without leaving the grid.
+
+```tsx
+<DataGrid
+  noDataConfig={
+    isError
+      ? {
+          title: "Something went wrong",
+          description: "Check your connection and try again.",
+          illustration: "problems",
+          action: {
+            children: "Try again",
+            onClick: reloadMembers,
+          },
+        }
+      : noDataConfig
+  }
+/>
+```
+
+#### Loading
+
+Set `isLoading` while a request is in flight.
+The grid exposes `aria-busy` and is inert for the duration of the request, so cells cannot be focused or activated.
+Filters, pagination and the search field are disabled.
+
+On the first load, when `data` is empty and there is no search query or active filter, the body shows skeleton rows that follow the column layout.
+
+<Story of={Stories.InitialLoad} />
+
+When `data` already contains rows, those rows stay on screen under a translucent overlay until the request finishes.
+
+<Story of={Stories.Loading} />
+
 ## Accessibility
 
 The grid follows the [WAI-ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/). The table has `role="grid"`, exposes `aria-colcount` and `aria-rowcount`, and renders column headers. Body cells expose `aria-colindex`, and each data row exposes `aria-rowindex`.
@@ -581,6 +690,10 @@ Interactive elements inside a cell (buttons, links, inputs) stay out of the tab 
 #### Sorting
 
 The grid announces the current sorting to assistive technology, such as "Sort by: Name, Ascending", using the `title` and `sortLabels` of the `sortConfig`.
+
+#### Pagination
+
+The grid announces the pagination details to assistive technology, by announcing the number of currently displayed rows, as well as the position of the current page relative to the total number of pages. Example: "15 items, page 2 of 10".
 
 #### Labeling interactive cell content
 

@@ -13,9 +13,11 @@
   text-align: right;
 }
 
+.cell,
 .title {
   overflow-x: hidden;
   text-overflow: ellipsis;
+  color: var(--cui-fg-subtle);
   white-space: nowrap;
 }
 

@@ -3,8 +3,9 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0 var(--cui-spacings-bit);
-  margin-top: var(--cui-spacings-mega);
+  padding: var(--cui-spacings-mega) var(--cui-spacings-bit) 0
+    var(--cui-spacings-bit);
+  margin-top: var(--cui-spacings-kilo);
   margin-bottom: var(--cui-spacings-bit);
 }
 
@@ -27,6 +28,7 @@
 @media (max-width: 767px) {
   .base {
     justify-content: flex-end;
+    padding: 0 var(--cui-spacings-bit);
   }
 
   .controls:first-of-type {

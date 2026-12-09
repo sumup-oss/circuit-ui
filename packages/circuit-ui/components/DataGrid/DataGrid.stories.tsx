@@ -14,6 +14,7 @@ import {
   Nuts,
   Pause,
   Play,
+  Plus,
   Refresh,
   Remove,
   Send,
@@ -27,9 +28,8 @@ import { clsx } from '../../styles/clsx.js';
 import { Compact, type CompactProps } from '../Compact/Compact.js';
 import { Status } from '../Status/index.js';
 import { screen, userEvent, within } from 'storybook/test';
-import { useState } from 'react';
-import { Temporal } from 'temporal-polyfill';
 import { type Allergy, members, type Member } from './fixtures.js';
+import { useFakeMembersApi } from './fixtures.js';
 import { modes } from '../../../../.storybook/modes.js';
 
 export default {
@@ -81,8 +81,8 @@ const columns: Column<Member>[] = [
   },
   {
     id: 'subscriptionPrice',
+    width: 200,
     getValue: ({ subscription }: Member) => subscription.price,
-    maxWidth: 150,
     type: {
       name: 'number',
       formattingOptions: {
@@ -104,8 +104,9 @@ const columns: Column<Member>[] = [
             size="s"
             alt={country}
             countryCode={countryCode as FlagProps['countryCode']}
-          />{' '}
-          {city}{' '}
+          />
+          &nbsp;
+          {city}
         </>
       ),
     },
@@ -145,11 +146,11 @@ const columns: Column<Member>[] = [
         return null;
       },
     },
-
     label: 'Status',
   },
   {
     id: 'allergies',
+    width: 300,
     type: {
       name: 'multiSelection',
       options: [
@@ -275,6 +276,19 @@ const columns: Column<Member>[] = [
   },
 ];
 
+const sortableColumnIds = [
+  'full_name',
+  'dateOfBirth',
+  'age',
+  'subscriptionPrice',
+];
+
+const buildColumnsWithSorting = (cols: Column<Member>[]): Column<Member>[] =>
+  cols.map((column) =>
+    sortableColumnIds.includes(column.id)
+      ? { ...column, sortable: true }
+      : column,
+  );
 const buildColumnsWithFilters = (): Column<Member>[] => {
   const columnsWithFilters = [...columns];
   columnsWithFilters[1] = {
@@ -312,153 +326,6 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   return columnsWithFilters;
 };
 
-const data: Member[] = [
-  {
-    firstName: 'Elena',
-    lastName: 'Martínez',
-    age: 30,
-    address: {
-      city: 'Madrid',
-      country: 'Spain',
-      countryCode: 'es',
-    },
-    dateOfBirth: '1996-05-21T00:00[Europe/Berlin]',
-    allergies: ['soy', 'shellfish'],
-    subscription: {
-      status: 'active',
-      startDate: '2023-01-15T00:00[Europe/Berlin]',
-      price: 39.99,
-      frequentMember: true,
-    },
-  },
-  {
-    firstName: 'Jonas',
-    lastName: 'Bergström',
-    age: 23,
-    address: {
-      city: 'Stockholm',
-      country: 'Sweden',
-      countryCode: 'se',
-    },
-    dateOfBirth: '2002-11-12T00:00[Europe/Berlin]',
-    allergies: [],
-    subscription: {
-      status: 'canceled',
-      startDate: '2022-06-01T00:00[Europe/Berlin]',
-      price: 19.99,
-      frequentMember: false,
-    },
-  },
-  {
-    firstName: 'Amira',
-    lastName: 'Benali',
-    age: 29,
-    address: {
-      city: 'Paris',
-      country: 'France',
-      countryCode: 'fr',
-    },
-    dateOfBirth: '1996-10-06T00:00[Europe/Berlin]',
-    allergies: ['shellfish', 'gluten'],
-    subscription: {
-      status: 'active',
-      startDate: '2024-03-10T00:00[Europe/Berlin]',
-      price: 39.99,
-      frequentMember: true,
-    },
-  },
-  {
-    firstName: 'Luca',
-    lastName: 'Rossi',
-    age: 22,
-    address: {
-      city: 'Milan',
-      country: 'Italy',
-      countryCode: 'it',
-    },
-    dateOfBirth: '2004-02-11T00:00[Europe/Berlin]',
-    allergies: ['nuts'],
-    subscription: {
-      status: 'active',
-      startDate: '2023-09-20T00:00[Europe/Berlin]',
-      price: 39.99,
-      frequentMember: true,
-    },
-  },
-  {
-    firstName: 'Sophie',
-    lastName: 'Dubois',
-    age: 29,
-    address: {
-      city: 'Brussels',
-      country: 'Belgium',
-      countryCode: 'be',
-    },
-    dateOfBirth: '1996-12-30T00:00[Europe/Berlin]',
-    allergies: ['dairy', 'soy', 'shellfish', 'eggs', 'gluten', 'nuts'],
-    subscription: {
-      status: 'canceled',
-      startDate: '2021-11-05T00:00[Europe/Berlin]',
-      price: 19.99,
-      frequentMember: false,
-    },
-  },
-  {
-    firstName: 'Marco',
-    lastName: 'Silva',
-    age: 24,
-    address: {
-      city: 'Lisbon',
-      country: 'Portugal',
-      countryCode: 'pt',
-    },
-    dateOfBirth: '2001-09-17T00:00[Europe/Berlin]',
-    allergies: [],
-    subscription: {
-      status: 'active',
-      startDate: '2024-01-08T00:00[Europe/Berlin]',
-      price: 19.99,
-      frequentMember: true,
-    },
-  },
-  {
-    firstName: 'Greta',
-    lastName: 'Hoffmann',
-    age: 26,
-    address: {
-      city: 'Berlin',
-      country: 'Germany',
-      countryCode: 'de',
-    },
-    dateOfBirth: '1999-12-05T00:00[Europe/Berlin]',
-    allergies: ['dairy'],
-    subscription: {
-      status: 'suspended',
-      startDate: '2022-04-12T00:00[Europe/Berlin]',
-      price: 19.99,
-      frequentMember: false,
-    },
-  },
-  {
-    firstName: 'Nikos',
-    lastName: 'Papadopoulos',
-    age: 28,
-    address: {
-      city: 'Athens',
-      country: 'Greece',
-      countryCode: 'gr',
-    },
-    dateOfBirth: '1998-04-28T00:00[Europe/Berlin]',
-    allergies: ['eggs', 'soy'],
-    subscription: {
-      status: 'active',
-      startDate: '2023-07-22T00:00[Europe/Berlin]',
-      price: 39.99,
-      frequentMember: true,
-    },
-  },
-];
-
 const openColumnPicker =
   () =>
   async ({ canvasElement }: { canvasElement: HTMLCanvasElement }) => {
@@ -479,7 +346,7 @@ const columnPickerConfig = {
 const mobileConfig = {
   slots: {
     label: 'full_name',
-    details: 'age;allergies',
+    details: 'age;address',
     trailingLabel: 'subscriptionPrice',
   },
   onClick: action('responsiveClick'),
@@ -512,126 +379,178 @@ const mobileConfig = {
       },
     ],
   },
+  sort: {
+    description: 'Choose how you want to see your members',
+    parametersLabel: 'Parameters',
+    orderLabel: 'Order',
+    applyLabel: 'Apply',
+    clearLabel: 'Clear',
+  },
+};
+
+const noResultsConfig = {
+  title: 'No Results',
+  description: 'We couldn’t find a match for your search criteria.',
+  action: {
+    children: 'Try again',
+    variant: 'tertiary',
+  },
 };
 
 const baseArgs: DataGridProps<Member> = {
   label: 'Gym members 2026',
   columns,
   data: members.slice(0, 10),
+  getRowId: ({ id }) => id,
   formattingLocale,
+  noDataConfig: {
+    title: 'No data yet',
+    description: 'No members in your gym. New members will appear here.',
+    action: {
+      children: 'Create a new member',
+      icon: Plus,
+    },
+  },
+};
+
+export const Full = (args: DataGridProps<Member>) => {
+  const { isLoading, data, pagination, search } = useFakeMembersApi();
+
+  return (
+    <DataGrid
+      {...args}
+      isLoading={isLoading}
+      data={data}
+      pagination={{
+        totalPages: pagination.total,
+        pageSize: pagination.size,
+        nextPageLabel: 'Next page',
+        previousPageLabel: 'Previous page',
+        pageSizeLabel: 'Items per page',
+        currentPage: pagination.currentPage,
+        onPageChange: (page) => search({ page }),
+        onPageSizeChange: (size) => search({ page: 1, size }),
+      }}
+      filtersConfig={{
+        onFilter: (filters, query) => search({ filters, query }),
+        clearAllLabel: 'Clear all',
+        applyFilterLabel: 'Apply',
+        clearFilterLabel: 'Clear',
+      }}
+      searchBarConfig={{
+        label: 'Search everywhere...',
+        clearLabel: 'Clear',
+        debounceDelay: 300,
+        onSearch: (query, filters) => search({ query, page: 1, filters }),
+      }}
+      sortConfig={{
+        onSort: (sort) => search({ sort }),
+        title: 'Sort by',
+        sortLabels: { ascending: 'Ascending', descending: 'Descending' },
+      }}
+    />
+  );
+};
+
+Full.args = {
+  ...baseArgs,
+  columns: buildColumnsWithSorting(buildColumnsWithFilters()),
+  columnPickerConfig,
+  mobileBreakpoint: 1280,
+  noResultsConfig,
+  mobileConfig,
 };
 
 export const Base = (args: DataGridProps<Member>) => <DataGrid {...args} />;
 
 Base.args = baseArgs;
 
-export const WithSearchBar = (args: DataGridProps<Member>) => {
-  const [records, setRecords] = useState(data);
+export const InitialLoad = (args: DataGridProps<Member>) => (
+  <DataGrid {...args} />
+);
 
-  function onSearch(searchTerm: string) {
-    if (!searchTerm) {
-      setRecords(data);
-      return;
-    }
-    setRecords(
-      data.filter(
-        ({ firstName, lastName }) =>
-          firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          lastName.toLowerCase().includes(searchTerm.toLowerCase()),
-      ),
-    );
-  }
+InitialLoad.args = {
+  ...baseArgs,
+  isLoading: true,
+  data: [],
+};
+
+export const Loading = (args: DataGridProps<Member>) => <DataGrid {...args} />;
+
+Loading.args = {
+  ...baseArgs,
+  isLoading: true,
+};
+
+export const NoData = (args: DataGridProps<Member>) => <DataGrid {...args} />;
+
+NoData.args = {
+  ...baseArgs,
+  data: [],
+};
+
+export const NoResults = (args: DataGridProps<Member>) => {
+  const { isLoading, data, search } = useFakeMembersApi({
+    delay: 0,
+    initialSearchQuery: 'XX',
+  });
+
   return (
     <DataGrid
       {...args}
-      data={records}
+      data={data}
+      isLoading={isLoading}
       searchBarConfig={{
         label: 'Search everywhere...',
         clearLabel: 'Clear',
-        onSearch,
+        onSearch: (query) => search({ query }),
+        initialSearchQuery: 'XX',
+        debounceDelay: 0,
       }}
     />
   );
 };
 
-WithSearchBar.args = baseArgs;
+NoResults.args = { ...baseArgs, noResultsConfig };
 
-export const WithFilters = (args: DataGridProps<Member>) => {
-  const [records, setRecords] = useState(data);
-
-  function filterRecords(filters: Record<string, unknown>) {
-    const entries = Object.entries(filters);
-    if (entries.length === 0) {
-      setRecords(data);
-      return;
-    }
-
-    setRecords(
-      data.filter((member) =>
-        entries.every(([key, value]) => {
-          if (key === 'age') {
-            const { min, max } = value as { min?: number; max?: number };
-            return (
-              (min === undefined || member.age >= min) &&
-              (max === undefined || member.age <= max)
-            );
-          }
-          if (key === 'subscriptionPrice') {
-            const { min, max } = value as { min?: number; max?: number };
-            return (
-              (min === undefined || member.subscription.price >= min) &&
-              (max === undefined || member.subscription.price <= max)
-            );
-          }
-          if (key === 'dateOfBirth') {
-            const { from, to } = value as { from?: string; to?: string };
-            const birthDate = Temporal.ZonedDateTime.from(
-              member.dateOfBirth,
-            ).toPlainDate();
-            if (
-              from &&
-              Temporal.PlainDate.compare(
-                birthDate,
-                Temporal.PlainDate.from(from),
-              ) < 0
-            ) {
-              return false;
-            }
-            if (
-              to &&
-              Temporal.PlainDate.compare(
-                birthDate,
-                Temporal.PlainDate.from(to),
-              ) > 0
-            ) {
-              return false;
-            }
-            return true;
-          }
-          if (key === 'activity') {
-            return (value as string[]).includes(
-              String(member.subscription.frequentMember),
-            );
-          }
-          if (key === 'allergies') {
-            return (value as string[]).every((allergy) =>
-              member.allergies?.includes(allergy as Allergy),
-            );
-          }
-          return true;
-        }),
-      ),
-    );
-  }
+export const WithSearchBar = (args: DataGridProps<Member>) => {
+  const { isLoading, data, search } = useFakeMembersApi();
   return (
     <DataGrid
       {...args}
-      data={records}
+      data={data}
+      isLoading={isLoading}
+      searchBarConfig={{
+        label: 'Search everywhere...',
+        clearLabel: 'Clear',
+        debounceDelay: 300,
+        onSearch: (query) => search({ query }),
+      }}
+    />
+  );
+};
+
+WithSearchBar.args = { ...baseArgs, noResultsConfig };
+
+const initialFilters = {
+  age: {
+    min: 40,
+  },
+};
+
+export const WithFilters = (args: DataGridProps<Member>) => {
+  const { isLoading, data, search } = useFakeMembersApi({ initialFilters });
+  return (
+    <DataGrid
+      {...args}
+      isLoading={isLoading}
+      data={data}
       filtersConfig={{
-        onFilter: filterRecords,
+        onFilter: (filters) => search({ filters }),
         clearAllLabel: 'Clear all',
         applyFilterLabel: 'Apply',
         clearFilterLabel: 'Clear',
+        initialFilters,
       }}
     />
   );
@@ -640,63 +559,28 @@ export const WithFilters = (args: DataGridProps<Member>) => {
 WithFilters.args = {
   ...baseArgs,
   columns: buildColumnsWithFilters(),
+  noResultsConfig,
 };
 
-const sortableColumnIds = [
-  'full_name',
-  'dateOfBirth',
-  'age',
-  'subscriptionPrice',
-];
-
-const buildColumnsWithSorting = (): Column<Member>[] =>
-  columns.map((column) =>
-    sortableColumnIds.includes(column.id)
-      ? { ...column, sortable: true }
-      : column,
-  );
-
-const compareMembers = (a: Member, b: Member, columnId: string) => {
-  switch (columnId) {
-    case 'full_name':
-      return `${a.firstName} ${a.lastName}`.localeCompare(
-        `${b.firstName} ${b.lastName}`,
-      );
-    case 'dateOfBirth':
-      return a.dateOfBirth.localeCompare(b.dateOfBirth);
-    case 'age':
-      return a.age - b.age;
-    case 'subscriptionPrice':
-      return a.subscription.price - b.subscription.price;
-    default:
-      return 0;
-  }
+const initialSortValue: SortValue = {
+  columnId: 'age',
+  direction: 'descending',
 };
-
 export const WithSorting = (args: DataGridProps<Member>) => {
-  const [records, setRecords] = useState(args.data);
-
-  function sortRecords(sort?: SortValue) {
-    if (!sort) {
-      setRecords(args.data);
-      return;
-    }
-    const direction = sort.direction === 'ascending' ? 1 : -1;
-    setRecords(
-      [...args.data].sort(
-        (a, b) => direction * compareMembers(a, b, sort.columnId),
-      ),
-    );
-  }
+  const { isLoading, data, search } = useFakeMembersApi({
+    initialSortValue,
+  });
 
   return (
     <DataGrid
       {...args}
-      data={records}
+      data={data}
+      isLoading={isLoading}
       sortConfig={{
-        onSort: sortRecords,
+        onSort: (sort) => search({ sort }),
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
+        initialSortValue,
       }}
     />
   );
@@ -704,7 +588,7 @@ export const WithSorting = (args: DataGridProps<Member>) => {
 
 WithSorting.args = {
   ...baseArgs,
-  columns: buildColumnsWithSorting(),
+  columns: buildColumnsWithSorting(columns),
   mobileConfig: {
     ...mobileConfig,
     sort: {
@@ -724,9 +608,11 @@ VisibleColumns.args = { ...baseArgs, columnPickerConfig };
 
 VisibleColumns.play = openColumnPicker();
 
-export const ResponsiveView = (args: DataGridProps<Member>) => (
-  <DataGrid {...args} />
-);
+export const ResponsiveView = (args: DataGridProps<Member>) => {
+  const { isLoading, data } = useFakeMembersApi();
+
+  return <DataGrid {...args} isLoading={isLoading} data={data} />;
+};
 ResponsiveView.args = { ...baseArgs, mobileBreakpoint: 4098, mobileConfig };
 ResponsiveView.parameters = {
   chromatic: {
@@ -750,33 +636,21 @@ ResponsiveView.parameters = {
 };
 
 export const WithPagination = (args: DataGridProps<Member>) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-
-  function onPageChange(page: number) {
-    setCurrentPage(page);
-  }
-
-  function onItemsPerPageChange(page: number) {
-    setItemsPerPage(page);
-    setCurrentPage(1);
-  }
+  const { isLoading, data, pagination, search } = useFakeMembersApi();
   return (
     <DataGrid
       {...args}
-      data={members.slice(
-        itemsPerPage * (currentPage - 1),
-        itemsPerPage * (currentPage - 1) + itemsPerPage,
-      )}
+      data={data}
+      isLoading={isLoading}
       pagination={{
-        totalPages: Math.ceil(members.length / itemsPerPage),
-        itemsPerPage,
+        totalPages: pagination.total,
+        pageSize: pagination.size,
         nextPageLabel: 'Next page',
         previousPageLabel: 'Previous page',
-        itemsPerPageLabel: 'Items per page',
-        currentPage,
-        onPageChange,
-        onItemsPerPageChange,
+        pageSizeLabel: 'Items per page',
+        currentPage: pagination.currentPage,
+        onPageChange: (page) => search({ page }),
+        onPageSizeChange: (size) => search({ page: 1, size }),
       }}
     />
   );

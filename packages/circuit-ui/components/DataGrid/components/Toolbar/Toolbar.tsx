@@ -1,5 +1,13 @@
-import { memo, useCallback, useId, useState, type ChangeEvent } from 'react';
-import classes from './FilterBar.module.css';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ChangeEvent,
+} from 'react';
+import classes from './Toolbar.module.css';
 import { SearchInput } from '../../../SearchInput/index.js';
 import { ColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
 import type {
@@ -9,7 +17,7 @@ import type {
   WithColumnPicker,
   WithFilters,
   WithSearchBar,
-  WithSorting,
+  SortConfig,
 } from '../../types.js';
 import { clsx } from '../../../../styles/clsx.js';
 import { Filter as FilterIcon, Refresh, Sort } from '@sumup-oss/icons';
@@ -25,8 +33,9 @@ import {
   type FilterValues,
 } from './components/Filters/FilterSheet/index.js';
 import { SortSheet } from './components/SortSheet/index.js';
+import { debounce } from '../../../../util/helpers.js';
 
-export interface FilterBarProps<P>
+export interface ToolbarProps<P>
   extends WithColumnPicker,
     WithSearchBar,
     WithFilters {
@@ -39,11 +48,12 @@ export interface FilterBarProps<P>
   /**
    * The sort configuration, with the labels of the sort sheet.
    */
-  sortConfig?: NonNullable<WithSorting['sortConfig']> & MobileSortConfig;
+  sortConfig?: SortConfig & MobileSortConfig;
   sort?: SortValue;
+  isLoading?: boolean;
 }
 
-const FilterBarComponent = <P,>({
+const ToolbarComponent = <P,>({
   onVisibleColumnChange,
   columns,
   isMobile,
@@ -55,31 +65,51 @@ const FilterBarComponent = <P,>({
   filtersConfig,
   sortConfig,
   sort,
-}: FilterBarProps<P>) => {
+  isLoading,
+}: ToolbarProps<P>) => {
   const filterCountId = useId();
-  const { label: searchLabel, onSearch, clearLabel } = searchBarConfig ?? {};
+  const {
+    label: searchLabel,
+    onSearch,
+    clearLabel,
+    debounceDelay,
+  } = searchBarConfig ?? {};
   const [open, setOpen] = useState(false);
+  const [searchDraft, setSearchDraft] = useState(searchQuery);
   const [sortOpen, setSortOpen] = useState(false);
   const { filtersLabel } = useTranslations({}, translations);
   const activeFiltersCount = Object.keys(activeFilters).length;
 
+  useEffect(() => {
+    setSearchDraft(searchQuery);
+  }, [searchQuery]);
+
+  const debouncedOnSearch = useMemo(
+    () => (onSearch ? debounce(onSearch, debounceDelay ?? 0) : undefined),
+    [debounceDelay, onSearch],
+  );
+
+  useEffect(
+    () => () => {
+      debouncedOnSearch?.cancel();
+    },
+    [debouncedOnSearch],
+  );
+
   const onChange = useCallback(
     ({ target: { value: searchTerm } }: ChangeEvent<HTMLInputElement>) => {
-      onSearch?.(searchTerm);
-      // reset active filters if there are any
-      if (filtersConfig && activeFiltersCount > 0) {
-        filtersConfig?.onFilter?.({}, searchTerm);
-      }
+      setSearchDraft(searchTerm);
+      debouncedOnSearch?.(searchTerm);
     },
-    [onSearch, filtersConfig, activeFiltersCount],
+    [debouncedOnSearch],
   );
+
   const onClear = useCallback(() => {
+    setSearchDraft('');
+    // Clearing is immediate, so drop any pending debounced search.
+    debouncedOnSearch?.cancel();
     onSearch?.('');
-    // reset active filters if there are any
-    if (filtersConfig && activeFiltersCount > 0) {
-      filtersConfig.onFilter?.({}, '');
-    }
-  }, [onSearch, filtersConfig, activeFiltersCount]);
+  }, [debouncedOnSearch, onSearch]);
 
   const onFilterChange = (column: string, filter?: FilterValue) => {
     const newValue = { ...activeFilters };
@@ -125,6 +155,7 @@ const FilterBarComponent = <P,>({
           <div className={classes.filters}>
             {columns.map(({ type, id, filter, label, filterConfig }) => (
               <Filter
+                disabled={isLoading}
                 key={`${id}-filter`}
                 labels={filterConfig?.labels}
                 applyFilterLabel={filtersConfig.applyFilterLabel}
@@ -139,6 +170,7 @@ const FilterBarComponent = <P,>({
           {activeFiltersCount > 0 && (
             <Button
               icon={Refresh}
+              disabled={isLoading}
               onClick={clearAllFilters}
               className={classes['clear-button']}
               size="s"
@@ -166,6 +198,7 @@ const FilterBarComponent = <P,>({
             {filtersConfig && (
               <>
                 <TriggerButton
+                  disabled={isLoading}
                   icon={FilterIcon}
                   onClick={() => setOpen(true)}
                   aria-describedby={filterCountId}
@@ -188,7 +221,11 @@ const FilterBarComponent = <P,>({
         )}
         {isMobile && sortConfig && (
           <>
-            <TriggerButton icon={Sort} onClick={() => setSortOpen(true)}>
+            <TriggerButton
+              disabled={isLoading}
+              icon={Sort}
+              onClick={() => setSortOpen(true)}
+            >
               {sortConfig.title}
             </TriggerButton>
             <SortSheet
@@ -204,13 +241,14 @@ const FilterBarComponent = <P,>({
         {searchLabel && onSearch && (
           <SearchInput
             label={searchLabel}
+            disabled={!searchQuery && isLoading}
             hideLabel
             placeholder={searchLabel}
             size="s"
             onChange={onChange}
             className={classes.search}
             clearLabel={clearLabel}
-            value={searchQuery}
+            value={searchDraft}
             onClear={onClear}
           />
         )}
@@ -227,4 +265,4 @@ const FilterBarComponent = <P,>({
   );
 };
 
-export const FilterBar = memo(FilterBarComponent) as typeof FilterBarComponent;
+export const Toolbar = memo(ToolbarComponent) as typeof ToolbarComponent;

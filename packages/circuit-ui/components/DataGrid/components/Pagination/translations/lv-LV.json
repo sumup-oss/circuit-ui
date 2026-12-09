@@ -1,3 +1,4 @@
 {
-  "of": "no"
+  "of": "no",
+  "announcement": "$count vienumu - lappuse $currentPage no"
 }

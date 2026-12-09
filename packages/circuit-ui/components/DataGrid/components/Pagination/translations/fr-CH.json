@@ -1,3 +1,4 @@
 {
-  "of": "sur"
+  "of": "sur",
+  "announcement": "$count éléments - page $currentPage sur"
 }

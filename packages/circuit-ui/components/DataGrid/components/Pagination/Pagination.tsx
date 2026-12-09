@@ -9,6 +9,7 @@ import { useTranslations } from '../../../../hooks/useTranslations/useTranslatio
 import { translations } from './translations/index.js';
 import { CircuitError } from '../../../../util/errors.js';
 import { useMedia } from '../../../../hooks/useMedia/index.js';
+import { utilClasses } from '../../../../styles/utility.js';
 
 const DEFAULT_OPTIONS = [
   {
@@ -25,21 +26,29 @@ const DEFAULT_OPTIONS = [
   },
 ];
 
+export type PaginationProps = PaginationConfig & {
+  isLoading?: boolean;
+  count: number;
+};
+
 export function Pagination({
   currentPage = 1,
-  itemsPerPage = 10,
-  itemsPerPageLabel,
+  pageSize = 10,
+  pageSizeLabel,
   nextPageLabel,
   previousPageLabel,
+  unknownPageTotalLabel,
   onPageChange,
-  onItemsPerPageChange,
+  onPageSizeChange,
   totalPages,
   options,
-}: PaginationConfig) {
-  const { of } = useTranslations({}, translations);
+  isLoading,
+  count,
+}: PaginationProps) {
+  const { of, announcement } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
   const isValueInOptions = (options ?? DEFAULT_OPTIONS).some(
-    (option) => option.value === itemsPerPage,
+    (option) => option.value === pageSize,
   );
 
   if (
@@ -50,7 +59,19 @@ export function Pagination({
   ) {
     throw new CircuitError(
       'DataGrid Pagination',
-      'The `itemsPerPage` value must be one of the provided options`',
+      'The `pageSize` value must be one of the provided options`',
+    );
+  }
+
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV !== 'test' &&
+    totalPages === 'unknown' &&
+    !unknownPageTotalLabel
+  ) {
+    throw new CircuitError(
+      'DataGrid Pagination',
+      'The `unknownPageTotalLabel` value must be provided when the total number of pages is unknown.',
     );
   }
 
@@ -63,35 +84,42 @@ export function Pagination({
   };
 
   const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onItemsPerPageChange(Number(event.target.value));
+    onPageSizeChange(Number(event.target.value));
   };
+  const announcementWithCount = announcement
+    .replace('$currentPage', currentPage.toString())
+    .replace('$count', count.toString());
+
+  const totalPagesDisplay =
+    totalPages === 'unknown' ? unknownPageTotalLabel : totalPages;
+
+  const paginationAnnouncement = `${announcementWithCount} ${totalPagesDisplay}`;
 
   return (
     <div className={classes.base}>
       <div className={classes.controls}>
         <Select
-          label={itemsPerPageLabel}
+          label={pageSizeLabel}
           size="s"
+          disabled={isLoading}
           hideLabel
           onChange={onChange}
           options={options ?? DEFAULT_OPTIONS}
           value={
-            isValueInOptions
-              ? itemsPerPage
-              : (options ?? DEFAULT_OPTIONS)[0].value
+            isValueInOptions ? pageSize : (options ?? DEFAULT_OPTIONS)[0].value
           }
         />
         <Body aria-hidden size="s">
-          {itemsPerPageLabel}
+          {pageSizeLabel}
         </Body>
       </div>
       <div className={classes.controls}>
-        <Body role="status" aria-live="polite" size="s" color="subtle">
-          {currentPage} {of} {totalPages}
+        <Body size="s" color="subtle">
+          {currentPage} {of} {totalPagesDisplay}
         </Body>
         <IconButton
           className={classes.previous}
-          disabled={currentPage === 1}
+          disabled={currentPage === 1 || isLoading}
           onClick={onPreviousPageClick}
           icon={ChevronLeft}
           size="s"
@@ -100,7 +128,7 @@ export function Pagination({
         </IconButton>
         <IconButton
           className={classes.next}
-          disabled={currentPage === totalPages}
+          disabled={currentPage === totalPages || isLoading}
           onClick={onNextPageClick}
           icon={ChevronRight}
           size="s"
@@ -108,6 +136,13 @@ export function Pagination({
           {nextPageLabel}
         </IconButton>
       </div>
+      <span
+        className={utilClasses.hideVisually}
+        role="status"
+        aria-live="polite"
+      >
+        {paginationAnnouncement}
+      </span>
     </div>
   );
 }

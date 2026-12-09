@@ -1,3 +1,4 @@
 {
-  "of": "от"
+  "of": "от",
+  "announcement": "$count елемента - страница $currentPage от"
 }
