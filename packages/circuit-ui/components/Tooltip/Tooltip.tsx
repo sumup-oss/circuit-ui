@@ -96,18 +96,19 @@ enum State {
   closed = 'closed',
 }
 
-function getState(activeTooltipId: string | null, tooltipId: string) {
-  switch (activeTooltipId) {
-    case 'initial': {
-      return State.initial;
-    }
-    case tooltipId: {
-      return State.open;
-    }
-    default: {
-      return State.closed;
-    }
+function getState(
+  isHydrated: boolean,
+  activeTooltipId: string | null,
+  tooltipId: string,
+) {
+  // The tooltip works without JavaScript using only CSS (the "initial" state).
+  // When JS is available, the component is progressively enhanced and toggles
+  // between the "closed" and "open" states.
+  if (!isHydrated) {
+    return State.initial;
   }
+
+  return activeTooltipId === tooltipId ? State.open : State.closed;
 }
 
 export function Tooltip({
@@ -125,7 +126,7 @@ export function Tooltip({
   const arrowRef = useRef<HTMLDivElement>(null);
   const [supportsPopover, setSupportsPopover] = useState<boolean | null>(null);
 
-  const state = getState(activeTooltipId, tooltipId);
+  const state = getState(supportsPopover !== null, activeTooltipId, tooltipId);
   const ariaAttributeName =
     type === 'label' ? 'aria-labelledby' : 'aria-describedby';
 
@@ -154,11 +155,6 @@ export function Tooltip({
   );
 
   useEffect(() => {
-    // The tooltip works without JavaScript using only CSS (the "initial" state).
-    // When JS is available, the component is progressively enhanced and toggles
-    // between the "closed" and "open" states.
-    $activeTooltipId.set(null);
-
     setSupportsPopover(
       typeof HTMLElement !== 'undefined' &&
         typeof HTMLElement.prototype.showPopover === 'function',
@@ -260,7 +256,7 @@ export function Tooltip({
         // Until the Popover API support is known, the closed tooltip would
         // still be laid out and could make its container scrollable, which
         // e.g. hijacks the initial focus of a parent dialog.
-        hidden={state !== State.initial && supportsPopover === null}
+        hidden={supportsPopover === null}
       >
         <div className={classes.content}>{label}</div>
         <div
