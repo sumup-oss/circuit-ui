@@ -1,5 +1,11 @@
 # @sumup-oss/circuit-ui
 
+## 12.8.2
+
+### Patch Changes
+
+- [#4075](https://github.com/sumup-oss/circuit-ui/pull/4075) [`d662b1a`](https://github.com/sumup-oss/circuit-ui/commit/d662b1a5bea44c27cba7ddadb9b870985b48f20f) Thanks [@sirineJ](https://github.com/sirineJ)! - Fixed a hydration error in the Tooltip component caused by inconsistent `data-state` and `style` attributes between the server and client.
+
 ## 12.8.1
 
 ### Patch Changes
