@@ -27,6 +27,7 @@ import {
   type HTMLAttributes,
   type MouseEventHandler,
   type Ref,
+  type RefObject,
 } from 'react';
 import {
   useFloating,
@@ -188,7 +189,9 @@ export function Tooltip({
     });
 
   // A focused tooltip is dismissed before the component it's in, e.g. a modal.
-  useEscapeKey(handleClose, state === State.open && hasFocus);
+  useEscapeKey(handleClose, state === State.open && hasFocus, {
+    containers: [refs.reference as RefObject<HTMLElement>, refs.floating],
+  });
 
   useEffect(() => {
     if (state !== State.open || hasFocus) {

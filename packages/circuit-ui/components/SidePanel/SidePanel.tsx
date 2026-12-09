@@ -22,6 +22,7 @@ import {
   type UIEventHandler,
   type Ref,
   useCallback,
+  useRef,
 } from 'react';
 
 import { isFunction } from '../../util/type-check.js';
@@ -30,6 +31,7 @@ import { clsx } from '../../styles/clsx.js';
 import { useTranslations } from '../../hooks/useTranslations/useTranslations.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
 import { useEscapeKey } from '../../hooks/useEscapeKey/index.js';
+import { applyMultipleRefs } from '../../util/refs.js';
 
 import { Header } from './components/Header/index.js';
 import type { SidePanelHookProps } from './useSidePanel.js';
@@ -62,6 +64,7 @@ export function SidePanel(props: SidePanelProps) {
     const [animationClass, setAnimationClass] = useState<string>();
     const [isHeaderSticky, setHeaderSticky] = useState(false);
     const headerAriaId = useId();
+    const panelRef = useRef<HTMLDialogElement>(null);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: Not sure why this effect is necessary
     useEffect(() => {
@@ -87,12 +90,14 @@ export function SidePanel(props: SidePanelProps) {
       (onBack || onClose)?.();
     }, [onBack, onClose]);
 
-    useEscapeKey(escapeHandler, open && !preventEscapeKeyClose);
+    useEscapeKey(escapeHandler, open && !preventEscapeKeyClose, {
+      containers: panelRef,
+    });
 
     return (
       <Dialog
         {...rest}
-        ref={ref}
+        ref={applyMultipleRefs(ref, panelRef)}
         open={open}
         isModal={isMobile}
         aria-labelledby={headerAriaId}

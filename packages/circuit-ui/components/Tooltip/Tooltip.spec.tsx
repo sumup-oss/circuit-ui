@@ -141,10 +141,14 @@ describe('Tooltip', () => {
     expect(tooltip).toHaveAttribute('data-state', 'closed');
   });
 
-  it('should only close itself, not the component beneath, when it has focus', async () => {
+  it('should only close itself, not the component it is in, when it has focus', async () => {
     const onEscape = vi.fn();
-    renderHook(() => useEscapeKey(onEscape));
-    render(<Tooltip {...baseProps} />);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    renderHook(() =>
+      useEscapeKey(onEscape, true, { containers: { current: container } }),
+    );
+    render(<Tooltip {...baseProps} />, { container });
 
     await userEvent.tab();
     const tooltip = screen.getByRole('tooltip');
@@ -160,12 +164,23 @@ describe('Tooltip', () => {
     expect(onEscape).toHaveBeenCalledTimes(1);
   });
 
-  it('should close along with the component beneath when it is hovered without focus', async () => {
+  it('should close along with the component it is in when it is hovered without focus', async () => {
     const onEscape = vi.fn();
-    renderHook(() => useEscapeKey(onEscape));
-    render(<Tooltip {...baseProps} />);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    renderHook(() =>
+      useEscapeKey(onEscape, true, { containers: { current: container } }),
+    );
+    render(
+      <>
+        <button type="button">Other</button>
+        <Tooltip {...baseProps} />
+      </>,
+      { container },
+    );
 
-    await userEvent.hover(screen.getByRole('button'));
+    await userEvent.click(screen.getByRole('button', { name: 'Other' }));
+    await userEvent.hover(screen.getByRole('button', { name: label }));
     const tooltip = screen.getByRole('tooltip');
     expect(tooltip).toHaveAttribute('data-state', 'open');
 

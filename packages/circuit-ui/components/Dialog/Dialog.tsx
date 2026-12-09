@@ -135,7 +135,7 @@ export interface DialogProps extends PublicDialogProps {
   preventOutsideClickClose?: boolean;
   /**
    * Prevent users from closing the dialog by pressing the escape key.
-   * The escape key still doesn't reach the components beneath the dialog.
+   * The escape key still doesn't close the components that the dialog is nested in.
    * On Chromium-based modal dialogs, this would prevent closing on the first press of the escape key
    * but would close the modal on the second press, as intended by Chromium.
    * To learn more about this particular behaviour, see https://issues.chromium.org/issues/41491338
@@ -352,13 +352,14 @@ export function Dialog(props: DialogProps) {
     : [dialogRef];
 
   // Dialogs that can't be closed with the escape key still register, so that
-  // they block the escape key from closing the components beneath them.
+  // they block the escape key from closing the components they are nested in.
   // The rest of the page is inert while a modal dialog is open, so the escape
   // key always belongs to it, even when the focus has moved to the body.
   // Modal dialogs that can't be closed leave the close request to the browser,
   // which may close them anyway on a repeated request to avoid trapping users.
   useEscapeKey(handleEscapeKey, open, {
-    containers: isModal ? undefined : containerRefs,
+    containers: containerRefs,
+    modal: isModal,
     preventDefault: !(isModal && preventEscapeKeyClose),
   });
 

@@ -359,10 +359,18 @@ describe('Dialog', () => {
         expect(props.onCloseStart).not.toHaveBeenCalled();
       });
 
-      it('should leave the close request of a modal dialog to the browser but block the components beneath', () => {
+      it('should leave the close request of a modal dialog to the browser but block the components it is nested in', () => {
         const onEscapeBeneath = vi.fn();
-        renderHook(() => useEscapeKey(onEscapeBeneath));
-        render(<Dialog {...props} open isModal preventEscapeKeyClose />);
+        const container = document.createElement('div');
+        document.body.appendChild(container);
+        renderHook(() =>
+          useEscapeKey(onEscapeBeneath, true, {
+            containers: { current: container },
+          }),
+        );
+        render(<Dialog {...props} open isModal preventEscapeKeyClose />, {
+          container,
+        });
 
         act(() => {
           (document.activeElement as HTMLElement | null)?.blur();
@@ -376,6 +384,28 @@ describe('Dialog', () => {
         expect(isNotPrevented).toBe(true);
         expect(onEscapeBeneath).not.toHaveBeenCalled();
         expect(props.onCloseStart).not.toHaveBeenCalled();
+      });
+
+      it('should close the dialog with the focus inside while another dialog that is not nested is open', async () => {
+        const onCloseStart = vi.fn();
+        render(
+          <>
+            <Dialog {...props} open onCloseStart={onCloseStart}>
+              <button type="button">First</button>
+            </Dialog>
+            <Dialog {...props} open>
+              <button type="button">Second</button>
+            </Dialog>
+          </>,
+        );
+
+        await userEvent.click(
+          screen.getByRole('button', { name: 'First', hidden: true }),
+        );
+        await userEvent.keyboard('{Escape}');
+
+        expect(onCloseStart).toHaveBeenCalledOnce();
+        expect(props.onCloseStart).toHaveBeenCalledOnce();
       });
 
       it('should close a modal dialog when the focus is on the body', () => {

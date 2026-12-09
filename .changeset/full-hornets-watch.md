@@ -2,4 +2,4 @@
 "@sumup-oss/circuit-ui": minor
 ---
 
-Changed the `useEscapeKey` hook to only call the most recently activated callback, so that stacked components are dismissed one at a time. Added an optional third `options` argument: `containers` only calls the callback while the focus is inside the given elements, and `preventDefault: false` leaves the escape key's default action, such as closing a native modal dialog, to the browser.
+Changed the `useEscapeKey` hook to dismiss stacked components one at a time, topmost first, without blocking unrelated components from being dismissed. Added an optional `options` argument to configure which elements belong to a component (`containers`), whether it is modal (`modal`), and whether to prevent the escape key's default action (`preventDefault`).
