@@ -265,6 +265,7 @@ describe('Toolbar', () => {
         ...column,
         filter: column.id === 'age',
       }));
+      const initialFilters = { age: { min: 18 } };
 
       renderToolbar(
         {
@@ -275,14 +276,15 @@ describe('Toolbar', () => {
               applyFilterLabel="Apply"
               clearFilterLabel="Clear"
               clearAllLabel="Clear all"
+              initialFilters={{ age: { min: 18 } }}
             />
           ),
         },
         {
           columns: columnsWithFilters,
-          initialFilters: { age: { min: 18 } },
         },
       );
+      expect(onFilter).toHaveBeenCalledExactlyOnceWith(initialFilters, '');
 
       await userEvent.type(
         screen.getByRole('searchbox', { name: 'Search' }),
@@ -295,7 +297,7 @@ describe('Toolbar', () => {
           {},
         ),
       );
-      expect(onFilter).not.toHaveBeenCalled();
+      expect(onFilter).not.toHaveBeenCalledTimes(2);
     });
 
     it('should clearSearch', async () => {

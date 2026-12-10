@@ -3,7 +3,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ChangeEvent,
 } from 'react';
@@ -26,22 +25,22 @@ export const SearchBar = memo(function SearchBarComponent({
     useDataGridContext('DataGridSearchBar', 'searchBar');
   const [searchDraft, setSearchDraft] = useState(searchQuery);
 
-  // Keeps the debounced function stable, so that pending calls are neither
+  /*  // Keeps the debounced function stable, so that pending calls are neither
   // lost nor run with stale callbacks when the grid's state changes.
   const latest = useRef({ onSearch, setSearchQuery });
-  latest.current = { onSearch, setSearchQuery };
+  latest.current = { onSearch, setSearchQuery };*/
 
   const debouncedOnSearch = useMemo(
     () =>
       debounce((query: string) => {
-        const {
+        /*  const {
           onSearch: onSearchLatest,
           setSearchQuery: setSearchQueryLatest,
-        } = latest.current;
-        onSearchLatest?.(query, {});
-        setSearchQueryLatest(query);
+        } = latest.current;*/
+        onSearch?.(query, {});
+        setSearchQuery(query);
       }, debounceDelay ?? 0),
-    [debounceDelay],
+    [onSearch, setSearchQuery, debounceDelay],
   );
 
   useEffect(

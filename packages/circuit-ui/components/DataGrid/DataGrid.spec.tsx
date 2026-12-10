@@ -442,8 +442,12 @@ describe('DataGrid', () => {
             {...defaultProps}
             columns={columnsWithFilters}
             searchBarConfig={searchConfig}
-            filters={<DataGridFilters {...filtersConfig} />}
-            initialFilters={{ age: { min: 18 } }}
+            filters={
+              <DataGridFilters
+                {...filtersConfig}
+                initialFilters={{ age: { min: 18 } }}
+              />
+            }
             noResultsConfig={noResultsConfig}
           />,
         );
@@ -458,7 +462,7 @@ describe('DataGrid', () => {
 
         expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja', {});
         expect(screen.getByRole('button', { name: 'Age' })).toBeVisible();
-        expect(onFilter).not.toHaveBeenCalled();
+        expect(onFilter).toHaveBeenCalledOnce();
       });
     });
     describe('Filters', () => {
@@ -487,8 +491,12 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            filters={<DataGridFilters {...filtersConfig} />}
-            initialFilters={{ age: { min: 18 } }}
+            filters={
+              <DataGridFilters
+                {...filtersConfig}
+                initialFilters={{ age: { min: 18 } }}
+              />
+            }
             columns={columnsWithFilters.slice(0, 2)}
           />,
         );

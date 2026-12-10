@@ -81,10 +81,6 @@ export type DataGridProviderProps = Omit<
    * Presets the search query on the first render.
    */
   initialSearchQuery?: string;
-  /**
-   * Presets the active filters on the first render.
-   */
-  initialFilters?: FilterValues;
   children: ReactNode;
 };
 
@@ -96,14 +92,11 @@ export type DataGridProviderProps = Omit<
 export function DataGridProvider({
   children,
   initialSearchQuery = '',
-  initialFilters,
   ...gridState
 }: DataGridProviderProps) {
   const [selectedColumnIds, setVisibleColumnIds] = useState<string[]>();
   const [searchQuery, setSearchQueryValue] = useState(initialSearchQuery);
-  const [activeFilters, setActiveFilters] = useState<FilterValues>(
-    initialFilters ?? {},
-  );
+  const [activeFilters, setActiveFilters] = useState<FilterValues>({});
 
   const setSearchQuery = useCallback((query: string) => {
     setSearchQueryValue(query);

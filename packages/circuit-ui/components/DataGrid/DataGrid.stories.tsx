@@ -428,7 +428,6 @@ export const Full = (args: DataGridProps<Member>) => {
     <DataGrid
       {...args}
       isLoading={isLoading}
-      initialFilters={{ age: { min: 18 } }}
       data={data}
       loadingRowCount={pagination.size}
       filters={
@@ -437,6 +436,7 @@ export const Full = (args: DataGridProps<Member>) => {
           clearAllLabel="Clear all"
           applyFilterLabel="Apply"
           clearFilterLabel="Clear"
+          initialFilters={initialFilters}
         />
       }
       searchBarConfig={{
@@ -548,24 +548,24 @@ WithSearchBar.args = { ...baseArgs, noResultsConfig };
 
 const initialFilters = {
   age: {
-    min: 40,
+    min: 18,
   },
 };
 
 export const WithFilters = (args: DataGridProps<Member>) => {
-  const { isLoading, data, search } = useFakeMembersApi({ initialFilters });
+  const { isLoading, data, search } = useFakeMembersApi();
   return (
     <DataGrid
       {...args}
       isLoading={isLoading}
       data={data}
-      initialFilters={initialFilters}
       filters={
         <DataGridFilters
           onFilter={(filters) => search({ filters })}
           clearAllLabel="Clear all"
           applyFilterLabel="Apply"
           clearFilterLabel="Clear"
+          initialFilters={initialFilters}
         />
       }
     />

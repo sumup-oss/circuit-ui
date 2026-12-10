@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Filter as FilterIcon, Refresh } from '@sumup-oss/icons';
 
 import classes from './Filters.module.css';
@@ -29,6 +29,7 @@ export function DataGridFilters({
   applyFilterLabel,
   clearFilterLabel,
   clearAllLabel,
+  initialFilters,
 }: DataGridFiltersProps) {
   const {
     columns,
@@ -43,6 +44,15 @@ export function DataGridFilters({
   const [open, setOpen] = useState(false);
   const { filtersLabel } = useTranslations({}, translations);
   const activeFiltersCount = Object.keys(activeFilters).length;
+  const hasSetInitialFilters = useRef(false);
+
+  useEffect(() => {
+    if (initialFilters && !hasSetInitialFilters.current) {
+      setActiveFilters(initialFilters);
+      onFilter(initialFilters, searchQuery);
+      hasSetInitialFilters.current = true;
+    }
+  }, [initialFilters, searchQuery, onFilter, setActiveFilters]);
 
   const hasFilters = columns.some(
     (column) => visibleColumnIds.includes(column.id) && getFilterKind(column),
