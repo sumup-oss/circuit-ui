@@ -55,6 +55,12 @@ export type FiltersConfig = {
    * A label for the action of clearing all filters
    */
   clearAllLabel: string;
+  /**
+   * Presets the grid's filters on the first load.
+   * Set it to the filters your initial data is filtered by, so that the grid
+   * can tell empty results from an empty data set.
+   */
+  initialFilters?: FilterValues;
 };
 
 export interface WithFilters {
@@ -64,12 +70,6 @@ export interface WithFilters {
    * column definition level. When omitted, the grid has no filters.
    */
   filters?: ReactNode;
-  /**
-   * Presets the grid's filters on the first load.
-   * Set it to the filters your initial data is filtered by, so that the grid
-   * can tell empty results from an empty data set.
-   */
-  initialFilters?: FilterValues;
 }
 
 export type SortDirection = 'ascending' | 'descending';

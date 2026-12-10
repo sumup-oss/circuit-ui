@@ -320,7 +320,10 @@ The grid can show and hide columns through a column picker control in the toolba
 The column picker is a slot. To display it, pass the `DataGridColumnPicker` component to the grid's `columnPicker` prop. It takes a `gridId` and the labels the picker needs to render:
 
 ```tsx
-import { DataGrid, DataGridColumnPicker } from "@sumup-oss/circuit-ui/experimental";
+import {
+  DataGrid,
+  DataGridColumnPicker,
+} from "@sumup-oss/circuit-ui/experimental";
 
 <DataGrid
   label="Gym members"
@@ -400,9 +403,9 @@ Filters are configured on both column and component levels:
 - <strong>On the component:</strong>
   Filters are a slot. Pass the `DataGridFilters` component to the grid's
   `filters` prop to render them. It takes the labels the filters need and the
-  `onFilter` callback. When used with the [General
-  Search](#general-search) feature, `onFilter` will be called with the current
-  search query alongside the active selection of filters.
+  `onFilter` callback. When used with the [General Search](#general-search)
+  feature, `onFilter` will be called with the current search query alongside the
+  active selection of filters.
 
 ```tsx
 import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
@@ -422,7 +425,7 @@ import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
 />;
 ```
 
-To preset the filters on the first load, pass them to the grid's `initialFilters` prop. The grid needs them to tell an empty data set from empty results.
+To preset the filters on the first load, pass a `initialFilters` prop to DataGridFilters. This will fire the `onFilter` callback to fetch data with the preset filters.
 
 <Story of={Stories.WithFilters} />
 
@@ -436,7 +439,10 @@ If the value of `pageSize` is not in the option set, the component will throw an
 Use `onPageChange` and `onPageSizeChange` to respond to navigation events and update `currentPage` and `pageSize` respectively, and the set of visible data.
 
 ```tsx
-import { DataGrid, DataGridPagination } from "@sumup-oss/circuit-ui/experimental";
+import {
+  DataGrid,
+  DataGridPagination,
+} from "@sumup-oss/circuit-ui/experimental";
 
 <DataGrid
   {...props}

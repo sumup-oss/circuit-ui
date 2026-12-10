@@ -108,12 +108,9 @@ describe('Filters', () => {
     });
 
     it('should show the value of the active filters', () => {
-      renderFilters(
-        {},
-        {
-          initialFilters: { status: ['active'], age: { min: 18 } },
-        },
-      );
+      renderFilters({
+        initialFilters: { status: ['active'], age: { min: 18 } },
+      });
 
       expect(screen.getByRole('button', { name: 'Status (1)' })).toBeVisible();
       expect(screen.getByRole('button', { name: 'Age (≥ 18)' })).toBeVisible();
@@ -121,8 +118,8 @@ describe('Filters', () => {
 
     it('should disable the filters while loading', () => {
       renderFilters(
-        {},
-        { initialFilters: { status: ['active'] }, isLoading: true },
+        { initialFilters: { status: ['active'] } },
+        { isLoading: true },
       );
 
       for (const name of ['Status (1)', 'Age', 'Clear all']) {
@@ -142,13 +139,13 @@ describe('Filters', () => {
     });
 
     it('should add a filter to the active filters', async () => {
-      renderFilters({}, { initialFilters: { age: { min: 18 } } });
+      renderFilters({ initialFilters: { age: { min: 18 } } });
 
       await userEvent.click(screen.getByRole('button', { name: 'Status' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
       await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith(
+      expect(onFilter).toHaveBeenLastCalledWith(
         {
           age: { min: 18 },
           status: ['active'],
@@ -158,23 +155,19 @@ describe('Filters', () => {
     });
 
     it('should remove a cleared filter and keep the other filters', async () => {
-      renderFilters(
-        {},
-        { initialFilters: { status: ['active'], age: { min: 18 } } },
-      );
+      renderFilters({
+        initialFilters: { status: ['active'], age: { min: 18 } },
+      });
 
       await userEvent.click(screen.getByRole('button', { name: 'Status (1)' }));
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-        { age: { min: 18 } },
-        '',
-      );
+      expect(onFilter).toHaveBeenLastCalledWith({ age: { min: 18 } }, '');
     });
 
     it('should not mutate the active filters', async () => {
       const activeFilters = { status: ['active'] };
-      renderFilters({}, { initialFilters: activeFilters });
+      renderFilters({ initialFilters: activeFilters });
 
       await userEvent.click(screen.getByRole('button', { name: 'Status (1)' }));
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -183,14 +176,13 @@ describe('Filters', () => {
     });
 
     it('should remove all filters when clicking Clear all', async () => {
-      renderFilters(
-        {},
-        { initialFilters: { status: ['active'], age: { min: 18 } } },
-      );
+      renderFilters({
+        initialFilters: { status: ['active'], age: { min: 18 } },
+      });
 
       await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith({}, '');
+      expect(onFilter).toHaveBeenLastCalledWith({}, '');
     });
 
     describe('with a search bar', () => {
@@ -209,18 +201,17 @@ describe('Filters', () => {
 
       it('should pass the search query when clicking Clear all', async () => {
         renderFilters(
-          {},
           {
             initialFilters: { status: ['active'] },
-            initialSearchQuery: 'foo',
           },
+          { initialSearchQuery: 'foo' },
         );
 
         await userEvent.click(
           screen.getByRole('button', { name: 'Clear all' }),
         );
 
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith({}, 'foo');
+        expect(onFilter).toHaveBeenLastCalledWith({}, 'foo');
       });
     });
   });
@@ -240,11 +231,10 @@ describe('Filters', () => {
 
     it('should describe the number of active filters on the trigger', () => {
       renderFilters(
-        {},
         {
           initialFilters: { status: ['active'], age: { min: 18 } },
-          isMobile: true,
         },
+        { isMobile: true },
       );
 
       expect(
@@ -315,8 +305,8 @@ describe('Filters', () => {
 
   it('should have no accessibility violations', async () => {
     const { container } = renderFilters(
-      {},
-      { isMobile: true, initialFilters: { status: ['active'] } },
+      { initialFilters: { status: ['active'] } },
+      { isMobile: true },
     );
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();
@@ -324,8 +314,8 @@ describe('Filters', () => {
 
   it('should have no accessibility violations on mobile', async () => {
     const { container } = renderFilters(
-      {},
-      { isMobile: true, initialFilters: { status: ['active'] } },
+      { initialFilters: { status: ['active'] } },
+      { isMobile: true },
     );
 
     const actual = await axe(container);

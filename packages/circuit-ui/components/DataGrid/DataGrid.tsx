@@ -125,7 +125,6 @@ export interface DataGridProps<P>
  */
 export function DataGrid<P>({
   mobileBreakpoint = 768,
-  initialFilters,
   ...props
 }: DataGridProps<P>) {
   const { columns, data, searchBarConfig, isLoading = false } = props;
@@ -138,7 +137,6 @@ export function DataGrid<P>({
       isMobile={isMobile}
       isLoading={isLoading}
       initialSearchQuery={searchBarConfig?.initialSearchQuery}
-      initialFilters={initialFilters}
     >
       <DataGridContent {...props} isMobile={isMobile} />
     </DataGridProvider>
