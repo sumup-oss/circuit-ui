@@ -38,8 +38,8 @@ type UseEscapeKeyOptions = {
    */
   containers?: Containers;
   /**
-   * Whether to prevent the key's default action, so that native dialogs
-   * beneath don't close. Disable it to let the browser handle the close
+   * Whether to prevent the key's default action, so that the native dialogs
+   * that the component is nested in don't close. Disable it to let the browser handle the close
    * request of a native modal dialog. Default: `true`.
    */
   preventDefault?: boolean;
@@ -184,8 +184,10 @@ function unregister(entry: Entry) {
 
 /**
  * Calls a function when the escape key is pressed while the focus is inside
- * the component. Nested components, such as a tooltip in a modal, are
- * dismissed one at a time, starting with the most recently activated one.
+ * the component, or while the focus is outside of every component and this
+ * one was activated most recently. Nested components, such as a tooltip in a
+ * modal, are dismissed one at a time, starting with the most recently
+ * activated one.
  * Pass a no-op callback to block the escape key from reaching the components
  * that it is nested in. Deactivate it when not used to improve performance.
  */
