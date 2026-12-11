@@ -12,6 +12,7 @@ import {
 
 import { columns } from '../../fixtures.js';
 import { Toolbar, type ToolbarProps } from './Toolbar.js';
+import { DataGridSearch } from './components/SearchBar/SearchBar.js';
 import { DataGridFilters } from './components/Filters/Filters.js';
 import {
   DataGridProvider,
@@ -53,7 +54,7 @@ const searchBarConfig = {
   clearLabel: 'Clear search',
   debounceDelay: 300,
 };
-
+const searchBar = <DataGridSearch {...searchBarConfig} />;
 const defaultProps = {
   searchQuery: '',
 } satisfies ToolbarProps;
@@ -86,7 +87,7 @@ describe('Toolbar', () => {
   }
 
   it('should render the search field, filter button, and column picker', async () => {
-    renderToolbar({ searchBarConfig, columnPicker });
+    renderToolbar({ searchBar, columnPicker });
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeVisible();
     expect(
@@ -113,7 +114,7 @@ describe('Toolbar', () => {
       expect(screen.getByRole('button', { name: filtersLabel })).toBeVisible();
     });
     it('should render the filters before the other tools on desktop', () => {
-      renderToolbar({ filters, searchBarConfig });
+      renderToolbar({ filters, searchBar });
       expect(
         screen
           .getByRole('button', { name: filtersLabel })
@@ -155,7 +156,7 @@ describe('Toolbar', () => {
       });
 
       it('should call onSearch with the query after the debounce delay', async () => {
-        await renderToolbarWithTimers({ searchBarConfig });
+        await renderToolbarWithTimers({ searchBar });
 
         changeSearch('ja');
 
@@ -177,7 +178,9 @@ describe('Toolbar', () => {
 
       it('should call onSearch immediately when no debounce delay is set', async () => {
         await renderToolbarWithTimers({
-          searchBarConfig: { ...searchBarConfig, debounceDelay: undefined },
+          searchBar: (
+            <DataGridSearch {...searchBarConfig} debounceDelay={undefined} />
+          ),
         });
 
         changeSearch('ja');
@@ -192,7 +195,7 @@ describe('Toolbar', () => {
       });
 
       it('should update the input value immediately', async () => {
-        await renderToolbarWithTimers({ searchBarConfig });
+        await renderToolbarWithTimers({ searchBar });
 
         changeSearch('ja');
 
@@ -202,7 +205,7 @@ describe('Toolbar', () => {
       });
 
       it('should call onSearch once with the latest query', async () => {
-        await renderToolbarWithTimers({ searchBarConfig });
+        await renderToolbarWithTimers({ searchBar });
 
         changeSearch('j');
         act(() => {
@@ -221,7 +224,7 @@ describe('Toolbar', () => {
       });
 
       it('should cancel a pending search when unmounting', async () => {
-        const { unmount } = await renderToolbarWithTimers({ searchBarConfig });
+        const { unmount } = await renderToolbarWithTimers({ searchBar });
 
         changeSearch('pending');
         unmount();
@@ -234,7 +237,7 @@ describe('Toolbar', () => {
 
       it('should clear the search immediately and cancel a pending search', async () => {
         await renderToolbarWithTimers({
-          searchBarConfig,
+          searchBar,
           searchQuery: 'foo',
         });
 
@@ -269,7 +272,7 @@ describe('Toolbar', () => {
 
       renderToolbar(
         {
-          searchBarConfig: { ...searchBarConfig, debounceDelay: 0 },
+          searchBar: <DataGridSearch {...searchBarConfig} debounceDelay={0} />,
           filters: (
             <DataGridFilters
               onFilter={onFilter}
@@ -303,7 +306,9 @@ describe('Toolbar', () => {
     it('should clearSearch', async () => {
       renderToolbar(
         {
-          searchBarConfig: { ...searchBarConfig, clearLabel: 'Clear' },
+          searchBar: (
+            <DataGridSearch {...searchBarConfig} clearLabel={'Clear'} />
+          ),
         },
         {
           initialSearchQuery: 'foo',

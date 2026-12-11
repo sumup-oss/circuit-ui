@@ -28,6 +28,8 @@ export { DataGridColumnPicker } from './components/DataGrid/components/ColumnPic
 export type { DataGridColumnPickerProps } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
 export { DataGridFilters } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
 export type { DataGridFiltersProps } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
+export { DataGridSearch } from './components/DataGrid/components/Toolbar/components/SearchBar/SearchBar.js';
+export type { DataGridSearchProps } from './components/DataGrid/components/Toolbar/components/SearchBar/SearchBar.js';
 
 export {
   booleanType,

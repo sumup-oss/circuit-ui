@@ -14,6 +14,7 @@ import { useMedia } from '../../hooks/useMedia/index.js';
 
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
+import { DataGridSearch } from './components/Toolbar/components/SearchBar/SearchBar.js';
 import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
 import { DataGridFilters } from './components/Toolbar/components/Filters/Filters.js';
 import {
@@ -52,6 +53,9 @@ const searchConfig = {
   clearLabel: 'Clear',
   debounceDelay: 300,
 };
+
+const searchBar = <DataGridSearch {...searchConfig} />;
+
 const onFilter = vi.fn();
 
 const filtersConfig = {
@@ -193,7 +197,7 @@ describe('DataGrid', () => {
     it('should throw an error when it has search and noResultsConfig is not present', () => {
       process.env.NODE_ENV = 'development';
       expect(() =>
-        render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />),
+        render(<DataGrid {...defaultProps} searchBar={searchBar} />),
       ).toThrow(
         '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
       );
@@ -218,7 +222,7 @@ describe('DataGrid', () => {
 
     it('should show the no results state when no results are found', async () => {
       const { rerender } = render(
-        <DataGrid {...defaultProps} searchBarConfig={searchConfig} />,
+        <DataGrid {...defaultProps} searchBar={searchBar} />,
       );
       changeSearch('ja');
       // wait for debounce
@@ -228,7 +232,7 @@ describe('DataGrid', () => {
       rerender(
         <DataGrid
           {...defaultProps}
-          searchBarConfig={searchConfig}
+          searchBar={searchBar}
           data={[]}
           noResultsConfig={noResultsConfig}
         />,
@@ -247,7 +251,7 @@ describe('DataGrid', () => {
       const { rerender } = render(
         <DataGrid
           {...defaultProps}
-          searchBarConfig={searchConfig}
+          searchBar={searchBar}
           noResultsConfig={{ customScreen: <p>No results</p> }}
         />,
       );
@@ -259,7 +263,7 @@ describe('DataGrid', () => {
       rerender(
         <DataGrid
           {...defaultProps}
-          searchBarConfig={searchConfig}
+          searchBar={searchBar}
           noResultsConfig={{ customScreen: <p>No results</p> }}
           data={[]}
         />,
@@ -405,7 +409,7 @@ describe('DataGrid', () => {
       });
 
       it('should render the search bar when searchBarConfig is provided', () => {
-        render(<DataGrid {...defaultProps} searchBarConfig={searchConfig} />);
+        render(<DataGrid {...defaultProps} searchBar={searchBar} />);
         expect(screen.getByRole('toolbar')).toBeVisible();
       });
 
@@ -413,7 +417,9 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            searchBarConfig={{ ...searchConfig, initialSearchQuery: 'foo' }}
+            searchBar={
+              <DataGridSearch {...searchConfig} initialSearchQuery="foo" />
+            }
           />,
         );
         expect(screen.getByRole('toolbar')).toBeVisible();
@@ -423,7 +429,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            searchBarConfig={searchConfig}
+            searchBar={searchBar}
             filters={<DataGridFilters {...filtersConfig} />}
           />,
         );
@@ -442,7 +448,7 @@ describe('DataGrid', () => {
           <DataGrid
             {...defaultProps}
             columns={columnsWithFilters}
-            searchBarConfig={searchConfig}
+            searchBar={searchBar}
             filters={
               <DataGridFilters
                 {...filtersConfig}
@@ -523,7 +529,7 @@ describe('DataGrid', () => {
           <DataGrid
             {...defaultProps}
             filters={<DataGridFilters {...filtersConfig} />}
-            searchBarConfig={searchConfig}
+            searchBar={searchBar}
             columns={columns}
           />,
         );
@@ -547,7 +553,7 @@ describe('DataGrid', () => {
         render(
           <DataGrid
             {...defaultProps}
-            searchBarConfig={searchConfig}
+            searchBar={searchBar}
             filters={<DataGridFilters {...filtersConfig} />}
             columns={columnsWithFilters.slice(0, 2)}
           />,
@@ -564,7 +570,9 @@ describe('DataGrid', () => {
           <DataGrid
             {...defaultProps}
             columns={columnsWithFilters.slice(0, 2)}
-            searchBarConfig={{ ...searchConfig, initialSearchQuery: 'foo' }}
+            searchBar={
+              <DataGridSearch {...searchConfig} initialSearchQuery="foo" />
+            }
             filters={<DataGridFilters {...filtersConfig} />}
           />,
         );

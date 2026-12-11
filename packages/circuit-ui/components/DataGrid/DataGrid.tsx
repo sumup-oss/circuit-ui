@@ -127,7 +127,7 @@ export function DataGrid<P>({
   mobileBreakpoint = 768,
   ...props
 }: DataGridProps<P>) {
-  const { columns, data, searchBarConfig, isLoading = false } = props;
+  const { columns, data, isLoading = false } = props;
   const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
 
   return (
@@ -136,7 +136,6 @@ export function DataGrid<P>({
       columns={columns}
       isMobile={isMobile}
       isLoading={isLoading}
-      initialSearchQuery={searchBarConfig?.initialSearchQuery}
     >
       <DataGridContent {...props} isMobile={isMobile} />
     </DataGridProvider>
@@ -159,7 +158,7 @@ function DataGridContent<P>({
   isMobile,
   mobileConfig,
   formattingLocale: customFormattingLocale,
-  searchBarConfig,
+  searchBar,
   ref,
   filters,
   sortConfig,
@@ -377,7 +376,7 @@ function DataGridContent<P>({
   if (
     process.env.NODE_ENV !== 'production' &&
     process.env.NODE_ENV !== 'test' &&
-    (filtersSlot || searchBarConfig) &&
+    (filtersSlot || searchBar) &&
     !noResultsConfig
   ) {
     throw new CircuitError(
@@ -394,7 +393,7 @@ function DataGridContent<P>({
 
   const showToolbar =
     filtersSlot ||
-    searchBarConfig ||
+    searchBar ||
     columnPicker ||
     (isMobile && filterBarSortConfig);
 
@@ -414,7 +413,7 @@ function DataGridContent<P>({
     <div className={classes.wrapper}>
       {showToolbar && (
         <Toolbar
-          searchBarConfig={searchBarConfig}
+          searchBar={searchBar}
           isMobile={isMobile}
           filters={filtersSlot}
           searchQuery={searchQuery}

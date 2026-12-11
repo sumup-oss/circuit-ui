@@ -21,8 +21,8 @@ export type DataGridFiltersProps = FiltersConfig;
 /**
  * The filters of the DataGrid. Pass it to the grid's `filters` slot. It
  * renders a filter for each column that has one, or a button that opens them
- * all in a sheet in the responsive layout. It renders nothing when no visible
- * column has a filter.
+ * all in a sheet in the responsive layout. It renders nothing when none of the
+ * columns has a filter.
  */
 export function DataGridFilters({
   onFilter,
@@ -47,7 +47,10 @@ export function DataGridFilters({
   const hasSetInitialFilters = useRef(false);
 
   useEffect(() => {
-    if (initialFilters && !hasSetInitialFilters.current) {
+    if (hasSetInitialFilters.current) {
+      return;
+    }
+    if (initialFilters) {
       setActiveFilters(initialFilters);
       onFilter(initialFilters, searchQuery);
       hasSetInitialFilters.current = true;

@@ -175,7 +175,7 @@ export interface WithSearchBar {
   /**
    * Configuration object for the search capability.
    */
-  searchBarConfig?: SearchBarConfig;
+  searchBar?: ReactNode;
 }
 
 type PaginationConfigBase = {
