@@ -12,6 +12,7 @@ import {
 import { DataGrid, type DataGridProps } from './DataGrid.js';
 import { DataGridPagination } from './components/Pagination/Pagination.js';
 import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
+import { DataGridSearch } from './components/Toolbar/components/SearchBar/SearchBar.js';
 import { DataGridFilters } from './components/Toolbar/components/Filters/Filters.js';
 import type { Column, SortValue } from './types.js';
 import {
@@ -439,12 +440,14 @@ export const Full = (args: DataGridProps<Member>) => {
           initialFilters={initialFilters}
         />
       }
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        debounceDelay: 300,
-        onSearch: (query, filters) => search({ query, page: 1, filters }),
-      }}
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          debounceDelay={300}
+          onSearch={(query, filters) => search({ query, page: 1, filters })}
+        />
+      }
       sortConfig={{
         onSort: (sort) => search({ sort }),
         title: 'Sort by',
@@ -514,13 +517,15 @@ export const NoResults = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        onSearch: (query) => search({ query }),
-        initialSearchQuery: 'XX',
-        debounceDelay: 0,
-      }}
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          onSearch={(query) => search({ query })}
+          debounceDelay={0}
+          initialSearchQuery="XX"
+        />
+      }
     />
   );
 };
@@ -534,12 +539,14 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        debounceDelay: 300,
-        onSearch: (query) => search({ query }),
-      }}
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          debounceDelay={300}
+          onSearch={(query) => search({ query })}
+        />
+      }
     />
   );
 };

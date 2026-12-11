@@ -12,7 +12,6 @@ import { clsx } from '../../../../styles/clsx.js';
 import { Sort } from '@sumup-oss/icons';
 import { TriggerButton } from './components/TriggerButton/TriggerButton.js';
 import { SortSheet } from './components/SortSheet/index.js';
-import { SearchBar } from './components/SearchBar/SearchBar.js';
 
 export interface ToolbarProps
   extends WithColumnPicker,
@@ -29,7 +28,7 @@ export interface ToolbarProps
 
 const ToolbarComponent = ({
   isMobile,
-  searchBarConfig,
+  searchBar,
   columnPicker,
   filters,
   sortConfig,
@@ -58,7 +57,7 @@ const ToolbarComponent = ({
             />
           </>
         )}
-        <SearchBar searchBarConfig={searchBarConfig} />
+        {searchBar}
         {!isMobile && columnPicker}
       </div>
     </div>
