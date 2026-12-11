@@ -113,8 +113,7 @@ export interface DataGridProps<P>
    */
   formattingLocale?: Locale;
   /**
-   * A ref forwarded to the underlying `table` element (or to the list
-   * element when the mobile layout is rendered).
+   * A ref forwarded to the underlying `table` element.
    */
   ref?: Ref<HTMLTableElement>;
 }
@@ -301,7 +300,7 @@ function DataGridContent<P>({
       }
       updateActiveCell(newX, newY, true);
     },
-    [data, visibleColumns, isMobileView, updateActiveCell],
+    [data.length, visibleColumns.length, isMobileView, updateActiveCell],
   );
 
   useEffect(() => {
@@ -412,9 +411,8 @@ function DataGridContent<P>({
         {showToolbar && (
           <Toolbar
             searchBar={searchBar}
-            isMobile={isMobile}
+            isMobileView={isMobileView}
             filters={filtersSlot}
-            searchQuery={searchQuery}
             columnPicker={columnPicker}
             sortConfig={filterBarSortConfig}
             sort={sort}

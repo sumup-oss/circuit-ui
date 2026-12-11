@@ -55,9 +55,6 @@ const searchBarConfig = {
   debounceDelay: 300,
 };
 const searchBar = <DataGridSearch {...searchBarConfig} />;
-const defaultProps = {
-  searchQuery: '',
-} satisfies ToolbarProps;
 
 describe('Toolbar', () => {
   afterEach(() => {
@@ -81,7 +78,7 @@ describe('Toolbar', () => {
         isLoading={false}
         {...context}
       >
-        <Toolbar {...defaultProps} {...props} />
+        <Toolbar {...props} />
       </DataGridProvider>,
     );
   }
@@ -107,10 +104,6 @@ describe('Toolbar', () => {
     });
     it('should render the filters slot', () => {
       renderToolbar({ filters });
-      expect(screen.getByRole('button', { name: filtersLabel })).toBeVisible();
-    });
-    it('should render the filters slot on mobile', () => {
-      renderToolbar({ filters, isMobile: true });
       expect(screen.getByRole('button', { name: filtersLabel })).toBeVisible();
     });
     it('should render the filters before the other tools on desktop', () => {
@@ -238,7 +231,6 @@ describe('Toolbar', () => {
       it('should clear the search immediately and cancel a pending search', async () => {
         await renderToolbarWithTimers({
           searchBar,
-          searchQuery: 'foo',
         });
 
         changeSearch('pending');
@@ -329,7 +321,7 @@ describe('Toolbar', () => {
       ).not.toBeInTheDocument();
     });
     it('should not show the column picker in responsive view', () => {
-      renderToolbar({ columnPicker, isMobile: true });
+      renderToolbar({ columnPicker, isMobileView: true });
       expect(
         screen.queryByRole('button', { name: columnPickerLabel }),
       ).not.toBeInTheDocument();
@@ -356,8 +348,8 @@ describe('Toolbar', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('should open the sort sheet from the sort button on mobile', async () => {
-      renderToolbar({ sortConfig, isMobile: true });
+    it('should open the sort sheet from the sort button in responsive view', async () => {
+      renderToolbar({ sortConfig, isMobileView: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
 
@@ -366,8 +358,8 @@ describe('Toolbar', () => {
       await settle();
     });
 
-    it('should call onSort and close the sheet when applying', async () => {
-      renderToolbar({ sortConfig, isMobile: true });
+    it('should call onSort and close the sheet when applying in responsive view', async () => {
+      renderToolbar({ sortConfig, isMobileView: true });
 
       await click(screen.getByRole('button', { name: 'Sort by' }));
       await click(screen.getByRole('radio', { name: age.label }));
