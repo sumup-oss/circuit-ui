@@ -398,36 +398,38 @@ function DataGridContent<P>({
 
   const showSkeletons = data.length === 0 && isLoading;
   const isEmptyState = data.length === 0 && !isLoading && !hasActiveSearch;
-  const isEmptyResults = data.length === 0 && !isLoading && hasActiveSearch;
+  const isEmptyResults = Boolean(
+    data.length === 0 && !isLoading && hasActiveSearch && noResultsConfig,
+  );
 
   const gridRefs = useMemo(() => applyMultipleRefs(ref, internalRef), [ref]);
 
-  if (isEmptyState) {
-    return <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />;
-  }
-
   return (
-    <div className={classes.wrapper}>
-      {showToolbar && (
-        <Toolbar
-          searchBar={searchBar}
-          isMobile={isMobile}
-          filters={filtersSlot}
-          searchQuery={searchQuery}
-          columnPicker={columnPicker}
-          sortConfig={filterBarSortConfig}
-          sort={sort}
-        />
+    <>
+      {isEmptyState && (
+        <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />
       )}
-      <div className={classes.table}>
-        {isEmptyResults && noResultsConfig ? (
-          <StateScreen
-            isLoading={isLoading}
+      <div className={classes.wrapper} hidden={isEmptyState}>
+        {showToolbar && (
+          <Toolbar
+            searchBar={searchBar}
             isMobile={isMobile}
-            type="no-results"
-            {...noResultsConfig}
+            filters={filtersSlot}
+            searchQuery={searchQuery}
+            columnPicker={columnPicker}
+            sortConfig={filterBarSortConfig}
+            sort={sort}
           />
-        ) : (
+        )}
+        <div className={classes.table}>
+          {isEmptyResults && noResultsConfig && (
+            <StateScreen
+              isLoading={isLoading}
+              isMobile={isMobile}
+              type="no-results"
+              {...noResultsConfig}
+            />
+          )}
           <table
             ref={gridRefs}
             className={clsx(
@@ -438,6 +440,7 @@ function DataGridContent<P>({
             )}
             // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
             role="grid"
+            hidden={isEmptyState || isEmptyResults}
             inert={isLoading}
             aria-busy={isLoading}
             {...props}
@@ -484,16 +487,16 @@ function DataGridContent<P>({
               )}
             </tbody>
           </table>
-        )}
+        </div>
+        {pagination}
+        <div
+          role="status"
+          aria-live="polite"
+          className={utilClasses.hideVisually}
+        >
+          {sortAnnouncement}
+        </div>
       </div>
-      {pagination}
-      <div
-        role="status"
-        aria-live="polite"
-        className={utilClasses.hideVisually}
-      >
-        {sortAnnouncement}
-      </div>
-    </div>
+    </>
   );
 }

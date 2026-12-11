@@ -247,6 +247,25 @@ describe('DataGrid', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('should show the no results state when initial data is empty with an initial search query', () => {
+      render(
+        <DataGrid
+          {...defaultProps}
+          data={[]}
+          searchBar={
+            <DataGridSearch {...searchConfig} initialSearchQuery="ja" />
+          }
+          noResultsConfig={noResultsConfig}
+        />,
+      );
+
+      expect(screen.getByText(noResultsConfig.title)).toBeVisible();
+      expect(screen.getByRole('searchbox')).toHaveValue('ja');
+      expect(
+        screen.queryByRole('grid', { name: 'Members' }),
+      ).not.toBeInTheDocument();
+    });
+
     it('should show a custom no results screen when no data is present', async () => {
       const { rerender } = render(
         <DataGrid
@@ -272,6 +291,34 @@ describe('DataGrid', () => {
         screen.queryByRole('grid', { name: 'Members' }),
       ).not.toBeInTheDocument();
       expect(screen.getByText('No results')).toBeVisible();
+    });
+
+    it('should keep the table mounted while hidden in empty and no-results states', () => {
+      const sizedColumns = columns.map((column) =>
+        column.id === 'full_name' ? { ...column, width: 240 } : column,
+      );
+      const ref = createRef<HTMLTableElement>();
+
+      const { rerender } = render(
+        <DataGrid
+          {...defaultProps}
+          ref={ref}
+          columns={sizedColumns}
+          data={[]}
+        />,
+      );
+
+      const table = ref.current;
+      expect(table).toBeInTheDocument();
+      expect(table).toHaveAttribute('hidden');
+
+      rerender(
+        <DataGrid {...defaultProps} ref={ref} columns={sizedColumns} />,
+      );
+
+      expect(ref.current).toBe(table);
+      expect(ref.current).not.toHaveAttribute('hidden');
+      expect(ref.current).toHaveStyle('--full_name-col-width: 240px');
     });
   });
 
