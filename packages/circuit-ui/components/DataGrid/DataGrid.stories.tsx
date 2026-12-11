@@ -625,9 +625,12 @@ WithSorting.args = {
 };
 
 export const VisibleColumns = (args: DataGridProps<Member>) => (
-  <DataGrid {...args} />
+  <DataGrid
+    {...args}
+    columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
+  />
 );
-VisibleColumns.args = { ...baseArgs, columnPickerConfig };
+VisibleColumns.args = baseArgs;
 
 VisibleColumns.play = openColumnPicker();
 

@@ -20,13 +20,13 @@ Use the DataGrid component to present tabular data that users need to explore, e
 It provides intuitive, spreadsheet-like interactions: users can move between cells with keyboard navigation and perform quick operations through controls embedded in the cells.
 Common actions include cell editing, row selection, search and filtering.
 
-Good fit for DataGrid::
+Good fit for DataGrid:
 
 - Lists of records, such as employees, where users need quick access to row actions like editing or deleting.
 - Product catalogs with nested rows and bulk actions.
 - Data with interactive content, such as links and menus.
 
-DataGrid may not be the best choice when::
+DataGrid may not be the best choice when:
 
 - The data is static and only needs tabular layout: use the [Table component](Components/Table/Docs)
 - Each row is an entry point to another view, such as a modal dialog, a new page, or a side panel: use the [ListItemGroup component](Components/ListItem/ListItemGroup/Docs)
@@ -51,6 +51,7 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `width`        | Fixes the width of the column to the given value, expressed in pixels                                                                          |
 | `filter`       | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
+| `sortable`     | Allows users to sort the data by this column. Requires `sortConfig` on the grid. See [sorting](#sorting).                                      |
 
 ```tsx
 import {
@@ -154,23 +155,22 @@ import {
 
 #### Date
 
-`dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
+`dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamp/Docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
 ```tsx
 {
   id: 'updated_at',
   label: 'Last updated',
-  type: {
-    name: 'date',
+  type: dateType({
     formatStyle: 'long',
-    variant: 'auto'
-  }
+    variant: 'auto',
+  }),
 }
 ```
 
 #### Single selection
 
-`singleSelectionType({ options, filterOptions?, render? })` maps a string value to a label. `options` is a list of `{ label, value }` objects, that can be filtered by the `filterOptions` function based on the current row.
+`singleSelectionType({ options, render? })` maps a string or number value to a label. `options` is a list of `{ label, value }` objects.
 
 ```tsx
 {
@@ -218,14 +218,14 @@ A value with no matching option is displayed as the raw string.
 
 #### Multiple selection
 
-`multiSelectionType({ options, render? })` maps an array of string values to labels. Options work the same way as single selection.
+`multiSelectionType({ options, render? })` maps an array of string or number values to labels. Options work the same way as single selection.
 
 The default display joins the selected labels with a comma. An empty array renders an empty cell.
 
 `render` is called once per selected option, with the option, and a React key that is unique to each option. Return one node per option:
 
 ```tsx
-render: (allergy, _options, key) => (
+render: (allergy, key) => (
   <Compact key={key} size="s">
     {allergy.label}
   </Compact>
@@ -380,14 +380,14 @@ Filters are configured on both column and component levels:
   for it. Only columns of type `boolean`, `date`, `number`, `singleSelection`
   and `multiSelection` support filtering. Filters are not available on
   `quick-actions` and `row-actions` columns. For other column types, use the
-  [general search](#general-search ) feature. Use `filterConfig` to provide
-  other additional configuration data, such as labels.
+  [general search](#general-search) feature. Use `filterConfig` to provide other
+  additional configuration data, such as labels.
 
 | Type              | Filter                | Required labels  | Applied value                                                        |
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
 | `number`          | min/max number inputs | `"min"`, `"max"` | `{ min?: number; max?: number }`.                                    |
 | `date`            | from/to date inputs   | `"from"`, `"to"` | `{ from?: string; to?: string }`, each a `YYYY-MM-DD` calendar date. |
-| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false]` or both                           |
+| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false"]` or both                          |
 | `singleSelection` | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
 | `multiSelection`  | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
 
@@ -431,12 +431,12 @@ import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
 />;
 ```
 
-To preset the filters on the first load, pass them to the grid's `initialFilters` prop. The grid needs them to tell an empty data set from empty results.
+To preset the filters on the first load, pass them to DataGridFilters's `initialFilters` prop. The grid needs them to tell an empty data set from empty results.
 
 <Callout
   body={
     <span>
-      Note that the displayed filter controls correspond the selection of
+      Note that the displayed filter controls correspond to the selection of
       currently <a href="#column-visibility">visible columns</a> when using the
       column visibility control.
     </span>
@@ -488,7 +488,7 @@ While the first batch of data loads, the grid shows placeholder rows. Set `loadi
 
 In responsive mode, the page size selector is omitted and the passed `pageSize` value will be used as page size.
 
-If the number of pages is unknown, set `totalPages` to `-1` and provide a `unknownPageTotalLabel` to convey that to the user.
+If the number of pages is unknown, set `totalPages` to `'unknown'` and provide an `unknownPageTotalLabel` to convey that to the user.
 
 <Story of={Stories.WithPagination} />
 
@@ -599,7 +599,7 @@ When present, `mobileConfig.menu` will render a list of actions as a trailing me
 
 Use `isLoading`, `noDataConfig`, and `noResultsConfig` to cover loading, empty data, and empty search results.
 
-`noDataConfig` and `noResultsConfig` are required, you can provide either a structured screen or a `customScreen`.
+`noDataConfig` is required, and `noResultsConfig` is required when using the search or filtering features. For either, you can provide a structured screen or a `customScreen`.
 
 | Field              | Description                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

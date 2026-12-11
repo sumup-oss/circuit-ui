@@ -142,10 +142,7 @@ export function DataGrid<P>({
   );
 }
 
-type DataGridContentProps<P> = Omit<
-  DataGridProps<P>,
-  'mobileBreakpoint' | 'initialFilters'
-> & {
+type DataGridContentProps<P> = Omit<DataGridProps<P>, 'mobileBreakpoint'> & {
   isMobile: boolean;
 };
 

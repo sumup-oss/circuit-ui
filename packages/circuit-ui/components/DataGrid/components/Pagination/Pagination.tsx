@@ -27,12 +27,7 @@ const DEFAULT_OPTIONS = [
   },
 ];
 
-export type DataGridPaginationProps = PaginationConfig & {
-  /**
-   * Whether data is being fetched. Disables the controls.
-   */
-  isLoading?: boolean;
-};
+export type DataGridPaginationProps = PaginationConfig;
 
 /**
  * The pagination controls of the DataGrid. Pass it to the grid's `pagination`
@@ -49,9 +44,11 @@ export function DataGridPagination({
   onPageSizeChange,
   totalPages,
   options,
-  isLoading,
 }: DataGridPaginationProps) {
-  const { count } = useDataGridContext('DataGridPagination', 'pagination');
+  const { count, isLoading } = useDataGridContext(
+    'DataGridPagination',
+    'pagination',
+  );
   const { of, announcement } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
 
