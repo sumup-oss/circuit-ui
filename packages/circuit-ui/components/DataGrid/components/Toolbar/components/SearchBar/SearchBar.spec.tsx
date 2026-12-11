@@ -229,10 +229,4 @@ describe('DataGridSearch', () => {
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();
   });
-
-  it('should have no accessibility violations on mobile', async () => {
-    const { container } = renderSearchBar({}, { isMobile: true });
-    const actual = await axe(container);
-    expect(actual).toHaveNoViolations();
-  });
 });

@@ -74,7 +74,6 @@ describe('Toolbar', () => {
       <DataGridProvider
         count={10}
         columns={sortableColumns}
-        isMobile={false}
         isLoading={false}
         {...context}
       >

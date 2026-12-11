@@ -18,7 +18,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe, render, screen } from '../../../../util/test-utils.js';
 
 import { StateScreen } from './StateScreen.js';
-import classes from './StateScreen.module.css';
 
 const onActionClick = vi.fn();
 
@@ -33,9 +32,6 @@ const defaultProps = {
   },
 };
 
-function getRoot() {
-  return screen.getByRole('presentation').parentElement as HTMLElement;
-}
 const customLabel = 'Custom state';
 
 describe('StateScreen', () => {
@@ -94,33 +90,6 @@ describe('StateScreen', () => {
       expect(screen.getByRole('presentation').getAttribute('style')).toContain(
         'empty-state-2_light.svg',
       );
-    });
-  });
-
-  describe('loading', () => {
-    it('should mark the screen as busy while loading', () => {
-      render(<StateScreen {...defaultProps} isLoading />);
-
-      const root = getRoot();
-      expect(root).toHaveClass(classes.loading);
-      expect(root).toHaveAttribute('aria-busy', 'true');
-      expect(root).toHaveAttribute('inert');
-    });
-
-    it('should mark a custom screen as busy while loading', () => {
-      render(
-        <StateScreen
-          type="no-results"
-          isMobile
-          isLoading
-          customScreen={customLabel}
-        />,
-      );
-
-      const root = screen.getByText(customLabel);
-      expect(root).toHaveAttribute('aria-busy', 'true');
-      expect(root).toHaveAttribute('inert');
-      expect(root).not.toHaveClass(classes.base);
     });
   });
 

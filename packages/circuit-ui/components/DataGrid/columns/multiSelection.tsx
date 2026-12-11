@@ -35,11 +35,11 @@ export function multiSelectionType(
         return null;
       }
 
-      const stringValues = value.map((option) => String(option));
+      const stringValues = new Set(value.map((option) => String(option)));
 
       const valuesToDisplay = optionsToUse
         // convert to string before comparing
-        .filter((option) => stringValues.includes(String(option.value)));
+        .filter((option) => stringValues.has(String(option.value)));
 
       const { render } = options;
 

@@ -34,11 +34,6 @@ export type DataGridContextValue = {
    */
   setVisibleColumnIds: (ids: string[]) => void;
   /**
-   * Whether the grid is displayed in the responsive layout, in which filters
-   * and sorting are reduced to button controls.
-   */
-  isMobile?: boolean;
-  /**
    * Whether data is being fetched.
    */
   isLoading?: boolean;
@@ -114,7 +109,7 @@ export function DataGridProvider({
     return selectedIds.length > 0 ? selectedIds : allIds;
   }, [columns, selectedColumnIds]);
 
-  const { isMobile, isLoading } = gridState;
+  const { isLoading } = gridState;
 
   const value = useMemo(
     () => ({
@@ -122,7 +117,6 @@ export function DataGridProvider({
       columns,
       visibleColumnIds,
       setVisibleColumnIds,
-      isMobile,
       isLoading,
       searchQuery,
       setSearchQuery,
@@ -133,7 +127,6 @@ export function DataGridProvider({
       count,
       columns,
       visibleColumnIds,
-      isMobile,
       isLoading,
       searchQuery,
       activeFilters,

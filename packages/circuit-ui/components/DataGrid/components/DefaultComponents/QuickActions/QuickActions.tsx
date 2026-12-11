@@ -1,4 +1,4 @@
-import { memo, useId, useRef } from 'react';
+import { memo, useId } from 'react';
 import classes from './QuickActions.module.css';
 import { RowActionButton } from '../RowActions/RowActionButton/RowActionButton.js';
 import type { IconButtonProps } from '../../../../Button/index.js';
@@ -26,10 +26,9 @@ const QuickActionsComponent = <P,>({
   value: P;
 }) => {
   const id = useId();
-  const ref = useRef<HTMLDivElement>(null);
 
   return (
-    <div className={classes.base} ref={ref}>
+    <div className={classes.base}>
       {actions.map(({ 'aria-description': description, ...action }, index) => (
         <RowActionButton
           {...action}

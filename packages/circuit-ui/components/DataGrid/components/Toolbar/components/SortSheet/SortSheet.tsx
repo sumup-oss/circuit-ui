@@ -15,7 +15,7 @@
 
 'use client';
 
-import { memo, useId, useState, type ChangeEvent } from 'react';
+import { memo, useId, useMemo, useState, type ChangeEvent } from 'react';
 
 import { Body } from '../../../../../Body/index.js';
 import { Button } from '../../../../../Button/index.js';
@@ -90,7 +90,10 @@ function SortSheetComponent({
     }
   }
 
-  const sortableColumns = columns.filter(({ sortable }) => sortable);
+  const sortableColumns = useMemo(
+    () => columns.filter(({ sortable }) => sortable),
+    [columns],
+  );
 
   const handleColumnChange = (event: ChangeEvent<HTMLInputElement>) => {
     setColumnId(event.target.value);
