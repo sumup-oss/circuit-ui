@@ -472,7 +472,7 @@ export function AutocompleteInput({
     }
   }, [isOpen, update, options.length, value]);
 
-  useEscapeKey(closeResults, isOpen);
+  useEscapeKey(closeResults, isOpen, { containers: wrapperRef });
 
   useEffect(() => {
     // if readOnly or disabled props become truthy, close the list box
