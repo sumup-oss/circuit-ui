@@ -16,20 +16,23 @@
   margin-left: auto;
 }
 
+.base:empty,
 .tools:empty {
   display: none;
 }
 
-.mobile-view {
-  gap: var(--cui-spacings-kilo);
-  justify-content: start;
-  width: 100%;
-  padding: 0 var(--cui-spacings-bit);
-  margin-bottom: var(--cui-spacings-kilo);
-}
+@media (max-width: 768px) {
+  .base {
+    gap: var(--cui-spacings-kilo);
+    justify-content: start;
+    width: 100%;
+    padding: 0 var(--cui-spacings-bit);
+    margin-bottom: var(--cui-spacings-kilo);
+  }
 
-.mobile-view .tools {
-  flex: 1;
+  .tools {
+    flex: 1;
+  }
 }
 
 .wrapper {

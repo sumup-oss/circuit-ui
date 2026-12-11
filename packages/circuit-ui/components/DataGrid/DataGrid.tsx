@@ -342,7 +342,6 @@ function DataGridContent<P>({
     return styles;
   }, [columns]);
 
-  // The filters are only displayed when a visible column has a filter.
   const filtersSlot = columns.some((column) => getFilterKind(column))
     ? filters
     : undefined;
@@ -391,7 +390,7 @@ function DataGridContent<P>({
   const showToolbar =
     filtersSlot ||
     searchBar ||
-    columnPicker ||
+    (!isMobileView && columnPicker) ||
     (isMobile && filterBarSortConfig);
 
   const hasActiveSearch = searchQuery || hasActiveFilters;

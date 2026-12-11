@@ -8,7 +8,6 @@ import type {
   WithSearchBar,
   SortConfig,
 } from '../../types.js';
-import { clsx } from '../../../../styles/clsx.js';
 import { Sort } from '@sumup-oss/icons';
 import { TriggerButton } from './components/TriggerButton/TriggerButton.js';
 import { SortSheet } from './components/SortSheet/index.js';
@@ -37,10 +36,7 @@ const ToolbarComponent = ({
   const [sortOpen, setSortOpen] = useState(false);
 
   return (
-    <div
-      role="toolbar"
-      className={clsx(classes.base, isMobile && classes['mobile-view'])}
-    >
+    <div role="toolbar" className={classes.base}>
       {filters}
       <div className={classes.tools}>
         {isMobile && sortConfig && (

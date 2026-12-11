@@ -312,9 +312,7 @@ describe('DataGrid', () => {
       expect(table).toBeInTheDocument();
       expect(table).toHaveAttribute('hidden');
 
-      rerender(
-        <DataGrid {...defaultProps} ref={ref} columns={sizedColumns} />,
-      );
+      rerender(<DataGrid {...defaultProps} ref={ref} columns={sizedColumns} />);
 
       expect(ref.current).toBe(table);
       expect(ref.current).not.toHaveAttribute('hidden');
