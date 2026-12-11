@@ -13,7 +13,15 @@
  * limitations under the License.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest';
 
 import {
   act,
@@ -223,7 +231,7 @@ describe('Filters', () => {
   describe('on mobile', () => {
     beforeEach(() => {
       (useMedia as Mock).mockReturnValue(true);
-    })
+    });
     it('should render a single trigger instead of the filters', () => {
       renderFilters({});
 
@@ -237,11 +245,9 @@ describe('Filters', () => {
     });
 
     it('should describe the number of active filters on the trigger', () => {
-      renderFilters(
-        {
-          initialFilters: { status: ['active'], age: { min: 18 } },
-        },
-      );
+      renderFilters({
+        initialFilters: { status: ['active'], age: { min: 18 } },
+      });
 
       expect(
         screen.getByRole('button', { name: 'Filters' }),

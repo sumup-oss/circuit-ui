@@ -16,8 +16,7 @@ export interface ToolbarProps
   extends WithColumnPicker,
     WithSearchBar,
     WithFilters {
-  isMobile?: boolean;
-  searchQuery: string;
+  isMobileView?: boolean;
   /**
    * The sort configuration, with the labels of the sort sheet.
    */
@@ -26,7 +25,7 @@ export interface ToolbarProps
 }
 
 const ToolbarComponent = ({
-  isMobile,
+  isMobileView,
   searchBar,
   columnPicker,
   filters,
@@ -39,7 +38,7 @@ const ToolbarComponent = ({
     <div role="toolbar" className={classes.base}>
       {filters}
       <div className={classes.tools}>
-        {isMobile && sortConfig && (
+        {isMobileView && sortConfig && (
           <>
             <TriggerButton icon={Sort} onClick={() => setSortOpen(true)}>
               {sortConfig.title}
@@ -54,7 +53,7 @@ const ToolbarComponent = ({
           </>
         )}
         {searchBar}
-        {!isMobile && columnPicker}
+        {!isMobileView && columnPicker}
       </div>
     </div>
   );
