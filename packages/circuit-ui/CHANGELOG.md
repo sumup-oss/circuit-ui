@@ -1,5 +1,11 @@
 # @sumup-oss/circuit-ui
 
+## 12.9.0
+
+### Minor Changes
+
+- [#4069](https://github.com/sumup-oss/circuit-ui/pull/4069) [`ef347f8`](https://github.com/sumup-oss/circuit-ui/commit/ef347f89647c6250f4658fb74f3a143c2efaabe4) Thanks [@vascofg](https://github.com/vascofg)! - Added a `tooltipPlacement` prop to IconButton to set the preferred position and alignment of its built-in tooltip. The default remains `top`.
+
 ## 12.8.2
 
 ### Patch Changes
