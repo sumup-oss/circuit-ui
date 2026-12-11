@@ -19,7 +19,6 @@ import { useId, useState } from 'react';
 
 import { Button } from '../../../../../../Button/index.js';
 import { Headline } from '../../../../../../Headline/index.js';
-import type { I18nConfig } from '../../../../../../I18nContext/I18nContext.js';
 import { Modal } from '../../../../../../Modal/index.js';
 import { useLatest } from '../../../../../../../hooks/useLatest/index.js';
 import {
@@ -32,7 +31,7 @@ import { Filter } from '../Filter/Filter.js';
 import classes from './FilterSheet.module.css';
 import type { ColumnConfig } from '../../../../../types.js';
 
-export interface FilterSheetProps<P> extends Partial<I18nConfig> {
+export interface FilterSheetProps<P> {
   /**
    * Whether the sheet is open.
    */

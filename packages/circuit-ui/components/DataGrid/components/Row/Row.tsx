@@ -24,7 +24,7 @@ const RowComponent = <P,>({
   <tr className={clsx(classes.base, className)} {...props}>
     {columns.map(({ id, type, getValue, isRowHeader, width }, index) => {
       const value = getValue
-        ? getValue?.(data)
+        ? getValue(data)
         : (data[id as keyof P] as BasicType);
       return (
         <Cell

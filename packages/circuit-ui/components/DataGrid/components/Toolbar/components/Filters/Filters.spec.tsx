@@ -316,19 +316,17 @@ describe('Filters', () => {
   });
 
   it('should have no accessibility violations', async () => {
-    const { container } = renderFilters(
-      { initialFilters: { status: ['active'] } },
-      { isMobile: true },
-    );
+    const { container } = renderFilters({
+      initialFilters: { status: ['active'] },
+    });
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();
   });
 
   it('should have no accessibility violations on mobile', async () => {
-    const { container } = renderFilters(
-      { initialFilters: { status: ['active'] } },
-      { isMobile: true },
-    );
+    const { container } = renderFilters({
+      initialFilters: { status: ['active'] },
+    });
 
     const actual = await axe(container);
     expect(actual).toHaveNoViolations();

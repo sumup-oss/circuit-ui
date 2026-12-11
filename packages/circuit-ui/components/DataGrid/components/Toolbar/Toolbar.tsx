@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import classes from './Toolbar.module.css';
 import type {
   MobileSortConfig,
@@ -34,6 +34,8 @@ const ToolbarComponent = ({
 }: ToolbarProps) => {
   const [sortOpen, setSortOpen] = useState(false);
 
+  const closeSortSheet = useCallback(() => setSortOpen(false), []);
+
   return (
     <div role="toolbar" className={classes.base}>
       {filters}
@@ -45,7 +47,7 @@ const ToolbarComponent = ({
             </TriggerButton>
             <SortSheet
               open={sortOpen}
-              onClose={() => setSortOpen(false)}
+              onClose={closeSortSheet}
               value={sort}
               {...sortConfig}
               onApply={sortConfig.onSort}

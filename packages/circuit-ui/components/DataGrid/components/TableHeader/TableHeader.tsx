@@ -37,7 +37,7 @@ function TableHeaderComponent<P>({
       <colgroup>
         {columns.map(({ id }) => (
           <col
-            key={`${id}-col}`}
+            key={`${id}-col`}
             span={1}
             style={{
               width: `var(--${id}-col-width)`,

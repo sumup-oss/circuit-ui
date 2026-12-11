@@ -122,28 +122,19 @@ export interface DataGridProps<P>
  * The DataGrid component displays tabular data and allows users to navigate,
  * edit, and act on records directly within the table.
  */
-export function DataGrid<P>({
-  mobileBreakpoint = 768,
-  ...props
-}: DataGridProps<P>) {
+export function DataGrid<P>(props: DataGridProps<P>) {
   const { columns, data, isLoading = false } = props;
-  const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
 
   return (
     <DataGridProvider
       count={data.length}
       columns={columns}
-      isMobile={isMobile}
       isLoading={isLoading}
     >
-      <DataGridContent {...props} isMobile={isMobile} />
+      <DataGridContent {...props} />
     </DataGridProvider>
   );
 }
-
-type DataGridContentProps<P> = Omit<DataGridProps<P>, 'mobileBreakpoint'> & {
-  isMobile: boolean;
-};
 
 function DataGridContent<P>({
   data,
@@ -152,7 +143,7 @@ function DataGridContent<P>({
   className,
   style,
   label,
-  isMobile,
+  mobileBreakpoint = 768,
   mobileConfig,
   formattingLocale: customFormattingLocale,
   searchBar,
@@ -166,8 +157,9 @@ function DataGridContent<P>({
   noDataConfig,
   noResultsConfig,
   ...props
-}: DataGridContentProps<P>) {
+}: DataGridProps<P>) {
   const gridId = useId();
+  const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
   const { searchQuery, activeFilters, visibleColumnIds } = useDataGridContext();
   const [sort, setSort] = useState<SortValue | undefined>(
     sortConfig?.initialSortValue,
@@ -215,7 +207,7 @@ function DataGridContent<P>({
           );
           lastActiveCell.current = [0, 0];
         }
-        const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
+        const activeCell = table.querySelector(':is(td, th)[tabindex="0"]');
 
         activeCell?.setAttribute('tabindex', '-1');
         newActiveCell?.setAttribute('tabindex', '0');
@@ -346,7 +338,7 @@ function DataGridContent<P>({
     : undefined;
 
   const mobileSortConfig = mobileConfig?.sort;
-  const filterBarSortConfig = useMemo(
+  const toolbarSortConfig = useMemo(
     () =>
       sortConfig && mobileSortConfig && columns.some(({ sortable }) => sortable)
         ? { ...sortConfig, ...mobileSortConfig, onSort: onSortChange }
@@ -390,7 +382,7 @@ function DataGridContent<P>({
     filtersSlot ||
     searchBar ||
     (!isMobileView && columnPicker) ||
-    (isMobile && filterBarSortConfig);
+    (isMobile && toolbarSortConfig);
 
   const hasActiveSearch = searchQuery || hasActiveFilters;
 
@@ -404,9 +396,7 @@ function DataGridContent<P>({
 
   return (
     <>
-      {isEmptyState && (
-        <StateScreen isLoading={isLoading} type="empty" {...noDataConfig} />
-      )}
+      {isEmptyState && <StateScreen type="empty" {...noDataConfig} />}
       <div className={classes.wrapper} hidden={isEmptyState}>
         {showToolbar && (
           <Toolbar
@@ -414,14 +404,13 @@ function DataGridContent<P>({
             isMobileView={isMobileView}
             filters={filtersSlot}
             columnPicker={columnPicker}
-            sortConfig={filterBarSortConfig}
+            sortConfig={toolbarSortConfig}
             sort={sort}
           />
         )}
         <div className={classes.table}>
           {isEmptyResults && noResultsConfig && (
             <StateScreen
-              isLoading={isLoading}
               isMobile={isMobile}
               type="no-results"
               {...noResultsConfig}
