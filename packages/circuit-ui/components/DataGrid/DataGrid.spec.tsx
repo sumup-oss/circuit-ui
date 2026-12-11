@@ -320,6 +320,37 @@ describe('DataGrid', () => {
       expect(ref.current).not.toHaveAttribute('hidden');
       expect(ref.current).toHaveStyle('--full_name-col-width: 240px');
     });
+
+    it('should merge column width styles with custom styles and clear removed widths', () => {
+      const sizedColumns = columns.map((column) =>
+        column.id === 'full_name' ? { ...column, width: 240 } : column,
+      );
+
+      const { rerender } = render(
+        <DataGrid
+          {...defaultProps}
+          columns={sizedColumns}
+          style={{ marginTop: '16px' }}
+        />,
+      );
+
+      const grid = screen.getByRole('grid', { name: 'Members' });
+      expect(grid).toHaveStyle({
+        '--full_name-col-width': '240px',
+        marginTop: '16px',
+      });
+
+      rerender(
+        <DataGrid
+          {...defaultProps}
+          columns={columns}
+          style={{ marginTop: '16px' }}
+        />,
+      );
+
+      expect(grid.style.getPropertyValue('--full_name-col-width')).toBe('');
+      expect(grid).toHaveStyle({ marginTop: '16px' });
+    });
   });
 
   describe('Tabular content', () => {
