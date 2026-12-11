@@ -1,4 +1,3 @@
-import type { ClickEvent } from '../../../types/events.js';
 import { RowActions } from '../components/DefaultComponents/RowActions/RowActions.js';
 import type { ColumnTypeOf, ColumnTypeOptions } from '../types.js';
 
@@ -12,26 +11,13 @@ export function rowActionsType<P>(
   return {
     ...options,
     name: 'row-actions',
-    format: ({ data }) => {
-      const { actions: rowActions, label, labelDescription } = options;
-      const actions =
-        rowActions instanceof Function ? rowActions(data) : rowActions;
-      const accessibleActions = actions.map((action) => {
-        const { 'aria-description': description, onClick, ...other } = action;
-        const customOnClick = (event: ClickEvent) => onClick?.(event, data);
-        return {
-          ...other,
-          onClick: customOnClick,
-          'aria-description': description(data),
-        };
-      });
-      return (
-        <RowActions
-          actions={accessibleActions}
-          label={label}
-          labelDescription={labelDescription(data)}
-        />
-      );
-    },
+    format: ({ data }) => (
+      <RowActions
+        data={data}
+        actions={options.actions}
+        label={options.label}
+        labelDescription={options.labelDescription}
+      />
+    ),
   };
 }

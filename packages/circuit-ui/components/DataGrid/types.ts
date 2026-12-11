@@ -588,7 +588,7 @@ export type ColumnTypeOf<P, Name extends ColumnTypeConfig<P>['name']> = Extract<
   { name: Name }
 >;
 
-type CustomActionMenuActions<P> = Omit<
+export type CustomActionMenuActions<P> = Omit<
   ActionMenuItemProps,
   'aria-description' | 'children' | 'onClick'
 > & {

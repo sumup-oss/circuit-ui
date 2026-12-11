@@ -54,4 +54,16 @@ describe('rowActionsType', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onClick).toHaveBeenCalledWith(expect.any(Object), member);
   });
+
+  it('should render nothing when actions is empty', () => {
+    const type = rowActionsType<Member>({
+      label: 'More actions',
+      labelDescription: () => 'More actions',
+      actions: [],
+    });
+
+    const { container } = render(<div>{type.format(cell)}</div>);
+
+    expect(container.firstChild).toBeEmptyDOMElement();
+  });
 });
