@@ -160,7 +160,6 @@ export function useFakeMembersApi(
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: we are watching filtersKey
   useEffect(() => {
-    setIsLoading(true);
     const timeoutId = setTimeout(() => {
       const filtered = filterMembers(filters, searchTerm);
       if (sort) {
@@ -203,6 +202,7 @@ export function useFakeMembersApi(
       size?: number;
       sort?: SortValue;
     }) => {
+      setIsLoading(true);
       if (query !== undefined) {
         setSearchTerm(query);
       }

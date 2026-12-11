@@ -173,7 +173,8 @@ export type SearchBarConfig = {
 
 export interface WithSearchBar {
   /**
-   * Configuration object for the search capability.
+   * Slot for the search bar. Pass the `DataGridSearch` component, which is
+   * only bundled when you import it. When omitted, the grid has no search bar.
    */
   searchBar?: ReactNode;
 }
@@ -422,7 +423,7 @@ type RowActions<P> = {
 
 /**
  * Defines a column that displays a set of actions to enable users to perform various operations directly from the table rows.
- * It can accommodate up to four actions, any additional actions should be made available by defining a `quick-actions` column.
+ * It can accommodate up to four actions, any additional actions should be made available by defining a `row-actions` column.
  *
  */
 type QuickActions<P> = {
@@ -439,7 +440,7 @@ type MultiSelectionBase = {
   name: 'multiSelection';
   /**
    * Custom renders the selected options.
-   * @param value: the row data
+   * @param value: the matched option
    * @param key: a unique React key prop that should be added to the resulting ReactNode
    * @returns ReactNode
    */
