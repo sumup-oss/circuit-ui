@@ -30,5 +30,3 @@ Here are a few helpful links for getting started with Circuit UI:
 - [Getting started](https://circuit.sumup.com/?path=/docs/introduction-getting-started--docs) - Set up a new app with Circuit UI or add it to an existing project.
 - [Theming](https://circuit.sumup.com/?path=/docs/features-theme--docs) - Learn about our foundations such as colors, spacing, and typography.
 - [Contribute](https://circuit.sumup.com/?path=/docs/contributing-overview--docs) - File a bug report, suggest a change, or open a pull request.
-
-To change where an IconButton's built-in tooltip appears, set `tooltipPlacement`, for example `tooltipPlacement="bottom-start"`. See the [Storybook example](https://circuit.sumup.com/?path=/story/components-button-iconbutton--tooltip-placement).

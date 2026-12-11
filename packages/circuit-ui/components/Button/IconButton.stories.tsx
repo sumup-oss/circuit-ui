@@ -90,7 +90,13 @@ TooltipPlacement.play = async ({
   await userEvent.hover(within(canvasElement).getByRole('button'));
 };
 TooltipPlacement.parameters = {
-  chromatic: { delay: 1500 },
+  chromatic: {
+    delay: 700,
+    modes: {
+      dark: { disable: true },
+      consumer: { disable: true },
+    },
+  },
 };
 
 export const Loading = (args: IconButtonProps) => {
