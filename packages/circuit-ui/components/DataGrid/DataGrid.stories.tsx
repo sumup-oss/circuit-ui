@@ -473,7 +473,7 @@ export const Full = (args: DataGridProps<Member>) => {
 Full.args = {
   ...baseArgs,
   columns: buildColumnsWithSorting(buildColumnsWithFilters()),
-  mobileBreakpoint: 1280,
+  mobileBreakpoint: 960,
   noResultsConfig,
   mobileConfig,
 };

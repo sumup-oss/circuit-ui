@@ -9,7 +9,6 @@ import {
 } from 'react';
 
 import { SearchInput } from '../../../../../SearchInput/index.js';
-import { clsx } from '../../../../../../styles/clsx.js';
 import type { SearchBarConfig } from '../../../../types.js';
 import classes from './SearchBar.module.css';
 import { useDataGridContext } from '../../../../DataGridContext.js';
@@ -27,8 +26,10 @@ export const DataGridSearch = memo(function SearchBar({
   debounceDelay,
   initialSearchQuery,
 }: DataGridSearchProps) {
-  const { isMobile, isLoading, searchQuery, setSearchQuery } =
-    useDataGridContext('DataGridSearch', 'searchBar');
+  const { isLoading, searchQuery, setSearchQuery } = useDataGridContext(
+    'DataGridSearch',
+    'searchBar',
+  );
   const [searchDraft, setSearchDraft] = useState(
     initialSearchQuery ?? searchQuery,
   );
@@ -90,7 +91,7 @@ export const DataGridSearch = memo(function SearchBar({
       placeholder={label}
       size="s"
       onChange={onChange}
-      className={clsx(classes.base, isMobile && classes.mobile)}
+      className={classes.base}
       clearLabel={clearLabel}
       value={searchDraft}
       onClear={onClear}

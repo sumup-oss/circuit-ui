@@ -15,6 +15,7 @@ import { Filter } from './Filter/Filter.js';
 import { getFilterKind } from './Filter/FilterService.js';
 import type { FilterValue, FilterValues } from './Filter/types.js';
 import { FilterSheet } from './FilterSheet/FilterSheet.js';
+import { useMedia } from '../../../../../../hooks/useMedia/index.js';
 
 export type DataGridFiltersProps = FiltersConfig;
 
@@ -34,12 +35,12 @@ export function DataGridFilters({
   const {
     columns,
     visibleColumnIds,
-    isMobile,
     isLoading,
     searchQuery,
     activeFilters,
     setActiveFilters,
   } = useDataGridContext('DataGridFilters', 'filters');
+  const isMobile = useMedia('(max-width: 767px)');
   const filterCountId = useId();
   const [open, setOpen] = useState(false);
   const { filtersLabel } = useTranslations({}, translations);
@@ -61,6 +62,10 @@ export function DataGridFilters({
     (column) => visibleColumnIds.includes(column.id) && getFilterKind(column),
   );
 
+  if (!hasFilters) {
+    return null;
+  }
+
   const applyFilters = (value: FilterValues) => {
     setActiveFilters(value);
     onFilter(value, searchQuery);
@@ -77,10 +82,6 @@ export function DataGridFilters({
   };
 
   const clearAllFilters = () => applyFilters({});
-
-  if (!hasFilters) {
-    return null;
-  }
 
   if (isMobile) {
     return (

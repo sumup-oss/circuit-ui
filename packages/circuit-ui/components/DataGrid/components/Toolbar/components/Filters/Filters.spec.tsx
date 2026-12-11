@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import {
   act,
@@ -37,6 +37,9 @@ import {
   DataGridProvider,
   type DataGridProviderProps,
 } from '../../../../DataGridContext.js';
+import { useMedia } from '../../../../../../hooks/useMedia/index.js';
+
+vi.mock('../../../../../../hooks/useMedia/index.js');
 
 interface Member {
   name: string;
@@ -78,6 +81,7 @@ describe('Filters', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    (useMedia as Mock).mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -217,8 +221,11 @@ describe('Filters', () => {
   });
 
   describe('on mobile', () => {
+    beforeEach(() => {
+      (useMedia as Mock).mockReturnValue(true);
+    })
     it('should render a single trigger instead of the filters', () => {
-      renderFilters({}, { isMobile: true });
+      renderFilters({});
 
       expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
       expect(
@@ -234,7 +241,6 @@ describe('Filters', () => {
         {
           initialFilters: { status: ['active'], age: { min: 18 } },
         },
-        { isMobile: true },
       );
 
       expect(
@@ -243,7 +249,7 @@ describe('Filters', () => {
     });
 
     it('should not describe the trigger without active filters', () => {
-      renderFilters({}, { isMobile: true });
+      renderFilters({});
 
       expect(
         screen.getByRole('button', { name: 'Filters' }),
@@ -251,7 +257,7 @@ describe('Filters', () => {
     });
 
     it('should disable the trigger while loading', () => {
-      renderFilters({}, { isMobile: true, isLoading: true });
+      renderFilters({}, { isLoading: true });
 
       expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute(
         'aria-disabled',
@@ -260,7 +266,7 @@ describe('Filters', () => {
     });
 
     it('should open the filter sheet when clicking the trigger', async () => {
-      renderFilters({}, { isMobile: true });
+      renderFilters({});
 
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -272,7 +278,7 @@ describe('Filters', () => {
     });
 
     it('should apply the filters and close the sheet', async () => {
-      renderFilters({}, { isMobile: true, initialSearchQuery: 'foo' });
+      renderFilters({}, { initialSearchQuery: 'foo' });
 
       await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
@@ -289,7 +295,7 @@ describe('Filters', () => {
     });
 
     it('should close the sheet without applying the filters', async () => {
-      renderFilters({}, { isMobile: true });
+      renderFilters({});
 
       await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
