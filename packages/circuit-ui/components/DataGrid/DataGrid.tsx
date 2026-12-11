@@ -151,6 +151,7 @@ function DataGridContent<P>({
   columns,
   getRowId,
   className,
+  style,
   label,
   isMobile,
   mobileConfig,
@@ -327,18 +328,17 @@ function DataGridContent<P>({
     updateActiveCell(0, 0, false, true);
   }, [data, visibleColumns, isMobileView, updateActiveCell]);
 
-  useEffect(() => {
+  const columnWidthStyles = useMemo(() => {
+    const styles: Record<`--${string}`, string> = {};
     columns.forEach(({ width, id, type }) => {
       if (type.name === 'row-actions' || type.name === 'quick-actions') {
         return;
       }
       if (width) {
-        internalRef.current?.style.setProperty(
-          `--${id}-col-width`,
-          `${width}px`,
-        );
+        styles[`--${id}-col-width`] = `${width}px`;
       }
     });
+    return styles;
   }, [columns]);
 
   // The filters are only displayed when a visible column has a filter.
@@ -430,6 +430,7 @@ function DataGridContent<P>({
             />
           )}
           <table
+            {...props}
             ref={gridRefs}
             className={clsx(
               classes.base,
@@ -437,12 +438,12 @@ function DataGridContent<P>({
               isLoading && classes.loading,
               className,
             )}
+            style={{ ...columnWidthStyles, ...style }}
             // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: grid is valid role for table
             role="grid"
             hidden={isEmptyState || isEmptyResults}
             inert={isLoading}
             aria-busy={isLoading}
-            {...props}
           >
             <caption className={utilClasses.hideVisually}>{label}</caption>
             {!isMobileView && (
