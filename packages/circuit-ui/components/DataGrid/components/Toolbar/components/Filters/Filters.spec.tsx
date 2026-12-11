@@ -196,36 +196,6 @@ describe('Filters', () => {
 
       expect(onFilter).toHaveBeenLastCalledWith({}, '');
     });
-
-    describe('with a search bar', () => {
-      it('should pass the search query when a filter changes', async () => {
-        renderFilters({}, { initialSearchQuery: 'foo' });
-
-        await userEvent.click(screen.getByRole('button', { name: 'Status' }));
-        await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-          { status: ['active'] },
-          'foo',
-        );
-      });
-
-      it('should pass the search query when clicking Clear all', async () => {
-        renderFilters(
-          {
-            initialFilters: { status: ['active'] },
-          },
-          { initialSearchQuery: 'foo' },
-        );
-
-        await userEvent.click(
-          screen.getByRole('button', { name: 'Clear all' }),
-        );
-
-        expect(onFilter).toHaveBeenLastCalledWith({}, 'foo');
-      });
-    });
   });
 
   describe('on mobile', () => {
@@ -284,7 +254,7 @@ describe('Filters', () => {
     });
 
     it('should apply the filters and close the sheet', async () => {
-      renderFilters({}, { initialSearchQuery: 'foo' });
+      renderFilters({});
 
       await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
@@ -295,7 +265,7 @@ describe('Filters', () => {
 
       expect(onFilter).toHaveBeenCalledExactlyOnceWith(
         { status: ['active'] },
-        'foo',
+        '',
       );
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

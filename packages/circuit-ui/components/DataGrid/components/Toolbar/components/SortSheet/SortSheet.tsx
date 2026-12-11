@@ -32,7 +32,7 @@ import type {
 } from '../../../../types.js';
 
 import classes from './SortSheet.module.css';
-import { useDataGridContext } from '../../../../DataGridContext.js';
+import { useDataGridColumns } from '../../../../DataGridContext.js';
 
 export interface SortSheetProps
   extends Pick<SortConfig, 'title' | 'sortLabels'>,
@@ -76,7 +76,7 @@ function SortSheetComponent({
   clearLabel,
 }: SortSheetProps) {
   const titleId = useId();
-  const { columns } = useDataGridContext();
+  const { columns } = useDataGridColumns();
   const openRef = useLatest(open);
   const [columnId, setColumnId] = useState(value?.columnId);
   const [direction, setDirection] = useState(value?.direction);

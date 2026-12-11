@@ -11,7 +11,10 @@ import {
 import { SearchInput } from '../../../../../SearchInput/index.js';
 import type { SearchBarConfig } from '../../../../types.js';
 import classes from './SearchBar.module.css';
-import { useDataGridContext } from '../../../../DataGridContext.js';
+import {
+  useDataGridMeta,
+  useDataGridSearch,
+} from '../../../../DataGridContext.js';
 import { debounce } from '../../../../../../util/helpers.js';
 
 export type DataGridSearchProps = SearchBarConfig;
@@ -26,7 +29,8 @@ export const DataGridSearch = memo(function SearchBar({
   debounceDelay,
   initialSearchQuery,
 }: DataGridSearchProps) {
-  const { isLoading, searchQuery, setSearchQuery } = useDataGridContext(
+  const { isLoading } = useDataGridMeta('DataGridSearch', 'searchBar');
+  const { searchQuery, setSearchQuery } = useDataGridSearch(
     'DataGridSearch',
     'searchBar',
   );

@@ -10,7 +10,10 @@ import {
 
 import { CircuitError } from '../../../../util/errors.js';
 import { columns } from '../../fixtures.js';
-import { DataGridContext } from '../../DataGridContext.js';
+import {
+  DataGridColumnsContext,
+  DataGridMetaContext,
+} from '../../DataGridContext.js';
 import {
   DataGridColumnPicker,
   type DataGridColumnPickerProps,
@@ -63,21 +66,17 @@ describe('DataGridColumnPicker', () => {
     visibleColumnIds?: string[];
   } = {}) {
     return render(
-      <DataGridContext.Provider
-        value={{
-          count: 10,
-          columns,
-          visibleColumnIds,
-          setVisibleColumnIds,
-          isLoading: false,
-          searchQuery: '',
-          setSearchQuery: vi.fn(),
-          activeFilters: {},
-          setActiveFilters: vi.fn(),
-        }}
-      >
-        <DataGridColumnPicker {...baseProps} />
-      </DataGridContext.Provider>,
+      <DataGridMetaContext.Provider value={{ count: 10, isLoading: false }}>
+        <DataGridColumnsContext.Provider
+          value={{
+            columns,
+            visibleColumnIds,
+            setVisibleColumnIds,
+          }}
+        >
+          <DataGridColumnPicker {...baseProps} />
+        </DataGridColumnsContext.Provider>
+      </DataGridMetaContext.Provider>,
     );
   }
 
@@ -91,8 +90,8 @@ describe('DataGridColumnPicker', () => {
 
   it('should throw an error when rendered outside the grid', () => {
     const expectedError = new CircuitError(
-      'DataGridColumnPicker',
-      'The component must be rendered inside the DataGrid, as its `columnPicker` slot.',
+      'DataGrid',
+      'The DataGridColumnPicker component must be rendered inside the DataGrid, as its `columnPicker` slot.',
     );
 
     expect(() => render(<DataGridColumnPicker {...baseProps} />)).toThrow(
