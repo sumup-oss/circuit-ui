@@ -5,7 +5,12 @@ import { Filter as FilterIcon, Refresh } from '@sumup-oss/icons';
 
 import classes from './Filters.module.css';
 import type { FiltersConfig } from '../../../../types.js';
-import { useDataGridContext } from '../../../../DataGridContext.js';
+import {
+  useDataGridColumns,
+  useDataGridFilters,
+  useDataGridMeta,
+  useDataGridSearch,
+} from '../../../../DataGridContext.js';
 import { Button } from '../../../../../Button/index.js';
 import { Status } from '../../../../../Status/index.js';
 import { useTranslations } from '../../../../../../hooks/useTranslations/useTranslations.js';
@@ -32,14 +37,13 @@ export function DataGridFilters({
   clearAllLabel,
   initialFilters,
 }: DataGridFiltersProps) {
-  const {
-    columns,
-    visibleColumnIds,
-    isLoading,
-    searchQuery,
-    activeFilters,
-    setActiveFilters,
-  } = useDataGridContext('DataGridFilters', 'filters');
+  const { isLoading } = useDataGridMeta('DataGridFilters', 'filters');
+  const { columns } = useDataGridColumns('DataGridFilters', 'filters');
+  const { searchQuery } = useDataGridSearch('DataGridFilters', 'filters');
+  const { activeFilters, setActiveFilters } = useDataGridFilters(
+    'DataGridFilters',
+    'filters',
+  );
   const isMobile = useMedia('(max-width: 767px)');
   const filterCountId = useId();
   const [open, setOpen] = useState(false);
@@ -58,9 +62,7 @@ export function DataGridFilters({
     }
   }, [initialFilters, searchQuery, onFilter, setActiveFilters]);
 
-  const hasFilters = columns.some(
-    (column) => visibleColumnIds.includes(column.id) && getFilterKind(column),
-  );
+  const hasFilters = columns.some((column) => getFilterKind(column));
 
   if (!hasFilters) {
     return null;

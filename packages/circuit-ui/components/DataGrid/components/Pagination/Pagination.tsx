@@ -10,7 +10,7 @@ import { translations } from './translations/index.js';
 import { CircuitError } from '../../../../util/errors.js';
 import { useMedia } from '../../../../hooks/useMedia/index.js';
 import { utilClasses } from '../../../../styles/utility.js';
-import { useDataGridContext } from '../../DataGridContext.js';
+import { useDataGridMeta } from '../../DataGridContext.js';
 
 const DEFAULT_OPTIONS = [
   {
@@ -45,7 +45,7 @@ export function DataGridPagination({
   totalPages,
   options,
 }: DataGridPaginationProps) {
-  const { count, isLoading } = useDataGridContext(
+  const { count, isLoading } = useDataGridMeta(
     'DataGridPagination',
     'pagination',
   );

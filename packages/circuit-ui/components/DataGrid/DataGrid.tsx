@@ -50,7 +50,12 @@ import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
-import { DataGridProvider, useDataGridContext } from './DataGridContext.js';
+import {
+  DataGridProvider,
+  useDataGridColumns,
+  useDataGridFilters,
+  useDataGridSearch,
+} from './DataGridContext.js';
 
 export interface DataGridProps<P>
   extends WithPagination,
@@ -160,7 +165,9 @@ function DataGridContent<P>({
 }: DataGridProps<P>) {
   const gridId = useId();
   const isMobile = useMedia(`(max-width: ${mobileBreakpoint}px)`);
-  const { searchQuery, activeFilters, visibleColumnIds } = useDataGridContext();
+  const { visibleColumnIds } = useDataGridColumns();
+  const { searchQuery } = useDataGridSearch();
+  const { activeFilters } = useDataGridFilters();
   const [sort, setSort] = useState<SortValue | undefined>(
     sortConfig?.initialSortValue,
   );

@@ -11,7 +11,7 @@ import classes from './ColumnPicker.module.css';
 import { CheckboxGroup } from '../../../CheckboxGroup/index.js';
 import type { ColumnPickerConfig } from '../../types.js';
 import { TriggerButton } from '../Toolbar/components/TriggerButton/TriggerButton.js';
-import { useDataGridContext } from '../../DataGridContext.js';
+import { useDataGridColumns } from '../../DataGridContext.js';
 import { isStringArray } from '../../../../util/type-check.js';
 
 export type DataGridColumnPickerProps = ColumnPickerConfig;
@@ -26,7 +26,7 @@ export function DataGridColumnPicker({
   pickerLabel,
   triggerLabel,
 }: DataGridColumnPickerProps) {
-  const { columns, visibleColumnIds, setVisibleColumnIds } = useDataGridContext(
+  const { columns, visibleColumnIds, setVisibleColumnIds } = useDataGridColumns(
     'DataGridColumnPicker',
     'columnPicker',
   );

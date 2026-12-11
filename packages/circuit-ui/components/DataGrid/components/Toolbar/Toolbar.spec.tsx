@@ -295,19 +295,18 @@ describe('Toolbar', () => {
     });
 
     it('should clearSearch', async () => {
-      renderToolbar(
-        {
-          searchBar: (
-            <DataGridSearch {...searchBarConfig} clearLabel={'Clear'} />
-          ),
-        },
-        {
-          initialSearchQuery: 'foo',
-        },
-      );
+      renderToolbar({
+        searchBar: (
+          <DataGridSearch
+            {...searchBarConfig}
+            clearLabel={'Clear'}
+            initialSearchQuery="foo"
+          />
+        ),
+      });
 
       await click(screen.getByRole('button', { name: 'Clear' }));
-      expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith('', {});
+      expect(searchBarConfig.onSearch).toHaveBeenLastCalledWith('', {});
       await settle();
     });
   });

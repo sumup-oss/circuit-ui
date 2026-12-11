@@ -106,7 +106,7 @@ describe('DataGridSearch', () => {
   });
 
   it('should reflect the search query from DataGridProvider', async () => {
-    renderSearchBar({}, { initialSearchQuery: 'alice' });
+    renderSearchBar({ initialSearchQuery: 'alice' });
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
       'alice',
@@ -121,7 +121,7 @@ describe('DataGridSearch', () => {
   });
 
   it('should not be disabled while loading when there is an active search query', async () => {
-    renderSearchBar({}, { isLoading: true, initialSearchQuery: 'jane' });
+    renderSearchBar({ initialSearchQuery: 'jane' }, { isLoading: true });
 
     expect(
       screen.getByRole('searchbox', { name: 'Search' }),
@@ -205,10 +205,7 @@ describe('DataGridSearch', () => {
     });
 
     it('should clear the search immediately and cancel any pending search', async () => {
-      await renderSearchBarWithTimers(
-        { debounceDelay: 300 },
-        { initialSearchQuery: 'foo' },
-      );
+      await renderSearchBarWithTimers({ debounceDelay: 300 });
 
       changeSearch('pending');
       fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));

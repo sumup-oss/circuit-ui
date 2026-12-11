@@ -57,8 +57,8 @@ describe('DataGridPagination', () => {
 
   it('should throw an error when rendered outside the grid', () => {
     const expectedError = new CircuitError(
-      'DataGridPagination',
-      'The component must be rendered inside the DataGrid, as its `pagination` slot.',
+      'DataGrid',
+      'The DataGridPagination component must be rendered inside the DataGrid, as its `pagination` slot.',
     );
 
     expect(() => render(<DataGridPagination {...defaultProps} />)).toThrow(
