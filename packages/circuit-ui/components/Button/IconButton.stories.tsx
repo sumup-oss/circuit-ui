@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from 'react';
 import { Plus } from '@sumup-oss/icons';
+import { userEvent, within } from 'storybook/test';
 
 import { Stack } from '../../../../.storybook/components/index.js';
 
@@ -71,6 +72,31 @@ export const Sizes = (args: IconButtonProps) => (
 
 Sizes.args = {
   icon: Plus,
+};
+
+export const TooltipPlacement = (args: IconButtonProps) => (
+  <IconButton {...args} />
+);
+
+TooltipPlacement.args = {
+  ...Base.args,
+  tooltipPlacement: 'bottom-start',
+} satisfies IconButtonProps;
+TooltipPlacement.play = async ({
+  canvasElement,
+}: {
+  canvasElement: HTMLElement;
+}) => {
+  await userEvent.hover(within(canvasElement).getByRole('button'));
+};
+TooltipPlacement.parameters = {
+  chromatic: {
+    delay: 700,
+    modes: {
+      dark: { disable: true },
+      consumer: { disable: true },
+    },
+  },
 };
 
 export const Loading = (args: IconButtonProps) => {
