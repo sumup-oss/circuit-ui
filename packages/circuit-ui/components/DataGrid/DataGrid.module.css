@@ -6,6 +6,11 @@
   border-collapse: separate;
 }
 
+.base[hidden],
+.wrapper[hidden] {
+  display: none;
+}
+
 .base::after {
   position: absolute;
   top: 0;
