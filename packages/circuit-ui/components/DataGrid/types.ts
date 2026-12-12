@@ -7,6 +7,7 @@ import type { FilterValues } from './components/Toolbar/components/Filters/Filte
 import type { TimestampProps } from '../Timestamp/index.js';
 import type { ButtonProps } from '../Button/index.js';
 import type { IllustrationProps } from '@sumup-oss/illustrations';
+import type { Locale } from '../../util/i18n.js';
 
 export type ColumnPickerConfig = {
   /**
@@ -480,7 +481,11 @@ type MultiSelection = MultiSelectionBase &
 export type Option = { label: string; value: string | number };
 type Options = Option[];
 
-export type ColumnType<P> =
+/**
+ * The data that describes a column type: its name and its options. This is
+ * what filters, sorting and layout code read. It carries no rendering code.
+ */
+export type ColumnTypeConfig<P> =
   | { name: 'text' }
   | {
       name: 'boolean';
@@ -506,6 +511,74 @@ export type ColumnType<P> =
       name: 'custom';
       render?: (value: P) => ReactNode;
     };
+
+/**
+ * The context a column type receives to render a cell.
+ */
+type CellContext<P> = {
+  /**
+   * The data of the row the cell belongs to.
+   */
+  data: P;
+  /**
+   * The value of the cell, read with the column's `getValue` function
+   * or from the row's property with the column's id.
+   */
+  value: BasicType;
+  /**
+   * The locale used to format the value.
+   */
+  locale: Locale;
+  /**
+   * An identifier of the cell that is unique across the grid.
+   */
+  uniqueId: string;
+};
+
+type WithFormat<P> = {
+  /**
+   * Renders the cell's content. Provided by the column type's factory function,
+   * so that its code is only bundled when the column type is used.
+   * It receives nil values as well and decides how to render them.
+   */
+  format: (cell: CellContext<P>) => ReactNode;
+};
+
+/**
+ * Describes how a column's cells are rendered. Created with one of the column
+ * type functions, such as `textType()`, `dateType()` or `customType()`.
+ */
+export type ColumnType<P> = ColumnTypeConfig<P> & WithFormat<P>;
+
+/**
+ * A column without the code that renders its cells. Features that only read a
+ * column's configuration, such as filters, accept this type so that they don't
+ * depend on the column types' rendering code.
+ */
+export type ColumnConfig<P> = Omit<Column<P>, 'type'> & {
+  type: ColumnTypeConfig<P>;
+};
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+/**
+ * The options a column type function accepts: the column type without its
+ * name and its `format` function.
+ */
+export type ColumnTypeOptions<
+  P,
+  Name extends ColumnTypeConfig<P>['name'],
+> = DistributiveOmit<Extract<ColumnTypeConfig<P>, { name: Name }>, 'name'>;
+
+/**
+ * The column type returned by a column type function.
+ */
+export type ColumnTypeOf<P, Name extends ColumnTypeConfig<P>['name']> = Extract<
+  ColumnType<P>,
+  { name: Name }
+>;
 
 type CustomActionMenuActions<P> = Omit<
   ActionMenuItemProps,

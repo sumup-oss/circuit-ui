@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { ColumnType } from '../../../../../types.js';
+import type { ColumnTypeConfig } from '../../../../../types.js';
 
 import type { FilterValue } from './types.js';
 
@@ -43,7 +43,7 @@ describe('FilterService', () => {
       [{ name: 'number' }, 'number'],
       [{ name: 'date' }, 'date'],
     ] as [
-      ColumnType<unknown>,
+      ColumnTypeConfig<unknown>,
       string,
     ][])('should return the kind for the %j column', (type, kind) => {
       expect(getFilterKind({ type, filter: true })).toBe(kind);
@@ -110,7 +110,7 @@ describe('FilterService', () => {
         { from: '2026-01-10', to: '2026-02-01' },
       ],
     ] as [
-      ColumnType<unknown>,
+      ColumnTypeConfig<unknown>,
       FilterValue,
       FilterValue,
     ][])('should swap the ends of a reversed %j range', (type, value, expected) => {
@@ -125,7 +125,7 @@ describe('FilterService', () => {
       [{ name: 'date' }, { from: '2026-01-10' }],
       [{ name: 'multiSelection', options }, ['paid']],
     ] as [
-      ColumnType<unknown>,
+      ColumnTypeConfig<unknown>,
       FilterValue,
     ][])('should keep the %j value %j as it is', (type, value) => {
       expect(normalizeFilterValue({ type }, value)).toEqual(value);
@@ -173,7 +173,7 @@ describe('FilterService', () => {
 
   describe('getFilterSummary', () => {
     const summarize = (
-      type: ColumnType<unknown>,
+      type: ColumnTypeConfig<unknown>,
       value: Parameters<typeof getFilterSummary>[1],
     ) => getFilterSummary({ type }, value, 'en-US');
 
@@ -188,7 +188,7 @@ describe('FilterService', () => {
       [{ name: 'singleSelection', options }],
       [{ name: 'multiSelection', options }],
     ] as [
-      ColumnType<unknown>,
+      ColumnTypeConfig<unknown>,
     ][])('should return the number of selections for a %j column', (type) => {
       expect(summarize(type, ['a', 'b'])).toBe('2');
     });
