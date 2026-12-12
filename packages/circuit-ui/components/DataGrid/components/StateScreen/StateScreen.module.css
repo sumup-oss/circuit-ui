@@ -18,11 +18,6 @@
   transition: opacity var(--cui-transitions-default);
 }
 
-.loading::after {
-  content: "";
-  opacity: 0.5;
-}
-
 .radius {
   border-radius: var(--cui-border-radius-mega);
 }

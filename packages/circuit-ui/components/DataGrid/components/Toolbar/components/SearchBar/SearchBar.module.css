@@ -1,0 +1,15 @@
+.base input {
+  border-radius: var(--cui-border-radius-pill);
+}
+
+/*
+.mobile {
+  flex: 1;
+}
+*/
+
+@media (max-width: 768px) {
+  .base {
+    flex: 1;
+  }
+}

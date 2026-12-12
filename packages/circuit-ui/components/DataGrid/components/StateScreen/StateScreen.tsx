@@ -14,26 +14,19 @@ export const StateScreen = ({
   action,
   customScreen,
   illustration,
-  isLoading,
 }: StateScreenConfig & {
   type: 'empty' | 'no-results';
   isMobile?: boolean;
-  isLoading?: boolean;
 }) =>
   customScreen ? (
-    <div aria-busy={isLoading} inert={isLoading}>
-      {customScreen}
-    </div>
+    <div>{customScreen}</div>
   ) : (
     <div
       className={clsx(
         utilClasses.center,
         classes.base,
         isMobile && classes.radius,
-        isLoading && classes.loading,
       )}
-      aria-busy={isLoading}
-      inert={isLoading}
     >
       <Illustration
         name={

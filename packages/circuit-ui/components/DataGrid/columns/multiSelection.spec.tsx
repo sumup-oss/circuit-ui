@@ -100,12 +100,13 @@ describe('multiSelectionType', () => {
       'DataGrid',
       'Column type `multiSelection` options requires both `getOptionValue` and `getOptionLabel`.',
     );
-    const type = multiSelectionType(
-      // @ts-expect-error
-      { options: [{ name: 'foo', code: 'bar' }] },
-    );
 
-    expect(() => type.format(cell(['bar']))).toThrow(expectedError);
+    expect(() =>
+      multiSelectionType(
+        // @ts-expect-error
+        { options: [{ name: 'foo', code: 'bar' }] },
+      ),
+    ).toThrow(expectedError);
   });
 
   it('should return null for a nil value', () => {

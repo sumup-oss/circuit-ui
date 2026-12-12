@@ -3,7 +3,17 @@ import {
   type IconButtonProps,
 } from '../../../../../Button/index.js';
 import classes from './TriggerButton.module.css';
+import { useDataGridMeta } from '../../../../DataGridContext.js';
 
 export function TriggerButton(props: IconButtonProps) {
-  return <IconButton className={classes.base} {...props} size="s" />;
+  const { isLoading } = useDataGridMeta();
+
+  return (
+    <IconButton
+      className={classes.base}
+      {...props}
+      isLoading={isLoading}
+      size="s"
+    />
+  );
 }

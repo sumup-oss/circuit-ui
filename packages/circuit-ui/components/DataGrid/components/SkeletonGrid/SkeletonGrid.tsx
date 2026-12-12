@@ -4,26 +4,26 @@ import { Skeleton, SkeletonContainer } from '../../../Skeleton/index.js';
 
 import classes from './SkeletonGrid.module.css';
 import { clsx } from '../../../../styles/clsx.js';
-import type { Column } from '../../types.js';
+import type { ColumnConfig } from '../../types.js';
 
 export interface SkeletonGridProps<P> {
   /**
    * The number of skeleton rows to render.
    */
-  pageSize?: number;
+  pageSize: number;
   /**
    * The number of skeleton columns to render.
    */
-  columns: Column<P>[];
+  columns: ColumnConfig<P>[];
   gridId: string;
-  isMobile?: boolean;
+  isMobileView?: boolean;
 }
 
 const SkeletonGridComponent = <P,>({
-  pageSize = 10,
+  pageSize,
   columns,
   gridId,
-  isMobile,
+  isMobileView,
 }: SkeletonGridProps<P>) => (
   <>
     {Array.from({ length: pageSize }, (_row, rowIndex) => (
@@ -32,7 +32,7 @@ const SkeletonGridComponent = <P,>({
         key={`${gridId}-skeleton-row-${rowIndex}`}
         className={classes.row}
       >
-        {isMobile ? (
+        {isMobileView ? (
           <td className={classes['mobile-cell']}>
             <SkeletonContainer isLoading className={classes.container}>
               <div className={classes.labels}>

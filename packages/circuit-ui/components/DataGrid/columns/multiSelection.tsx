@@ -15,6 +15,7 @@ import { resolveOptions } from './options.js';
 export function multiSelectionType(
   options: ColumnTypeOptions<unknown, 'multiSelection'>,
 ): ColumnTypeOf<unknown, 'multiSelection'> {
+  const optionsToUse = resolveOptions('multiSelection', options);
   return {
     ...options,
     name: 'multiSelection',
@@ -22,7 +23,6 @@ export function multiSelectionType(
       if (isNil(value)) {
         return null;
       }
-      const optionsToUse = resolveOptions('multiSelection', options);
 
       if (!isStringArray(value) && !isNumberArray(value)) {
         throw new CircuitError(
@@ -35,11 +35,11 @@ export function multiSelectionType(
         return null;
       }
 
-      const stringValues = value.map((option) => String(option));
+      const stringValues = new Set(value.map((option) => String(option)));
 
       const valuesToDisplay = optionsToUse
         // convert to string before comparing
-        .filter((option) => stringValues.includes(String(option.value)));
+        .filter((option) => stringValues.has(String(option.value)));
 
       const { render } = options;
 

@@ -20,13 +20,13 @@ Use the DataGrid component to present tabular data that users need to explore, e
 It provides intuitive, spreadsheet-like interactions: users can move between cells with keyboard navigation and perform quick operations through controls embedded in the cells.
 Common actions include cell editing, row selection, search and filtering.
 
-Good fit for DataGrid::
+Good fit for DataGrid:
 
 - Lists of records, such as employees, where users need quick access to row actions like editing or deleting.
 - Product catalogs with nested rows and bulk actions.
 - Data with interactive content, such as links and menus.
 
-DataGrid may not be the best choice when::
+DataGrid may not be the best choice when:
 
 - The data is static and only needs tabular layout: use the [Table component](Components/Table/Docs)
 - Each row is an entry point to another view, such as a modal dialog, a new page, or a side panel: use the [ListItemGroup component](Components/ListItem/ListItemGroup/Docs)
@@ -51,6 +51,7 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `width`        | Fixes the width of the column to the given value, expressed in pixels                                                                          |
 | `filter`       | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
+| `sortable`     | Allows users to sort the data by this column. Requires `sortConfig` on the grid. See [sorting](#sorting).                                      |
 
 ```tsx
 import {
@@ -154,23 +155,22 @@ import {
 
 #### Date
 
-`dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
+`dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamp/Docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
 ```tsx
 {
   id: 'updated_at',
   label: 'Last updated',
-  type: {
-    name: 'date',
+  type: dateType({
     formatStyle: 'long',
-    variant: 'auto'
-  }
+    variant: 'auto',
+  }),
 }
 ```
 
 #### Single selection
 
-`singleSelectionType({ options, filterOptions?, render? })` maps a string value to a label. `options` is a list of `{ label, value }` objects, that can be filtered by the `filterOptions` function based on the current row.
+`singleSelectionType({ options, render? })` maps a string or number value to a label. `options` is a list of `{ label, value }` objects.
 
 ```tsx
 {
@@ -218,14 +218,14 @@ A value with no matching option is displayed as the raw string.
 
 #### Multiple selection
 
-`multiSelectionType({ options, render? })` maps an array of string values to labels. Options work the same way as single selection.
+`multiSelectionType({ options, render? })` maps an array of string or number values to labels. Options work the same way as single selection.
 
 The default display joins the selected labels with a comma. An empty array renders an empty cell.
 
 `render` is called once per selected option, with the option, and a React key that is unique to each option. Return one node per option:
 
 ```tsx
-render: (allergy, _options, key) => (
+render: (allergy, key) => (
   <Compact key={key} size="s">
     {allergy.label}
   </Compact>
@@ -317,42 +317,56 @@ It accepts a single `render` method with the row as an argument:
 ### Column visibility
 
 The grid can show and hide columns through a column picker control in the toolbar. By default, the picker is hidden and all columns are visible.
-To display the column picker, pass a `columnPickerConfig` prop. The prop is an object containing the labels the picker needs to render:
+The column picker is a slot. To display it, pass the `DataGridColumnPicker` component to the grid's `columnPicker` prop. It takes a `gridId` and the labels the picker needs to render:
 
 ```tsx
+import {
+  DataGrid,
+  DataGridColumnPicker,
+} from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   label="Gym members"
   columns={columns}
-  data={members}
-  columnPickerConfig={{
-    triggerLabel: "Toggle column visibility",
-    pickerLabel: "Choose the columns you want to display on this table",
-  }}
-/>
+  data={data}
+  columnPicker={
+    <DataGridColumnPicker
+      gridId="gym-members"
+      triggerLabel="Toggle column visibility"
+      pickerLabel="Choose the columns you want to display on this table"
+    />
+  }
+/>;
 ```
 
 In responsive mode, the picker is not available.
 
 <Story of={Stories.VisibleColumns} />
 
-The selection is saved in `sessionStorage` and restored when the grid mounts in the same browser tab. It is scoped to the grid `label`: grids that share a `label` share a selection.
+The selection is saved in `sessionStorage` and restored when the grid mounts in the same browser tab. It is scoped to the `gridId`: grids that share a `gridId` share a selection.
 
 ### General Search
 
-Pass a `searchBarConfig` prop to render a search bar above the grid. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
+Search is a slot. Pass the `DataGridSearch` component to the grid's `searchBar` prop to render a search bar above the grid. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
 Changes to the search bar clear any active [filters](#filtering). The `onSearch` callback receives the new query and the cleared filters as arguments, so a single call carries the full state. Use `debounceDelay` to limit how often `onSearch` fires while the user is typing.
+Use `initialSearchQuery` to prefill the search bar and fire `onSearch` with the provided query.
 
 ```tsx
+import { DataGrid, DataGridSearch } from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   label="Gym members"
   columns={columns}
-  data={filterMembers(filters)}
-  searchBarConfig={{
-    label: "Search everywhere...",
-    clearLabel: "Clear",
-    onSearch: searchRecords,
-  }}
-/>
+  data={data}
+  searchBar={
+    <DataGridSearch
+      label="Search everywhere..."
+      clearLabel="Clear"
+      onSearch={searchRecords}
+      initialSearchQuery="foo"
+    />
+  }
+/>;
 ```
 
 <Story of={Stories.WithSearchBar} />
@@ -365,9 +379,9 @@ Filters are configured on both column and component levels:
 - <strong>On columns</strong>: Set `filter: true` on a column to add a filter
   for it. Only columns of type `boolean`, `date`, `number`, `singleSelection`
   and `multiSelection` support filtering. Filters are not available on
-  `quick-actions`, `row-actions` and `custom` columns. For other column types,
-  use the [general search](#general-search ) feature. Use `filterConfig` to
-  provide other additional configuration data, such as labels.
+  `quick-actions` and `row-actions` columns. For other column types, use the
+  [general search](#general-search) feature. Use `filterConfig` to provide other
+  additional configuration data, such as labels.
 
 | Type              | Filter                | Required labels  | Applied value                                                        |
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
@@ -393,56 +407,84 @@ Filters are configured on both column and component levels:
 ```
 
 - <strong>On the component:</strong>
-  Pass a `filtersConfig` object to configure the filtering behavior. This prop
-  is required for the filters' rendering. When used with the [General
-  Search](#general-search) feature, `onFilter` will be called with the current
-  search query alongside the active selection of filters.
+  Filters are a slot. Pass the `DataGridFilters` component to the grid's
+  `filters` prop to render them. It takes the labels the filters need and the
+  `onFilter` callback. When used with the [General Search](#general-search)
+  feature, `onFilter` will be called with the current search query alongside the
+  active selection of filters.
 
 ```tsx
+import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   label="Gym members"
   columns={columns}
-  data={filterMembers(filters)}
-  filtersConfig={{
-    onFilter: searchRecords,
-    clearAllLabel: "Reset filters",
-    applyFilterLabel: "Apply",
-    clearFilterLabel: "Clear",
-  }}
-/>
+  data={data}
+  filters={
+    <DataGridFilters
+      onFilter={searchRecords}
+      clearAllLabel="Reset filters"
+      applyFilterLabel="Apply"
+      clearFilterLabel="Clear"
+    />
+  }
+/>;
 ```
+
+To preset the filters on the first load, pass them to DataGridFilters's `initialFilters` prop. The grid needs them to tell an empty data set from empty results.
+
+<Callout
+  body={
+    <span>
+      Note that the displayed filter controls correspond to the selection of
+      currently <a href="#column-visibility">visible columns</a> when using the
+      column visibility control.
+    </span>
+  }
+/>
 
 <Story of={Stories.WithFilters} />
 
 ### Pagination
 
-Pass a `pagination` object to add pagination capabilities to the grid.
-By default, the grid will show 10 items per page, and have `10`, `25` and `50` as page size options.
+Pagination is a slot. Pass the `DataGridPagination` component to the grid's `pagination` prop to add pagination capabilities.
+By default, the controls show 10 items per page, and have `10`, `25` and `50` as page size options.
+
 If the value of `pageSize` is not in the option set, the component will throw an error in development time.
 
 Use `onPageChange` and `onPageSizeChange` to respond to navigation events and update `currentPage` and `pageSize` respectively, and the set of visible data.
 
 ```tsx
+import {
+  DataGrid,
+  DataGridPagination,
+} from "@sumup-oss/circuit-ui/experimental";
+
 <DataGrid
   {...props}
-  pagination={{
-    total: 10,
-    pageSize: 20,
-    nextPageLabel: "Next page",
-    previousPageLabel: "Previous page",
-    pageSizeLabel: "Items per page",
-    currentPage: 1,
-    onPageChange: updateCurrentPage,
-    onPageSizeChange: updateItemsPerPage,
-    options: [
-      { label: "10", value: 10 },
-      { label: "20", value: 20 },
-      { label: "50", value: 50 },
-      { label: "100", value: 100 },
-    ],
-  }}
-/>
+  loadingRowCount={20}
+  pagination={
+    <DataGridPagination
+      totalPages={10}
+      pageSize={20}
+      nextPageLabel="Next page"
+      previousPageLabel="Previous page"
+      pageSizeLabel="Items per page"
+      currentPage={1}
+      onPageChange={updateCurrentPage}
+      onPageSizeChange={updateItemsPerPage}
+      options={[
+        { label: "10", value: 10 },
+        { label: "20", value: 20 },
+        { label: "50", value: 50 },
+        { label: "100", value: 100 },
+      ]}
+    />
+  }
+/>;
 ```
+
+While the first batch of data loads, the grid shows placeholder rows. Set `loadingRowCount` to the page size to display as many placeholders as rows will be loaded. The default is 10.
 
 In responsive mode, the page size selector is omitted and the passed `pageSize` value will be used as page size.
 
@@ -457,8 +499,6 @@ Mark a column as `sortable` and pass a `sortConfig` to enable sorting. The grid 
 Sortable columns show a sort icon when users hover over the header. Clicking the header cycles through ascending order, descending order and no sorting. `onSort` receives `{ columnId, direction }`, with `direction` being either `"ascending"` or `"descending"`, or `undefined` when the sorting is cleared, which renders the data in its original order.
 
 Describe the sort directions with `sortLabels` in the `sortConfig`, such as "Ascending" and "Descending". They apply to every sortable column.
-
-Use the `sortConfig.initialSortValue` property to set an initial sorting state of the grid.
 
 In the responsive view (a `mobileConfig` at widths up to `mobileBreakpoint`), the column headers are not rendered. Sort options are displayed in a modal sheet instead, accessible from the toolbar above the grid. Provide its labels with `mobileConfig.sort`. Without a `mobileConfig`, the table keeps its headers and scrolls horizontally on narrow screens, so users keep sorting from the headers.
 
@@ -477,10 +517,6 @@ In the responsive view (a `mobileConfig` at widths up to `mobileBreakpoint`), th
     onSort: sortData,
     title: "Sort by",
     sortLabels: { ascending: "Ascending", descending: "Descending" },
-    initialSortValue: {
-      columnId: "name",
-      direction: "descending",
-    },
   }}
   mobileConfig={{
     slots: { label: "name" },
@@ -539,7 +575,7 @@ When present, `mobileConfig.menu` will render a list of actions as a trailing me
 <DataGrid
   label="Gym members"
   columns={columns}
-  data={members}
+  data={data}
   mobileBreakpoint={1024}
   mobileConfig={{
     slots: {
@@ -563,7 +599,7 @@ When present, `mobileConfig.menu` will render a list of actions as a trailing me
 
 Use `isLoading`, `noDataConfig`, and `noResultsConfig` to cover loading, empty data, and empty search results.
 
-`noDataConfig` and `noResultsConfig` are required, you can provide either a structured screen or a `customScreen`.
+`noDataConfig` is required, and `noResultsConfig` is required when using the search or filtering features. For either, you can provide a structured screen or a `customScreen`.
 
 | Field              | Description                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -582,7 +618,7 @@ Only the state screen is rendered, so put the primary next step on `action`, suc
 <DataGrid
   label="Gym members"
   columns={columns}
-  data={members}
+  data={data}
   noDataConfig={{
     title: "No members yet",
     description: "New members will appear here.",
@@ -693,8 +729,6 @@ One cell is in the tab sequence at a time. The first column header is the initia
 Clicking a cell moves focus to that cell. Clicking a control inside a cell leaves focus on that control.
 
 Interactive elements inside a cell (buttons, links, inputs) stay out of the tab sequence until their cell is focused. They return to that state when the cell loses focus, so arrow-key navigation remains on the cells.
-
-Whenever the grid structure changes for any reason (the data, pagination, sort, or visible columns change), the unique tab stop of the grid is reset to the first cell of the first row.
 
 #### Sorting
 

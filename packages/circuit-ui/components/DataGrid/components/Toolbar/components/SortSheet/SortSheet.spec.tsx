@@ -24,6 +24,7 @@ import {
 } from '../../../../../../util/test-utils.js';
 
 import { SortSheet, type SortSheetProps } from './SortSheet.js';
+import { DataGridProvider } from '../../../../DataGridContext.js';
 
 describe('SortSheet', () => {
   const baseProps = {
@@ -37,36 +38,46 @@ describe('SortSheet', () => {
     clearLabel: 'Clear',
     onClose: vi.fn(),
     onApply: vi.fn(),
-    columns: [
-      {
-        id: 'name',
-        label: 'Name',
-        sortable: true,
-        type: textType(),
-      },
-      {
-        id: 'joined',
-        label: 'Joined',
-        sortable: true,
-        type: textType(),
-      },
-      { id: 'notes', label: 'Notes', type: textType() },
-    ],
-  } satisfies SortSheetProps<unknown>;
+  } satisfies SortSheetProps;
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
+  function renderSheet(props?: Partial<SortSheetProps>) {
+    return render(
+      <DataGridProvider
+        count={10}
+        columns={[
+          {
+            id: 'name',
+            label: 'Name',
+            sortable: true,
+            type: textType(),
+          },
+          {
+            id: 'joined',
+            label: 'Joined',
+            sortable: true,
+            type: textType(),
+          },
+          { id: 'notes', label: 'Notes', type: textType() },
+        ]}
+      >
+        <SortSheet {...baseProps} {...props} />
+      </DataGridProvider>,
+    );
+  }
+
   it('should show the title and description', () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     expect(screen.getByRole('dialog', { name: 'Sort by' })).toBeVisible();
     expect(screen.getByText(baseProps.description)).toBeVisible();
   });
 
   it('should list the sortable columns only', () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     const group = screen.getByRole('radiogroup', { name: 'Parameters' });
     expect(group).toBeVisible();
@@ -76,7 +87,7 @@ describe('SortSheet', () => {
   });
 
   it('should not preselect a column or an order', () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     expect(screen.getByRole('radiogroup', { name: 'Order' })).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Name' })).not.toBeChecked();
@@ -85,7 +96,7 @@ describe('SortSheet', () => {
   });
 
   it('should select the ascending order when a column is chosen', async () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Joined' }));
 
@@ -94,7 +105,7 @@ describe('SortSheet', () => {
   });
 
   it('should apply nothing when only the order is chosen', async () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Descending' }));
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
@@ -103,7 +114,7 @@ describe('SortSheet', () => {
   });
 
   it('should keep the order chosen before the column', async () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Descending' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Joined' }));
@@ -116,19 +127,19 @@ describe('SortSheet', () => {
   });
 
   it('should start from the applied sorting', () => {
-    render(
-      <SortSheet
-        {...baseProps}
-        value={{ columnId: 'name', direction: 'descending' }}
-      />,
-    );
+    renderSheet({
+      value: {
+        columnId: 'name',
+        direction: 'descending',
+      },
+    });
 
     expect(screen.getByRole('radio', { name: 'Name' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Descending' })).toBeChecked();
   });
 
   it('should apply the chosen sorting and close', async () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Name' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Descending' }));
@@ -143,7 +154,7 @@ describe('SortSheet', () => {
   });
 
   it('should keep the chosen direction when changing the column', async () => {
-    render(<SortSheet {...baseProps} />);
+    renderSheet();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Name' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Descending' }));
@@ -157,12 +168,7 @@ describe('SortSheet', () => {
   });
 
   it('should only clear the draft and apply nothing until Apply is clicked', async () => {
-    render(
-      <SortSheet
-        {...baseProps}
-        value={{ columnId: 'name', direction: 'ascending' }}
-      />,
-    );
+    renderSheet({ value: { columnId: 'name', direction: 'ascending' } });
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
@@ -176,12 +182,9 @@ describe('SortSheet', () => {
   });
 
   it('should meet accessibility guidelines', async () => {
-    const { baseElement } = render(
-      <SortSheet
-        {...baseProps}
-        value={{ columnId: 'name', direction: 'ascending' }}
-      />,
-    );
+    const { baseElement } = renderSheet({
+      value: { columnId: 'name', direction: 'ascending' },
+    });
 
     const actual = await axe(baseElement);
     expect(actual).toHaveNoViolations();

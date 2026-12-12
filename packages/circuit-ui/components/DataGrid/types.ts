@@ -2,8 +2,10 @@ import type { ActionMenuItemProps } from '../ActionMenu/index.js';
 import type { ReactNode } from 'react';
 import type { CustomAction } from './components/DefaultComponents/QuickActions/QuickActions.js';
 import type { ClickEvent } from '../../types/events.js';
-import type { FilterLabels } from './components/Toolbar/components/Filters/Filter/types.js';
-import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
+import type {
+  FilterLabels,
+  FilterValues,
+} from './components/Toolbar/components/Filters/Filter/types.js';
 import type { TimestampProps } from '../Timestamp/index.js';
 import type { ButtonProps } from '../Button/index.js';
 import type { IllustrationProps } from '@sumup-oss/illustrations';
@@ -26,10 +28,11 @@ export type ColumnPickerConfig = {
 };
 export interface WithColumnPicker {
   /**
-   * When present, displays a control that
-   * allows users to choose which columns are visible.
+   * Slot for the control that allows users to choose which columns are
+   * visible. Pass the `DataGridColumnPicker` component, which is only bundled
+   * when you import it. When omitted, all columns are visible.
    */
-  columnPickerConfig?: ColumnPickerConfig;
+  columnPicker?: ReactNode;
 }
 
 export type FiltersConfig = {
@@ -40,10 +43,6 @@ export type FiltersConfig = {
    * will contain the current search query.
    */
   onFilter: (value: FilterValues, query?: string) => void;
-  /**
-   * Presets the grid's filters on the first load
-   */
-  initialFilters?: FilterValues;
   /**
    * A Label for the action of applying a given filter
    */
@@ -56,15 +55,21 @@ export type FiltersConfig = {
    * A label for the action of clearing all filters
    */
   clearAllLabel: string;
+  /**
+   * Presets the grid's filters on the first load.
+   * Set it to the filters your initial data is filtered by, so that the grid
+   * can tell empty results from an empty data set.
+   */
+  initialFilters?: FilterValues;
 };
 
 export interface WithFilters {
   /**
-   * Configures the filters of the grid.
-   * Specific column filtering config is set
-   * on the column definition level
+   * Slot for the filters. Pass the `DataGridFilters` component, which is only
+   * bundled when you import it. Specific column filtering config is set on the
+   * column definition level. When omitted, the grid has no filters.
    */
-  filtersConfig?: FiltersConfig;
+  filters?: ReactNode;
 }
 
 export type SortDirection = 'ascending' | 'descending';
@@ -168,9 +173,10 @@ export type SearchBarConfig = {
 
 export interface WithSearchBar {
   /**
-   * Configuration object for the search capability.
+   * Slot for the search bar. Pass the `DataGridSearch` component, which is
+   * only bundled when you import it. When omitted, the grid has no search bar.
    */
-  searchBarConfig?: SearchBarConfig;
+  searchBar?: ReactNode;
 }
 
 type PaginationConfigBase = {
@@ -236,9 +242,11 @@ export type PaginationConfig = PaginationConfigBase &
 
 export interface WithPagination {
   /**
-   * Configuration properties for pagination
+   * Slot for the pagination controls. Pass the `DataGridPagination`
+   * component, which is only bundled when you import it.
+   * When omitted, the grid is not paginated.
    */
-  pagination?: PaginationConfig;
+  pagination?: ReactNode;
 }
 export type StateScreenConfig =
   | {
@@ -415,7 +423,7 @@ type RowActions<P> = {
 
 /**
  * Defines a column that displays a set of actions to enable users to perform various operations directly from the table rows.
- * It can accommodate up to four actions, any additional actions should be made available by defining a `quick-actions` column.
+ * It can accommodate up to four actions, any additional actions should be made available by defining a `row-actions` column.
  *
  */
 type QuickActions<P> = {
@@ -432,7 +440,7 @@ type MultiSelectionBase = {
   name: 'multiSelection';
   /**
    * Custom renders the selected options.
-   * @param value: the row data
+   * @param value: the matched option
    * @param key: a unique React key prop that should be added to the resulting ReactNode
    * @returns ReactNode
    */
@@ -580,7 +588,7 @@ export type ColumnTypeOf<P, Name extends ColumnTypeConfig<P>['name']> = Extract<
   { name: Name }
 >;
 
-type CustomActionMenuActions<P> = Omit<
+export type CustomActionMenuActions<P> = Omit<
   ActionMenuItemProps,
   'aria-description' | 'children' | 'onClick'
 > & {

@@ -22,6 +22,14 @@ export type { FileInputProps } from './components/FileInput/FileInput.js';
 // Data Grid
 export { DataGrid } from './components/DataGrid/DataGrid.js';
 export type { DataGridProps } from './components/DataGrid/DataGrid.js';
+export { DataGridPagination } from './components/DataGrid/components/Pagination/Pagination.js';
+export type { DataGridPaginationProps } from './components/DataGrid/components/Pagination/Pagination.js';
+export { DataGridColumnPicker } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
+export type { DataGridColumnPickerProps } from './components/DataGrid/components/ColumnPicker/ColumnPicker.js';
+export { DataGridFilters } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
+export type { DataGridFiltersProps } from './components/DataGrid/components/Toolbar/components/Filters/Filters.js';
+export { DataGridSearch } from './components/DataGrid/components/Toolbar/components/SearchBar/SearchBar.js';
+export type { DataGridSearchProps } from './components/DataGrid/components/Toolbar/components/SearchBar/SearchBar.js';
 
 export {
   booleanType,
