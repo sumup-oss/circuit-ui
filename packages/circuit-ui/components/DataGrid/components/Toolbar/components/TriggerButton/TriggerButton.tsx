@@ -12,7 +12,7 @@ export function TriggerButton(props: IconButtonProps) {
     <IconButton
       className={classes.base}
       {...props}
-      isLoading={isLoading}
+      disabled={isLoading}
       size="s"
     />
   );

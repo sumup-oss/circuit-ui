@@ -91,7 +91,6 @@ export function DataGridFilters({
           </Status>
         )}
         <TriggerButton
-          disabled={isLoading}
           icon={FilterIcon}
           onClick={() => setOpen(true)}
           aria-describedby={filterCountId}
