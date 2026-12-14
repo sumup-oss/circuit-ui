@@ -1,5 +1,11 @@
 # @sumup-oss/design-tokens
 
+## 10.3.0
+
+### Minor Changes
+
+- [#4080](https://github.com/sumup-oss/circuit-ui/pull/4080) [`af84e2c`](https://github.com/sumup-oss/circuit-ui/commit/af84e2cb5bfbafa84b9a21739882d1744b3c162b) Thanks [@sirineJ](https://github.com/sirineJ)! - Updated promo and brand color token for better legibility and contrast.
+
 ## 10.2.1
 
 ### Patch Changes
