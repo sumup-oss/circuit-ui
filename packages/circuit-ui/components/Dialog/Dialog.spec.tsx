@@ -317,6 +317,11 @@ describe('Dialog', () => {
           hidden: true,
         });
         vi.spyOn(dialog, 'close');
+        act(() => {
+          screen.getByRole('button', { name: 'Close', hidden: true }).focus();
+        });
+        // The first escape key press dismisses the tooltip of the focused button
+        await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         expect(dialog.close).toHaveBeenCalled();
         expect(props.onCloseEnd).toHaveBeenCalled();

@@ -21,8 +21,10 @@ import {
   axe,
   waitFor,
   screen,
+  act,
 } from '../../util/test-utils.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
+import { Modal } from '../Modal/index.js';
 
 import { SidePanel, type SidePanelProps } from './SidePanel.js';
 
@@ -93,6 +95,41 @@ describe('SidePanel', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('should not call the onClose callback when Esc is pressed and preventEscapeKeyClose is true', async () => {
+    const onClose = vi.fn();
+    renderComponent({
+      onClose,
+      preventEscapeKeyClose: true,
+      children: <button type="button">Inside panel</button>,
+    });
+
+    act(() => {
+      screen.getByRole('button', { name: 'Inside panel' }).focus();
+    });
+    await userEvent.keyboard('{Escape}');
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('should only close the tooltip of the focused button on the first Esc press', async () => {
+    const onClose = vi.fn();
+    renderComponent({ onClose });
+
+    const closeButton = screen.getByRole('button', { name: 'Close' });
+    act(() => {
+      closeButton.focus();
+    });
+    expect(screen.getByRole('tooltip')).toHaveAttribute('data-state', 'open');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute(
+      'data-state',
+      'closed',
+    );
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('should call the onClose callback when Esc is pressed', async () => {
     const onClose = vi.fn();
     renderComponent({ onClose });
@@ -101,9 +138,44 @@ describe('SidePanel', () => {
 
     await waitFor(() => expect(sidePanel).toBeVisible());
 
+    act(() => {
+      sidePanel.focus();
+    });
+    // The first escape key press dismisses the tooltip of the focused button
+    await userEvent.keyboard('{Escape}');
     await userEvent.keyboard('{Escape}');
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it.each([
+    ['can be closed', false],
+    ['cannot be closed', true],
+  ])('should not call the onClose callback when Esc is pressed inside a nested modal that %s', async (_, preventClose) => {
+    const onClose = vi.fn();
+    renderComponent({
+      onClose,
+      children: (
+        <Modal
+          open
+          preventClose={preventClose}
+          onClose={vi.fn()}
+          closeButtonLabel="Close modal"
+          aria-label="Nested modal"
+        >
+          <button type="button">Inside modal</button>
+        </Modal>
+      ),
+    });
+
+    act(() => {
+      screen
+        .getByRole('button', { name: 'Inside modal', hidden: true })
+        .focus();
+    });
+    await userEvent.keyboard('{Escape}');
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   describe('when the panel is not stacked', () => {
@@ -163,6 +235,11 @@ describe('SidePanel', () => {
       const onBack = vi.fn();
       renderComponent({ onBack });
 
+      act(() => {
+        screen.getByRole('button', { name: 'Back', hidden: true }).focus();
+      });
+      // The first escape key press dismisses the tooltip of the focused button
+      await userEvent.keyboard('{Escape}');
       await userEvent.keyboard('{Escape}');
 
       expect(onBack).toHaveBeenCalled();

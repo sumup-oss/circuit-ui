@@ -134,6 +134,24 @@ describe('Tooltip', () => {
     expect(tooltip).toHaveAttribute('data-state', 'closed');
   });
 
+  it('should close when the escape key is pressed while it is hovered without focus', async () => {
+    render(
+      <>
+        <button type="button">Other</button>
+        <Tooltip {...baseProps} />
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Other' }));
+    await userEvent.hover(screen.getByRole('button', { name: label }));
+    const tooltip = screen.getByRole('tooltip');
+
+    expect(tooltip).toHaveAttribute('data-state', 'open');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(tooltip).toHaveAttribute('data-state', 'closed');
+  });
+
   it('should close when another tooltip is opened', async () => {
     render(
       <>

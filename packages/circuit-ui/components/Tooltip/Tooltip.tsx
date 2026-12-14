@@ -125,6 +125,8 @@ export function Tooltip({
   const tooltipId = useId();
   const arrowRef = useRef<HTMLDivElement>(null);
   const [supportsPopover, setSupportsPopover] = useState<boolean | null>(null);
+  const [hasFocus, setHasFocus] = useState(false);
+  const referenceRef = useRef<Element | null>(null);
 
   const state = getState(supportsPopover !== null, activeTooltipId, tooltipId);
   const ariaAttributeName =
@@ -137,15 +139,18 @@ export function Tooltip({
     $activeTooltipId.set(null);
   }, []);
 
-  const handleEscapeClose = useCallback((event?: KeyboardEvent) => {
-     event?.stopPropagation()
-     event?.preventDefault();
-
-    $activeTooltipId.set(null);
-  }, []);
+  const handleEscapeClose = useCallback(
+    (event: KeyboardEvent) => {
+      // Keeps the component that the tooltip is in, e.g. a side panel, open.
+      event.preventDefault();
+      handleClose();
+    },
+    [handleClose],
+  );
 
   const handleFocus: FocusEventHandler = useCallback(
     (event) => {
+      setHasFocus(true);
       if (
         // Vitest and Jest use nwsapi to mock the `Element.matches` API.
         // It has a bug where `:focus-visible` is not matched unless
@@ -160,6 +165,11 @@ export function Tooltip({
     },
     [handleOpen],
   );
+  
+  const handleBlur = useCallback(() => {
+    setHasFocus(false);
+    handleClose();
+  }, [handleClose]);
 
   useEffect(() => {
     setSupportsPopover(
@@ -167,7 +177,6 @@ export function Tooltip({
         typeof HTMLElement.prototype.showPopover === 'function',
     );
   }, []);
-
 
   const { refs, floatingStyles, middlewareData, update, placement } =
     useFloating({
@@ -183,7 +192,12 @@ export function Tooltip({
         }),
       ],
     });
-  useEscapeKey(handleEscapeClose, state === State.open, {container: refs.reference.current as HTMLElement});
+
+  useEscapeKey(handleEscapeClose, state === State.open && hasFocus, {
+    container: referenceRef,
+  });
+  // A hovered tooltip can be dismissed regardless of the focus.
+  useEscapeKey(handleClose, state === State.open && !hasFocus);
 
   useEffect(() => {
     /* Intentionally running useEffect without dependencies
@@ -194,6 +208,7 @@ export function Tooltip({
     const selector = `[${ariaAttributeName}="${tooltipId}"]`;
     const referenceElement = document.querySelector(selector);
 
+    referenceRef.current = referenceElement;
     refs.setReference(referenceElement);
   });
 
@@ -240,7 +255,7 @@ export function Tooltip({
       <Component
         {...referenceProps}
         onFocus={handleFocus}
-        onBlur={handleClose}
+        onBlur={handleBlur}
         onMouseEnter={handleOpen}
         onMouseLeave={handleClose}
         className={classes.component}

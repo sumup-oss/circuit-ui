@@ -361,7 +361,9 @@ export function Dialog(props: DialogProps) {
     [handleDialogClose],
   );
 
-  useEscapeKey(handleEscapeKey, open && !preventEscapeKeyClose, {container: dialogRef.current});
+  useEscapeKey(handleEscapeKey, open && !preventEscapeKeyClose, {
+    container: dialogRef,
+  });
 
   useEffect(
     () => () => {

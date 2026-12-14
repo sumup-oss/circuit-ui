@@ -349,6 +349,33 @@ describe('SidePanelContext', () => {
         expect(screen.getByRole('dialog')).toBeVisible();
       });
 
+      it('should not close the side panel when the `onClose` callback rejects after pressing the escape key', async () => {
+        const onClose = vi.fn().mockRejectedValue('');
+        const Trigger = () => {
+          const { setSidePanel } = useContext(SidePanelContext);
+          return renderOpenButton(setSidePanel, {
+            onClose,
+            children: <button type="button">Inside panel</button>,
+          });
+        };
+
+        renderComponent(Trigger);
+
+        await userEvent.click(screen.getByText('Open panel'));
+        act(() => {
+          screen.getByRole('button', { name: 'Inside panel' }).focus();
+        });
+        await userEvent.keyboard('{Escape}');
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        const dialog = screen.getByRole<HTMLDialogElement>('dialog');
+        expect(dialog.open).toBe(true);
+        expect(dialog).toBeVisible();
+      });
+
       it('should close all side panels stacked above the one being closed', async () => {
         const Trigger = () => {
           const { setSidePanel, removeSidePanel } =

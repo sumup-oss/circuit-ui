@@ -17,7 +17,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRef, useState } from 'react';
 import { waitFor } from '@testing-library/react';
 
-import { act, axe, render, userEvent, screen } from '../../util/test-utils.js';
+import {
+  act,
+  axe,
+  render,
+  userEvent,
+  screen,
+  within,
+} from '../../util/test-utils.js';
 
 import { Popover, type PopoverProps } from './Popover.js';
 
@@ -192,6 +199,12 @@ describe('Popover', () => {
     it('should close the popover when clicking the escape key', async () => {
       renderPopover(baseProps);
 
+      const dialog = screen.getByRole('dialog', { hidden: true });
+      act(() => {
+        within(dialog).getByRole('button', { hidden: true }).focus();
+      });
+      // The first escape key press dismisses the tooltip of the focused button
+      await userEvent.keyboard('{Escape}');
       await userEvent.keyboard('{Escape}');
 
       await waitFor(() => expect(baseProps.onToggle).toHaveBeenCalledTimes(1));

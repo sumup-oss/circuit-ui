@@ -13,9 +13,19 @@
  * limitations under the License.
  */
 
-import { useEffect } from 'react';
+import { useEffect, type RefObject } from 'react';
 
 import { isEscape } from '../../util/key-codes.js';
+
+type UseEscapeKeyOptions = {
+  /**
+   * The element to listen on. The callback is only called while the focus is
+   * inside it, and not when a component nested inside it has already handled
+   * the key by preventing its default action.
+   * Without a container, the callback is called regardless of the focus.
+   */
+  container?: RefObject<Element | null>;
+};
 
 /**
  * Calls a function when the escape key is pressed.
@@ -24,31 +34,35 @@ import { isEscape } from '../../util/key-codes.js';
 export function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
-  options?:{container?: HTMLElement | null}
+  options: UseEscapeKeyOptions = {},
 ): void {
+  const { container } = options;
+
   useEffect(() => {
     if (!active) {
       return undefined;
     }
 
-    const handleEscapePress = (event: KeyboardEvent) => {
-      if (isEscape(event)) {
-        callback(event);
-      }
-    };
-    if(options?.container) {
-      options.container.addEventListener('keydown', handleEscapePress);
-    } else {
-      document.addEventListener('keydown', handleEscapePress);
+    const target = container ? container.current : document;
+
+    if (!target) {
+      return undefined;
     }
 
-
-    return () => {
-      if(options?.container) {
-        options.container.removeEventListener('keydown', handleEscapePress);
-      } else {
-        document.removeEventListener('keydown', handleEscapePress);
+    const handleEscapePress = (event: Event) => {
+      const keyboardEvent = event as KeyboardEvent;
+      if (!isEscape(keyboardEvent)) {
+        return;
       }
+      if (container && keyboardEvent.defaultPrevented) {
+        return;
+      }
+      callback(keyboardEvent);
     };
-  }, [callback, active]);
+
+    target.addEventListener('keydown', handleEscapePress);
+    return () => {
+      target.removeEventListener('keydown', handleEscapePress);
+    };
+  }, [callback, active, container]);
 }

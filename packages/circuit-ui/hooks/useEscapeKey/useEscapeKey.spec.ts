@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderHook, userEvent } from '../../util/test-utils.js';
 
@@ -36,5 +36,75 @@ describe('useEscapeKey', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(callback).not.toHaveBeenCalled();
+  });
+
+  describe('with a container', () => {
+    function createElement(parent: Element = document.body) {
+      const element = document.createElement('button');
+      parent.appendChild(element);
+      return element;
+    }
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('should call the callback when the focus is inside the container', async () => {
+      const callback = vi.fn();
+      const container = createElement();
+      renderHook(() =>
+        useEscapeKey(callback, true, { container: { current: container } }),
+      );
+
+      container.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call the callback when the focus is outside the container', async () => {
+      const callback = vi.fn();
+      const container = createElement();
+      const outside = createElement();
+      renderHook(() =>
+        useEscapeKey(callback, true, { container: { current: container } }),
+      );
+
+      outside.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(callback).not.toHaveBeenCalled();
+    });
+
+    it('should not call the callback when a nested component has handled the key', async () => {
+      const parentCallback = vi.fn();
+      const parent = document.createElement('div');
+      document.body.appendChild(parent);
+      const child = createElement(parent);
+      renderHook(() =>
+        useEscapeKey(parentCallback, true, { container: { current: parent } }),
+      );
+      renderHook(() =>
+        useEscapeKey((event) => event.preventDefault(), true, {
+          container: { current: child },
+        }),
+      );
+
+      child.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(parentCallback).not.toHaveBeenCalled();
+    });
+
+    it('should not listen on the document when the container is not mounted', async () => {
+      const callback = vi.fn();
+      renderHook(() =>
+        useEscapeKey(callback, true, { container: { current: null } }),
+      );
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(callback).not.toHaveBeenCalled();
+    });
   });
 });
