@@ -37,13 +37,6 @@ export interface WithColumnPicker {
 
 export type FiltersConfig = {
   /**
-   * Callback fired when one of the filters changes
-   * with an object containing the currently active filters.
-   * If the grid is configured with a search bar, a second parameter
-   * will contain the current search query.
-   */
-  onFilter: (value: FilterValues, query?: string) => void;
-  /**
    * A Label for the action of applying a given filter
    */
   applyFilterLabel: string;
@@ -148,13 +141,6 @@ export type SearchBarConfig = {
    * Label for the search bar
    */
   label: string;
-  /**
-   * A callback fired when the main search bar query changes, after the
-   * `debounceDelay`. If the grid has active filters, they are reset when
-   * the search query changes or is cleared, and the (empty) filters
-   * are passed as the second argument.
-   */
-  onSearch: (query: string, filters?: FilterValues) => void;
   /**
    * Visually hidden text label on the clear button for screen readers.
    * Crucial for accessibility.

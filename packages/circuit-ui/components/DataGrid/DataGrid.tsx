@@ -51,7 +51,7 @@ import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
 import {
-  DataGridProvider,
+  DataGridProvider, type DataGridProviderProps,
   useDataGridColumns,
   useDataGridFilters,
   useDataGridSearch,
@@ -118,6 +118,13 @@ export interface DataGridProps<P>
    */
   formattingLocale?: Locale;
   /**
+   * A callback fired when the search query or active filters change.
+   * Receives the current search query and active filters as arguments.
+   * When the search query changes or is cleared, active filters are reset
+   * and an empty object is passed as the second argument.
+   */
+  onSearch?: DataGridProviderProps['onSearch']
+  /**
    * A ref forwarded to the underlying `table` element.
    */
   ref?: Ref<HTMLTableElement>;
@@ -128,13 +135,14 @@ export interface DataGridProps<P>
  * edit, and act on records directly within the table.
  */
 export function DataGrid<P>(props: DataGridProps<P>) {
-  const { columns, data, isLoading = false } = props;
+  const { columns, data, onSearch, isLoading = false } = props;
 
   return (
     <DataGridProvider
       count={data.length}
       columns={columns}
       isLoading={isLoading}
+      onSearch={onSearch}
     >
       <DataGridContent {...props} />
     </DataGridProvider>
@@ -161,6 +169,7 @@ function DataGridContent<P>({
   isLoading = false,
   noDataConfig,
   noResultsConfig,
+  onSearch,
   ...props
 }: DataGridProps<P>) {
   const gridId = useId();
@@ -375,6 +384,18 @@ function DataGridContent<P>({
     throw new CircuitError(
       'DataGrid',
       'The `noResultsConfig` is required when using the search or filter features.',
+    );
+  }
+
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV !== 'test' &&
+    (filtersSlot || searchBar) &&
+    !onSearch
+  ) {
+    throw new CircuitError(
+      'DataGrid',
+      'The `onSearch` callback is required when using the search or filter features.',
     );
   }
 

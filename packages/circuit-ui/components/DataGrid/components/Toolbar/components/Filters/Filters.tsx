@@ -9,7 +9,6 @@ import {
   useDataGridColumns,
   useDataGridFilters,
   useDataGridMeta,
-  useDataGridSearch,
 } from '../../../../DataGridContext.js';
 import { Button } from '../../../../../Button/index.js';
 import { Status } from '../../../../../Status/index.js';
@@ -18,7 +17,7 @@ import { translations } from '../../translations/index.js';
 import { TriggerButton } from '../TriggerButton/TriggerButton.js';
 import { Filter } from './Filter/Filter.js';
 import { getFilterKind } from './Filter/FilterService.js';
-import type { FilterValue, FilterValues } from './Filter/types.js';
+import type { FilterValue } from './Filter/types.js';
 import { FilterSheet } from './FilterSheet/FilterSheet.js';
 import { useMedia } from '../../../../../../hooks/useMedia/index.js';
 
@@ -31,7 +30,6 @@ export type DataGridFiltersProps = FiltersConfig;
  * columns has a filter.
  */
 export function DataGridFilters({
-  onFilter,
   applyFilterLabel,
   clearFilterLabel,
   clearAllLabel,
@@ -39,7 +37,6 @@ export function DataGridFilters({
 }: DataGridFiltersProps) {
   const { isLoading } = useDataGridMeta('DataGridFilters', 'filters');
   const { columns } = useDataGridColumns('DataGridFilters', 'filters');
-  const { searchQuery } = useDataGridSearch('DataGridFilters', 'filters');
   const { activeFilters, setActiveFilters } = useDataGridFilters(
     'DataGridFilters',
     'filters',
@@ -57,21 +54,15 @@ export function DataGridFilters({
     }
     if (initialFilters) {
       setActiveFilters(initialFilters);
-      onFilter(initialFilters, searchQuery);
       hasSetInitialFilters.current = true;
     }
-  }, [initialFilters, searchQuery, onFilter, setActiveFilters]);
+  }, [initialFilters, setActiveFilters]);
 
   const hasFilters = columns.some((column) => getFilterKind(column));
 
   if (!hasFilters) {
     return null;
   }
-
-  const applyFilters = (value: FilterValues) => {
-    setActiveFilters(value);
-    onFilter(value, searchQuery);
-  };
 
   const onFilterChange = (column: string, filter?: FilterValue) => {
     const newValue = { ...activeFilters };
@@ -80,10 +71,10 @@ export function DataGridFilters({
     } else {
       newValue[column] = filter;
     }
-    applyFilters(newValue);
+    setActiveFilters(newValue);
   };
 
-  const clearAllFilters = () => applyFilters({});
+  const clearAllFilters = () => setActiveFilters({});
 
   if (isMobile) {
     return (
@@ -112,7 +103,7 @@ export function DataGridFilters({
           onClose={() => setOpen(false)}
           columns={columns}
           values={activeFilters}
-          onApply={applyFilters}
+          onApply={setActiveFilters}
           title={filtersLabel}
           clearAllButtonLabel={clearAllLabel}
           applyButtonLabel={applyFilterLabel}

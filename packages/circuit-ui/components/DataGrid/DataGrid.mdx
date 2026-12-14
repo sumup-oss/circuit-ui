@@ -349,8 +349,8 @@ The selection is saved in `sessionStorage` and restored when the grid mounts in 
 
 ### General Search
 
-Search is a slot. Pass the `DataGridSearch` component to the grid's `searchBar` prop to render a search bar above the grid. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
-Changes to the search bar clear any active [filters](#filtering). The `onSearch` callback receives the new query and the cleared filters as arguments, so a single call carries the full state. Use `debounceDelay` to limit how often `onSearch` fires while the user is typing.
+Search is a slot. Pass the `DataGridSearch` component to the grid's `searchBar` prop to render a search bar above the grid, and pass `onSearch` to `DataGrid` to handle changes. Use this feature to carry out flexible searches on the entirety of the data set, instead of filtering by a specific column.
+Changes to the search bar clear any active [filters](#filtering). The grid's `onSearch` callback receives the new query and the cleared filters as arguments, so a single call carries the full state. Use `debounceDelay` on `DataGridSearch` to limit how often `onSearch` fires while the user is typing.
 Use `initialSearchQuery` to prefill the search bar and fire `onSearch` with the provided query.
 
 ```tsx
@@ -360,11 +360,11 @@ import { DataGrid, DataGridSearch } from "@sumup-oss/circuit-ui/experimental";
   label="Gym members"
   columns={columns}
   data={data}
+  onSearch={searchRecords}
   searchBar={
     <DataGridSearch
       label="Search everywhere..."
       clearLabel="Clear"
-      onSearch={searchRecords}
       initialSearchQuery="foo"
     />
   }
@@ -410,10 +410,10 @@ Filters are configured on both column and component levels:
 
 - <strong>On the component:</strong>
   Filters are a slot. Pass the `DataGridFilters` component to the grid's
-  `filters` prop to render them. It takes the labels the filters need and the
-  `onFilter` callback. When used with the [General Search](#general-search)
-  feature, `onFilter` will be called with the current search query alongside the
-  active selection of filters.
+  `filters` prop to render them, and pass `onSearch` to `DataGrid` to handle
+  changes. Whenever filters change, `onSearch` is called with the current search
+  query (or an empty string when [General Search](#general-search) is not used)
+  and the active selection of filters.
 
 ```tsx
 import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
@@ -422,9 +422,9 @@ import { DataGrid, DataGridFilters } from "@sumup-oss/circuit-ui/experimental";
   label="Gym members"
   columns={columns}
   data={data}
+  onSearch={searchRecords}
   filters={
     <DataGridFilters
-      onFilter={searchRecords}
       clearAllLabel="Reset filters"
       applyFilterLabel="Apply"
       clearFilterLabel="Clear"

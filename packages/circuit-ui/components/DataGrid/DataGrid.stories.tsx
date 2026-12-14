@@ -431,9 +431,9 @@ export const Full = (args: DataGridProps<Member>) => {
       isLoading={isLoading}
       data={data}
       loadingRowCount={pagination.size}
+      onSearch={(query, filters) => search({ query, page: 1, filters })}
       filters={
         <DataGridFilters
-          onFilter={(filters, query) => search({ filters, query })}
           clearAllLabel="Clear all"
           applyFilterLabel="Apply"
           clearFilterLabel="Clear"
@@ -445,7 +445,6 @@ export const Full = (args: DataGridProps<Member>) => {
           label="Search everywhere..."
           clearLabel="Clear"
           debounceDelay={300}
-          onSearch={(query, filters) => search({ query, page: 1, filters })}
         />
       }
       sortConfig={{
@@ -517,11 +516,11 @@ export const NoResults = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
+      onSearch={(query) => search({ query })}
       searchBar={
         <DataGridSearch
           label="Search everywhere..."
           clearLabel="Clear"
-          onSearch={(query) => search({ query })}
           debounceDelay={0}
           initialSearchQuery="XX"
         />
@@ -539,12 +538,12 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
+      onSearch={(query) => search({ query })}
       searchBar={
         <DataGridSearch
           label="Search everywhere..."
           clearLabel="Clear"
           debounceDelay={300}
-          onSearch={(query) => search({ query })}
         />
       }
     />
@@ -566,9 +565,9 @@ export const WithFilters = (args: DataGridProps<Member>) => {
       {...args}
       isLoading={isLoading}
       data={data}
+      onSearch={(_query, filters) => search({ filters })}
       filters={
         <DataGridFilters
-          onFilter={(filters) => search({ filters })}
           clearAllLabel="Clear all"
           applyFilterLabel="Apply"
           clearFilterLabel="Clear"

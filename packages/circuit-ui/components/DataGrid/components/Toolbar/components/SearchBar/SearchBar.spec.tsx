@@ -36,7 +36,6 @@ describe('DataGridSearch', () => {
   const baseProps: DataGridSearchProps = {
     label: 'Search',
     clearLabel: 'Clear search',
-    onSearch,
   };
 
   afterEach(() => {
@@ -55,7 +54,12 @@ describe('DataGridSearch', () => {
     context: Partial<DataGridProviderProps> = {},
   ) {
     return render(
-      <DataGridProvider columns={columns} count={10} {...context}>
+      <DataGridProvider
+        columns={columns}
+        count={10}
+        onSearch={onSearch}
+        {...context}
+      >
         <DataGridSearch {...baseProps} {...props} />
       </DataGridProvider>,
     );
@@ -96,7 +100,7 @@ describe('DataGridSearch', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('jane', {});
 
     rerender(
-      <DataGridProvider columns={columns} count={10}>
+      <DataGridProvider columns={columns} count={10} onSearch={onSearch}>
         <DataGridSearch {...baseProps} initialSearchQuery="john" />
       </DataGridProvider>,
     );

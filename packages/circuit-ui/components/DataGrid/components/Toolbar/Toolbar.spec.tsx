@@ -7,13 +7,11 @@ import {
   render,
   screen,
   userEvent,
-  waitFor,
 } from '../../../../util/test-utils.js';
 
 import { columns } from '../../fixtures.js';
 import { Toolbar, type ToolbarProps } from './Toolbar.js';
 import { DataGridSearch } from './components/SearchBar/SearchBar.js';
-import { DataGridFilters } from './components/Filters/Filters.js';
 import {
   DataGridProvider,
   type DataGridProviderProps,
@@ -50,7 +48,6 @@ const columnPicker = <button type="button">{columnPickerLabel}</button>;
 
 const searchBarConfig = {
   label: 'Search',
-  onSearch: vi.fn(),
   clearLabel: 'Clear search',
   debounceDelay: 300,
 };
@@ -66,6 +63,8 @@ describe('Toolbar', () => {
     sortable: column.id === 'age',
   }));
 
+  const onSearch = vi.fn();
+
   function renderToolbar(
     props: Partial<ToolbarProps> = {},
     context: Partial<DataGridProviderProps> = {},
@@ -75,6 +74,7 @@ describe('Toolbar', () => {
         count={10}
         columns={sortableColumns}
         isLoading={false}
+        onSearch={onSearch}
         {...context}
       >
         <Toolbar {...props} />
@@ -152,20 +152,17 @@ describe('Toolbar', () => {
 
         changeSearch('ja');
 
-        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+        expect(onSearch).not.toHaveBeenCalled();
 
         act(() => {
           vi.advanceTimersByTime(299);
         });
-        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+        expect(onSearch).not.toHaveBeenCalled();
 
         act(() => {
           vi.advanceTimersByTime(1);
         });
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
-          'ja',
-          {},
-        );
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('ja', {});
       });
 
       it('should call onSearch immediately when no debounce delay is set', async () => {
@@ -180,10 +177,7 @@ describe('Toolbar', () => {
           vi.advanceTimersByTime(0);
         });
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
-          'ja',
-          {},
-        );
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('ja', {});
       });
 
       it('should update the input value immediately', async () => {
@@ -209,10 +203,7 @@ describe('Toolbar', () => {
           vi.advanceTimersByTime(300);
         });
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
-          'jane',
-          {},
-        );
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('jane', {});
       });
 
       it('should cancel a pending search when unmounting', async () => {
@@ -224,7 +215,7 @@ describe('Toolbar', () => {
           vi.advanceTimersByTime(300);
         });
 
-        expect(searchBarConfig.onSearch).not.toHaveBeenCalled();
+        expect(onSearch).not.toHaveBeenCalled();
       });
 
       it('should clear the search immediately and cancel a pending search', async () => {
@@ -237,61 +228,17 @@ describe('Toolbar', () => {
           screen.getByRole('button', { name: searchBarConfig.clearLabel }),
         );
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
-          '',
-          {},
-        );
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('', {});
 
         act(() => {
           vi.advanceTimersByTime(300);
         });
 
-        expect(searchBarConfig.onSearch).toHaveBeenCalledTimes(1);
+        expect(onSearch).toHaveBeenCalledTimes(1);
         expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
           '',
         );
       });
-    });
-
-    it('should not call onFilter when the search changes', async () => {
-      const onFilter = vi.fn();
-      const columnsWithFilters = columns.map((column) => ({
-        ...column,
-        filter: column.id === 'age',
-      }));
-      const initialFilters = { age: { min: 18 } };
-
-      renderToolbar(
-        {
-          searchBar: <DataGridSearch {...searchBarConfig} debounceDelay={0} />,
-          filters: (
-            <DataGridFilters
-              onFilter={onFilter}
-              applyFilterLabel="Apply"
-              clearFilterLabel="Clear"
-              clearAllLabel="Clear all"
-              initialFilters={{ age: { min: 18 } }}
-            />
-          ),
-        },
-        {
-          columns: columnsWithFilters,
-        },
-      );
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith(initialFilters, '');
-
-      await userEvent.type(
-        screen.getByRole('searchbox', { name: 'Search' }),
-        'j',
-      );
-
-      await waitFor(() =>
-        expect(searchBarConfig.onSearch).toHaveBeenCalledExactlyOnceWith(
-          'j',
-          {},
-        ),
-      );
-      expect(onFilter).not.toHaveBeenCalledTimes(2);
     });
 
     it('should clearSearch', async () => {
@@ -306,7 +253,7 @@ describe('Toolbar', () => {
       });
 
       await click(screen.getByRole('button', { name: 'Clear' }));
-      expect(searchBarConfig.onSearch).toHaveBeenLastCalledWith('', {});
+      expect(onSearch).toHaveBeenLastCalledWith('', {});
       await settle();
     });
   });

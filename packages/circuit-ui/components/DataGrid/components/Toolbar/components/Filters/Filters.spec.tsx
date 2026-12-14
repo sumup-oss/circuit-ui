@@ -78,10 +78,9 @@ describe('Filters', () => {
     },
   ];
 
-  const onFilter = vi.fn();
+  const onSearch = vi.fn();
 
   const baseProps = {
-    onFilter,
     applyFilterLabel: 'Apply',
     clearFilterLabel: 'Clear',
     clearAllLabel: 'Clear all',
@@ -102,7 +101,12 @@ describe('Filters', () => {
     context?: Partial<DataGridProviderProps>,
   ) {
     return render(
-      <DataGridProvider columns={columns} count={10} {...context}>
+      <DataGridProvider
+        columns={columns}
+        count={10}
+        onSearch={onSearch}
+        {...context}
+      >
         <Filters {...baseProps} {...props} />
       </DataGridProvider>,
     );
@@ -157,13 +161,10 @@ describe('Filters', () => {
       await userEvent.click(screen.getByRole('checkbox', { name: 'Active' }));
       await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
-      expect(onFilter).toHaveBeenLastCalledWith(
-        {
-          age: { min: 18 },
-          status: ['active'],
-        },
-        '',
-      );
+      expect(onSearch).toHaveBeenLastCalledWith('', {
+        age: { min: 18 },
+        status: ['active'],
+      });
     });
 
     it('should remove a cleared filter and keep the other filters', async () => {
@@ -174,7 +175,7 @@ describe('Filters', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Status (1)' }));
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
-      expect(onFilter).toHaveBeenLastCalledWith({ age: { min: 18 } }, '');
+      expect(onSearch).toHaveBeenLastCalledWith('', { age: { min: 18 } });
     });
 
     it('should not mutate the active filters', async () => {
@@ -194,7 +195,7 @@ describe('Filters', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
-      expect(onFilter).toHaveBeenLastCalledWith({}, '');
+      expect(onSearch).toHaveBeenLastCalledWith('', {});
     });
   });
 
@@ -263,10 +264,9 @@ describe('Filters', () => {
         vi.runAllTimers();
       });
 
-      expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-        { status: ['active'] },
-        '',
-      );
+      expect(onSearch).toHaveBeenCalledExactlyOnceWith('', {
+        status: ['active'],
+      });
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
@@ -280,7 +280,7 @@ describe('Filters', () => {
         vi.runAllTimers();
       });
 
-      expect(onFilter).not.toHaveBeenCalled();
+      expect(onSearch).not.toHaveBeenCalled();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });

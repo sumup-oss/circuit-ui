@@ -50,9 +50,8 @@ export type DataGridSearchContextValue = {
    */
   searchQuery: string;
   /**
-   * Changes the search query the grid displays and counts as active. It does
-   * not notify the consumer: the search bar does that with its `onSearch`
-   * callback.
+   * Changes the search query the grid displays and counts as active, clears
+   * any active filters, and notifies the consumer through `onSearch`.
    */
   setSearchQuery: (query: string) => void;
 };
@@ -63,8 +62,8 @@ export type DataGridFiltersContextValue = {
    */
   activeFilters: FilterValues;
   /**
-   * Changes the filters the grid displays and counts as active. It does not
-   * notify the consumer: the filters do that with their `onFilter` callback.
+   * Changes the filters the grid displays and counts as active, and notifies
+   * the consumer through `onSearch`.
    */
   setActiveFilters: (filters: FilterValues) => void;
 };
@@ -73,13 +72,21 @@ export const DataGridMetaContext =
   createContext<DataGridMetaContextValue | null>(null);
 export const DataGridColumnsContext =
   createContext<DataGridColumnsContextValue | null>(null);
-export const DataGridSearchContext =
-  createContext<DataGridSearchContextValue | null>(null);
-export const DataGridFiltersContext =
+const DataGridSearchContext = createContext<DataGridSearchContextValue | null>(
+  null,
+);
+const DataGridFiltersContext =
   createContext<DataGridFiltersContextValue | null>(null);
 
 export type DataGridProviderProps = DataGridMetaContextValue &
   Pick<DataGridColumnsContextValue, 'columns'> & {
+    /**
+     * A callback fired when the search query or active filters change.
+     * Receives the current search query and active filters as arguments.
+     * When the search query changes or is cleared, active filters are reset
+     * and an empty object is passed as the second argument.
+     */
+    onSearch?: (query?: string, filters?: FilterValues) => void;
     children: ReactNode;
   };
 
@@ -94,17 +101,30 @@ export function DataGridProvider({
   count,
   columns,
   isLoading,
+  onSearch,
 }: DataGridProviderProps) {
   const [selectedColumnIds, setVisibleColumnIds] = useState<string[]>();
   const [searchQuery, setSearchQueryValue] = useState('');
-  const [activeFilters, setActiveFilters] = useState<FilterValues>({});
+  const [activeFilters, setActiveFiltersValue] = useState<FilterValues>({});
 
-  const setSearchQuery = useCallback((query: string) => {
-    setSearchQueryValue(query);
-    setActiveFilters((current) =>
-      Object.keys(current).length > 0 ? {} : current,
-    );
-  }, []);
+  const setActiveFilters = useCallback(
+    (filters: FilterValues) => {
+      setActiveFiltersValue(filters);
+      onSearch?.(searchQuery, filters);
+    },
+    [onSearch, searchQuery],
+  );
+
+  const setSearchQuery = useCallback(
+    (query: string) => {
+      setSearchQueryValue(query);
+      setActiveFiltersValue((current) =>
+        Object.keys(current).length > 0 ? {} : current,
+      );
+      onSearch?.(query, {});
+    },
+    [onSearch],
+  );
 
   // Falls back to all columns when the selection matches none of them.
   const visibleColumnIds = useMemo(() => {
@@ -129,7 +149,7 @@ export function DataGridProvider({
 
   const filtersValue = useMemo(
     () => ({ activeFilters, setActiveFilters }),
-    [activeFilters],
+    [activeFilters, setActiveFilters],
   );
 
   return (

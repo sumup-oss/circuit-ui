@@ -50,17 +50,13 @@ const onSearch = vi.fn();
 
 const searchConfig = {
   label: 'Search',
-  onSearch,
   clearLabel: 'Clear',
   debounceDelay: 300,
 };
 
 const searchBar = <DataGridSearch {...searchConfig} />;
 
-const onFilter = vi.fn();
-
 const filtersConfig = {
-  onFilter,
   clearFilterLabel: 'Clear',
   applyFilterLabel: 'Apply',
   clearAllLabel: 'Clear all',
@@ -90,6 +86,7 @@ const defaultProps = {
   label: 'Members',
   formattingLocale: 'en-US',
   noDataConfig,
+  onSearch,
 } satisfies DataGridProps<Member>;
 
 function changeSearch(value: string) {
@@ -217,6 +214,41 @@ describe('DataGrid', () => {
         ),
       ).toThrow(
         '[DataGrid] The `noResultsConfig` is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
+    it('should throw an error when it has search and onSearch is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(
+          <DataGrid
+            {...defaultProps}
+            onSearch={undefined}
+            searchBar={searchBar}
+            noResultsConfig={noResultsConfig}
+          />,
+        ),
+      ).toThrow(
+        '[DataGrid] The `onSearch` callback is required when using the search or filter features.',
+      );
+      process.env.NODE_ENV = 'test';
+    });
+
+    it('should throw an error when it has filters and onSearch is not present', () => {
+      process.env.NODE_ENV = 'development';
+      expect(() =>
+        render(
+          <DataGrid
+            {...defaultProps}
+            onSearch={undefined}
+            filters={<DataGridFilters {...filtersConfig} />}
+            columns={columnsWithFilters}
+            noResultsConfig={noResultsConfig}
+          />,
+        ),
+      ).toThrow(
+        '[DataGrid] The `onSearch` callback is required when using the search or filter features.',
       );
       process.env.NODE_ENV = 'test';
     });
@@ -516,7 +548,7 @@ describe('DataGrid', () => {
         act(() => {
           vi.runAllTimers();
         });
-        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('P', {});
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('P', {});
       });
       it('should reset the active filters and pass them to onSearch when searching', async () => {
         render(
@@ -536,15 +568,18 @@ describe('DataGrid', () => {
         expect(
           screen.getByRole('button', { name: 'Age (≥ 18)' }),
         ).toBeVisible();
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('', {
+          age: { min: 18 },
+        });
 
         changeSearch('ja');
         act(() => {
           vi.advanceTimersByTime(300);
         });
 
-        expect(searchConfig.onSearch).toHaveBeenCalledExactlyOnceWith('ja', {});
         expect(screen.getByRole('button', { name: 'Age' })).toBeVisible();
-        expect(onFilter).toHaveBeenCalledOnce();
+        expect(onSearch).toHaveBeenCalledTimes(2);
+        expect(onSearch).toHaveBeenLastCalledWith('ja', {});
       });
     });
     describe('Filters', () => {
@@ -624,22 +659,7 @@ describe('DataGrid', () => {
         expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
       });
 
-      it('should not call onFilter when the search changes and no filter is active', () => {
-        render(
-          <DataGrid
-            {...defaultProps}
-            searchBar={searchBar}
-            filters={<DataGridFilters {...filtersConfig} />}
-            columns={columnsWithFilters.slice(0, 2)}
-          />,
-        );
-
-        changeSearch('j');
-
-        expect(onFilter).not.toHaveBeenCalled();
-      });
-
-      it('should call the onFilter with the search query when a filter is set', async () => {
+      it('should call the onSearch with the search query when a filter is set', async () => {
         const age = columnsWithFilters[1];
         render(
           <DataGrid
@@ -656,13 +676,12 @@ describe('DataGrid', () => {
           target: { value: '18' },
         });
         await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-          { [age.id]: { min: 18 } },
-          'foo',
-        );
+        expect(onSearch).toHaveBeenLastCalledWith('foo', {
+          [age.id]: { min: 18 },
+        });
       });
 
-      it('should call the onFilter when a filter is set', async () => {
+      it('should call the onSearch when a filter is set', async () => {
         const age = columnsWithFilters[1];
         render(
           <DataGrid
@@ -676,12 +695,9 @@ describe('DataGrid', () => {
           target: { value: '18' },
         });
         await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-        expect(onFilter).toHaveBeenCalledExactlyOnceWith(
-          {
-            [age.id]: { min: 18 },
-          },
-          '',
-        );
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith('', {
+          [age.id]: { min: 18 },
+        });
       });
     });
   });

@@ -24,7 +24,6 @@ export type DataGridSearchProps = SearchBarConfig;
  */
 export const DataGridSearch = memo(function SearchBar({
   label,
-  onSearch,
   clearLabel,
   debounceDelay,
   initialSearchQuery,
@@ -45,18 +44,16 @@ export const DataGridSearch = memo(function SearchBar({
     }
     if (initialSearchQuery) {
       setSearchQuery(initialSearchQuery);
-      onSearch(initialSearchQuery, {});
       hasSetInitialSearch.current = true;
     }
-  }, [initialSearchQuery, onSearch, setSearchQuery]);
+  }, [initialSearchQuery, setSearchQuery]);
 
   const debouncedOnSearch = useMemo(
     () =>
       debounce((query: string) => {
-        onSearch(query, {});
         setSearchQuery(query);
       }, debounceDelay ?? 0),
-    [onSearch, setSearchQuery, debounceDelay],
+    [setSearchQuery, debounceDelay],
   );
 
   useEffect(
@@ -83,9 +80,8 @@ export const DataGridSearch = memo(function SearchBar({
     // Clearing is immediate, so drop any pending debounced search.
     debouncedOnSearch?.cancel();
 
-    onSearch('', {});
     setSearchQuery('');
-  }, [onSearch, setSearchQuery, debouncedOnSearch]);
+  }, [setSearchQuery, debouncedOnSearch]);
 
   return (
     <SearchInput
