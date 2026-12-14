@@ -137,6 +137,13 @@ export function Tooltip({
     $activeTooltipId.set(null);
   }, []);
 
+  const handleEscapeClose = useCallback((event?: KeyboardEvent) => {
+     event?.stopPropagation()
+     event?.preventDefault();
+
+    $activeTooltipId.set(null);
+  }, []);
+
   const handleFocus: FocusEventHandler = useCallback(
     (event) => {
       if (
@@ -161,7 +168,6 @@ export function Tooltip({
     );
   }, []);
 
-  useEscapeKey(handleClose, state === State.open);
 
   const { refs, floatingStyles, middlewareData, update, placement } =
     useFloating({
@@ -177,6 +183,7 @@ export function Tooltip({
         }),
       ],
     });
+  useEscapeKey(handleEscapeClose, state === State.open, {container: refs.reference.current as HTMLElement});
 
   useEffect(() => {
     /* Intentionally running useEffect without dependencies

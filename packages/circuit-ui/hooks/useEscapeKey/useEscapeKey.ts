@@ -24,6 +24,7 @@ import { isEscape } from '../../util/key-codes.js';
 export function useEscapeKey(
   callback: (event: KeyboardEvent) => void,
   active = true,
+  options?:{container?: HTMLElement | null}
 ): void {
   useEffect(() => {
     if (!active) {
@@ -35,10 +36,19 @@ export function useEscapeKey(
         callback(event);
       }
     };
+    if(options?.container) {
+      options.container.addEventListener('keydown', handleEscapePress);
+    } else {
+      document.addEventListener('keydown', handleEscapePress);
+    }
 
-    document.addEventListener('keydown', handleEscapePress);
+
     return () => {
-      document.removeEventListener('keydown', handleEscapePress);
+      if(options?.container) {
+        options.container.removeEventListener('keydown', handleEscapePress);
+      } else {
+        document.removeEventListener('keydown', handleEscapePress);
+      }
     };
   }, [callback, active]);
 }

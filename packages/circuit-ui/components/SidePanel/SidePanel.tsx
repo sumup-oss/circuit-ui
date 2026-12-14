@@ -21,7 +21,6 @@ import {
   useState,
   type UIEventHandler,
   type Ref,
-  useCallback,
 } from 'react';
 
 import { isFunction } from '../../util/type-check.js';
@@ -29,7 +28,6 @@ import { Dialog, type DialogProps } from '../Dialog/Dialog.js';
 import { clsx } from '../../styles/clsx.js';
 import { useTranslations } from '../../hooks/useTranslations/useTranslations.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
-import { useEscapeKey } from '../../hooks/useEscapeKey/index.js';
 
 import { Header } from './components/Header/index.js';
 import type { SidePanelHookProps } from './useSidePanel.js';
@@ -88,12 +86,6 @@ export function SidePanel(props: SidePanelProps) {
       [onCloseEnd],
     );
 
-    const escapeHandler = useCallback(() => {
-      (onBack || onClose)?.();
-    }, [onBack, onClose]);
-
-    useEscapeKey(escapeHandler, open && !preventEscapeKeyClose);
-
     return (
       <Dialog
         {...rest}
@@ -105,7 +97,6 @@ export function SidePanel(props: SidePanelProps) {
         className={clsx(classes.base, animationClass, className)}
         onCloseEnd={onBack || onClose}
         preventOutsideClickClose={true}
-        preventEscapeKeyClose={true}
         hideCloseButton
       >
         <div className={classes.wrapper} onScroll={handleScroll}>
