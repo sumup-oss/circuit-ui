@@ -108,16 +108,16 @@ Missing values (`null` or `undefined`) render an empty cell. Action columns (`qu
 
 #### Default formatting
 
-| Type              | Value                        | Displayed as                                                                            |
-| ----------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| `text`            | `string`                     | The string, in a small Body.                                                            |
-| `number`          | `number` or numeric `string` | The number, formatted with `formattingLocale` and `formattingOptions`, in a small Body. |
-| `boolean`         | `boolean` `"true"/"false"`   | A success checkmark or a danger close icon.                                             |
-| `date`            | Zoned date-time `string`     | A Circuit-UI [Timestamp](Components/Timestamp/Docs).                                    |
-| `singleSelection` | `string or number`           | The label of the matching option, in a small Body.                                      |
-| `multiSelection`  | `string[] or number []`      | The selected labels, joined with a comma.                                               |
-| `quick-actions`   | —                            | Icon buttons.                                                                           |
-| `row-actions`     | —                            | A more-actions menu.                                                                    |
+| Type              | Value                        | Displayed as                                                         |
+| ----------------- | ---------------------------- | -------------------------------------------------------------------- |
+| `text`            | `string`                     | A string                                                             |
+| `number`          | `number` or numeric `string` | A number, formatted with `formattingLocale` and `formattingOptions`. |
+| `boolean`         | `boolean` `"true"/"false"`   | A success checkmark or a danger close icon.                          |
+| `date`            | Zoned date-time `string`     | A Circuit-UI [Timestamp](Components/Timestamp/Docs).                 |
+| `singleSelection` | `string or number`           | The label of the matching option.                                    |
+| `multiSelection`  | `string[] or number []`      | The selected labels, joined with a comma.                            |
+| `quick-actions`   | —                            | Icon buttons.                                                        |
+| `row-actions`     | —                            | A more-actions menu.                                                 |
 
 The grid throws when a present value does not match its column type (`custom` being the exception):
 
@@ -157,14 +157,11 @@ import {
 `dateType({ formatStyle?, includeTime?, variant? })` displays a [Timestamp](Components/Timestamps/docs). The value must be a [zoned date-time](https://tc39.es/proposal-temporal/docs/zoneddatetime.html) string: an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) date-time plus an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Accepts the same customisation properties as the Timestamp component: `includeTime`, `formatStyle` and `variant`.
 
 ```tsx
+import {dateType} from "@sumup-oss/circuit-ui/experimental";
 {
   id: 'updated_at',
   label: 'Last updated',
-  type: {
-    name: 'date',
-    formatStyle: 'long',
-    variant: 'auto'
-  }
+  type: dateType({ formatStyle: 'long', includeTime: true, variant: 'auto' })
 }
 ```
 
@@ -335,7 +332,7 @@ In responsive mode, the picker is not available.
 
 <Story of={Stories.VisibleColumns} />
 
-The selection is saved in `sessionStorage` and restored when the grid mounts in the same browser tab. It is scoped to the grid `label`: grids that share a `label` share a selection.
+The selection is saved in `sessionStorage` and restored when the grid mounts in the same browser tab. It is scoped to the `gridId` provided in the `columnPickerConfig` : grids that share a `gridId` share a selection.
 
 ### General Search
 

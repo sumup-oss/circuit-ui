@@ -12,7 +12,7 @@ export interface SkeletonGridProps<P> {
    */
   pageSize?: number;
   /**
-   * The number of skeleton columns to render.
+   * The columns of the grid. A skeleton cell is rendered for each corresponding cell.
    */
   columns: Column<P>[];
   gridId: string;

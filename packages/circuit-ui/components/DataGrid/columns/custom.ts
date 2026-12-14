@@ -6,11 +6,11 @@ import type { ColumnTypeOf, ColumnTypeOptions } from '../types.js';
  * also when the cell has no value.
  */
 export function customType<P>(
-  options: ColumnTypeOptions<P, 'custom'> = {},
+  options: ColumnTypeOptions<P, 'custom'>,
 ): ColumnTypeOf<P, 'custom'> {
   return {
     ...options,
     name: 'custom',
-    format: ({ data }) => options.render?.(data),
+    format: ({ data }) => options.render(data),
   };
 }

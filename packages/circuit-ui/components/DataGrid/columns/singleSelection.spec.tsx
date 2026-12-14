@@ -94,12 +94,13 @@ describe('singleSelectionType', () => {
       'DataGrid',
       'Column type `singleSelection` options requires both `getOptionValue` and `getOptionLabel`.',
     );
-    const type = singleSelectionType(
-      // @ts-expect-error
-      { options: [{ name: 'foo', code: 'bar' }] },
-    );
 
-    expect(() => type.format(cell('bar'))).toThrow(expectedError);
+    expect(() =>
+      singleSelectionType(
+        // @ts-expect-error
+        { options: [{ name: 'foo', code: 'bar' }] },
+      ),
+    ).toThrow(expectedError);
   });
 
   it('should return null for a nil value', () => {

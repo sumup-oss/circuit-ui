@@ -10,6 +10,7 @@ import { resolveOptions } from './options.js';
 export function singleSelectionType(
   options: ColumnTypeOptions<unknown, 'singleSelection'>,
 ): ColumnTypeOf<unknown, 'singleSelection'> {
+  const optionsToUse = resolveOptions('singleSelection', options);
   return {
     ...options,
     name: 'singleSelection',
@@ -17,7 +18,6 @@ export function singleSelectionType(
       if (isNil(value)) {
         return null;
       }
-      const optionsToUse = resolveOptions('singleSelection', options);
 
       if (!isStringOrNumber(value)) {
         throw new CircuitError(

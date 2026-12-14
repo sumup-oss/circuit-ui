@@ -16,7 +16,7 @@ const cell = (value: BasicType) => ({
 
 describe('customType', () => {
   it('should name the column type', () => {
-    expect(customType().name).toBe('custom');
+    expect(customType({ render: vi.fn() }).name).toBe('custom');
   });
 
   it('should render the row data', () => {
@@ -36,6 +36,8 @@ describe('customType', () => {
   });
 
   it('should render nothing without a render function', () => {
-    expect(customType().format(cell('Elena'))).toBeUndefined();
+    expect(
+      customType({ render: vi.fn() }).format(cell('Elena')),
+    ).toBeUndefined();
   });
 });

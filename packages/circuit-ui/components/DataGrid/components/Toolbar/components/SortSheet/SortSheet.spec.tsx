@@ -1,4 +1,3 @@
-import { textType } from '../../../../columns/index.js';
 /**
  * Copyright 2026, SumUp Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,6 +23,7 @@ import {
 } from '../../../../../../util/test-utils.js';
 
 import { SortSheet, type SortSheetProps } from './SortSheet.js';
+import { textType } from '../../../../columns/index.js';
 
 describe('SortSheet', () => {
   const baseProps = {

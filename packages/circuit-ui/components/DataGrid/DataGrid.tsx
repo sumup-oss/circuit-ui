@@ -53,7 +53,7 @@ import { StateScreen } from './components/StateScreen/StateScreen.js';
 import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
-import { isStringArray } from '../../util/type-check.js';
+import { getGridStorageKey } from './DataGridService.js';
 
 export interface DataGridProps<P>
   extends WithPagination,
@@ -154,27 +154,22 @@ export function DataGrid<P>({
   const lastActiveCell = useRef<number[]>([0, 0]);
 
   useEffect(() => {
+    if (!columnPickerConfig?.gridId) {
+      setVisibleColumns(columns);
+      return;
+    }
     try {
-      if (!columnPickerConfig?.gridId) {
-        setVisibleColumns(columns);
-        return;
-      }
       const storedColumns = sessionStorage
-        .getItem(`cui-grid-${columnPickerConfig?.gridId}-visible-columns`)
+        .getItem(getGridStorageKey(columnPickerConfig.gridId))
         ?.split('|');
-      const isValid =
-        !!storedColumns &&
-        isStringArray(storedColumns) &&
-        storedColumns.length > 0;
+      const isValid = !!storedColumns && storedColumns.length > 0;
       const colsToUse = isValid
         ? columns.filter(({ id }) => storedColumns.includes(id))
         : columns;
       // for stale column ids that no longer apply,
       // clear up the session storage and default back to `columns`
       if (colsToUse.length === 0) {
-        sessionStorage.removeItem(
-          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
-        );
+        sessionStorage.removeItem(getGridStorageKey(columnPickerConfig.gridId));
         setVisibleColumns(columns);
       } else {
         setVisibleColumns(colsToUse);
@@ -228,8 +223,7 @@ export function DataGrid<P>({
       const [currentX, currentY] = lastActiveCell.current;
       if (newX !== currentX || newY !== currentY || bypass) {
         lastActiveCell.current = [newX, newY];
-        let newActiveCell: HTMLTableCellElement | null;
-        newActiveCell = table.querySelector<HTMLTableCellElement>(
+        let newActiveCell = table.querySelector<HTMLTableCellElement>(
           `[data-x="${newX}"][data-y="${newY}"]`,
         );
 
@@ -240,7 +234,7 @@ export function DataGrid<P>({
           );
           lastActiveCell.current = [0, 0];
         }
-        const activeCell = table?.querySelector(':is(td, th)[tabindex="0"]');
+        const activeCell = table.querySelector(':is(td, th)[tabindex="0"]');
 
         activeCell?.setAttribute('tabindex', '-1');
         newActiveCell?.setAttribute('tabindex', '0');
@@ -369,11 +363,14 @@ export function DataGrid<P>({
 
   const onVisibleColumnChange = useCallback(
     (value: string[]) => {
+      if (!columnPickerConfig?.gridId) {
+        return;
+      }
       const newValue = columns.filter(({ id }) => value.includes(id));
       setVisibleColumns(newValue);
       try {
         sessionStorage.setItem(
-          `cui-grid-${columnPickerConfig?.gridId}-visible-columns`,
+          getGridStorageKey(columnPickerConfig.gridId),
           value.join('|'),
         );
       } catch {

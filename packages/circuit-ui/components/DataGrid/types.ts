@@ -509,7 +509,7 @@ export type ColumnTypeConfig<P> =
   | QuickActions<P>
   | {
       name: 'custom';
-      render?: (value: P) => ReactNode;
+      render: (value: P) => ReactNode;
     };
 
 /**
