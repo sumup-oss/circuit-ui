@@ -94,7 +94,7 @@ describe('useEscapeKey', () => {
       expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    it('should only call the most recently activated callback when the focus is outside all containers', async () => {
+    it('should not call any callback when the focus is outside all containers', async () => {
       const firstCallback = vi.fn();
       const secondCallback = vi.fn();
       const first = createElement();
@@ -111,7 +111,7 @@ describe('useEscapeKey', () => {
       await userEvent.keyboard('{Escape}');
 
       expect(firstCallback).not.toHaveBeenCalled();
-      expect(secondCallback).toHaveBeenCalledTimes(1);
+      expect(secondCallback).not.toHaveBeenCalled();
     });
 
     it('should call the callbacks of components that are not nested independently', async () => {

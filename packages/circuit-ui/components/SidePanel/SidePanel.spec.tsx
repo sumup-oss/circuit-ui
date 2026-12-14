@@ -110,7 +110,7 @@ describe('SidePanel', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('should call the onClose callback when Esc is pressed while the focus is outside', async () => {
+  it('should not call the onClose callback when Esc is pressed while the focus is outside', async () => {
     const onClose = vi.fn();
     render(
       <>
@@ -120,11 +120,9 @@ describe('SidePanel', () => {
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
-    // The first escape key press dismisses the open tooltip
-    await userEvent.keyboard('{Escape}');
     await userEvent.keyboard('{Escape}');
 
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('should not call the onClose callback when Esc is pressed while a modal that cannot be closed is open', async () => {

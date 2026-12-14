@@ -50,7 +50,7 @@ The hook prevents the escape key's default action, so that native modal dialogs 
 
 ### Focus
 
-Move the focus into the component when you open it. If the focus is outside of every component, the escape key goes to the most recently activated one, e.g. a side panel closes even when the focus is in the page behind it.
+Move the focus into the component when you open it. If the focus is outside of every component, the escape key doesn't close any of them, e.g. a side panel stays open while the focus is in the page behind it.
 
 Set `modal` to `true` for components that make the rest of the page inert while they're open, such as modal dialogs. The escape key then always belongs to them, even when the focus has moved to the body.
 

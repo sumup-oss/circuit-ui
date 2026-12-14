@@ -144,11 +144,7 @@ function handleKeyDown(event: KeyboardEvent) {
   const path = event.composedPath();
   const stacks = getStacks(entries.map(resolve));
   const focusedStacks = stacks.filter((stack) => hasFocus(stack, path));
-  // When the focus is outside of every stack, the escape key goes to the
-  // stack that was activated last, which is always the last one.
-  const receivingStacks =
-    focusedStacks.length > 0 ? focusedStacks : stacks.slice(-1);
-  const topmostEntries = receivingStacks.map(
+  const topmostEntries = focusedStacks.map(
     (stack) => stack[stack.length - 1].entry,
   );
 
@@ -184,10 +180,9 @@ function unregister(entry: Entry) {
 
 /**
  * Calls a function when the escape key is pressed while the focus is inside
- * the component, or while the focus is outside of every component and this
- * one was activated most recently. Nested components, such as a tooltip in a
- * modal, are dismissed one at a time, starting with the most recently
- * activated one.
+ * the component or a component it's stacked with. Nested components, such as
+ * a tooltip in a modal, are dismissed one at a time, starting with the most
+ * recently activated one.
  * Pass a no-op callback to block the escape key from reaching the components
  * that it is nested in. Deactivate it when not used to improve performance.
  */
