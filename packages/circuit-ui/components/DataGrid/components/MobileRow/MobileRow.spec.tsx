@@ -157,7 +157,7 @@ describe('MobileRow', () => {
       />,
     );
 
-    const trigger = screen.getByRole('button', { name: 'Actions' });
+    const trigger = await screen.findByRole('button', { name: 'Actions' });
     expect(trigger).toBeVisible();
     expect(trigger).toHaveAttribute(
       'aria-description',
@@ -203,7 +203,7 @@ describe('MobileRow', () => {
       />,
     );
 
-    await click(screen.getByRole('button', { name: 'Actions' }));
+    await click(await screen.findByRole('button', { name: 'Actions' }));
 
     const edit = screen.getByRole('button', { name: `Edit ${fullName}` });
     expect(edit).toHaveAttribute('aria-description', `Edit ${fullName}`);
@@ -247,7 +247,7 @@ describe('MobileRow', () => {
       />,
     );
 
-    const trigger = screen.getByRole('button', { name: 'Actions' });
+    const trigger = await screen.findByRole('button', { name: 'Actions' });
     await settle(() => {
       trigger.focus();
     });
@@ -274,6 +274,8 @@ describe('MobileRow', () => {
         }}
       />,
     );
+
+    await screen.findByRole('button', { name: 'Actions' });
 
     await act(async () => {
       const actual = await axe(container);
