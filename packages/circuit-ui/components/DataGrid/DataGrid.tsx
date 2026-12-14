@@ -51,7 +51,8 @@ import { SkeletonGrid } from './components/SkeletonGrid/SkeletonGrid.js';
 
 import { MobileRow } from './components/MobileRow/MobileRow.js';
 import {
-  DataGridProvider, type DataGridProviderProps,
+  DataGridProvider,
+  type DataGridProviderProps,
   useDataGridColumns,
   useDataGridFilters,
   useDataGridSearch,
@@ -123,7 +124,7 @@ export interface DataGridProps<P>
    * When the search query changes or is cleared, active filters are reset
    * and an empty object is passed as the second argument.
    */
-  onSearch?: DataGridProviderProps['onSearch']
+  onSearch?: DataGridProviderProps['onSearch'];
   /**
    * A ref forwarded to the underlying `table` element.
    */
