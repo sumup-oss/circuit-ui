@@ -165,7 +165,7 @@ export function Tooltip({
     },
     [handleOpen],
   );
-  
+
   const handleBlur = useCallback(() => {
     setHasFocus(false);
     handleClose();
