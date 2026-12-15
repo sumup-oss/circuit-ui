@@ -16,12 +16,13 @@ import type { Locale } from '../../../../util/i18n.js';
 import { isEnter, isSpacebar } from '../../../../util/key-codes.js';
 import type { ClickEvent } from '../../../../types/events.js';
 import { clsx } from '../../../../styles/clsx.js';
+import type { RowActions as RowActionsType } from '../DefaultComponents/RowActions/RowActions.js';
 
 const RowActions = lazy(() =>
   import('../DefaultComponents/RowActions/RowActions.js').then((module) => ({
     default: module.RowActions,
   })),
-);
+) as unknown as typeof RowActionsType;
 
 type MobileRowProps<P> = HTMLAttributes<HTMLTableRowElement> & {
   rowIndex: number;

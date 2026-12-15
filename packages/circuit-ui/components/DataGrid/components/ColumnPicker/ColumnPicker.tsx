@@ -12,7 +12,7 @@ import { CheckboxGroup } from '../../../CheckboxGroup/index.js';
 import type { ColumnPickerConfig } from '../../types.js';
 import { TriggerButton } from '../Toolbar/components/TriggerButton/TriggerButton.js';
 import { useDataGridColumns } from '../../DataGridContext.js';
-import { isStringArray } from '../../../../util/type-check.js';
+import { getGridStorageKey } from '../../DataGridService.js';
 
 export type DataGridColumnPickerProps = ColumnPickerConfig;
 
@@ -32,7 +32,7 @@ export function DataGridColumnPicker({
   );
 
   const [isOpen, setIsOpen] = useState(false);
-  const storageKey = `cui-grid-${gridId}-visible-columns`;
+  const storageKey = getGridStorageKey(gridId);
 
   useEffect(() => {
     try {
@@ -40,7 +40,7 @@ export function DataGridColumnPicker({
       if (!storedColumns) {
         return;
       }
-      const isValid = isStringArray(storedColumns) && storedColumns.length > 0;
+      const isValid = !!storedColumns && storedColumns.length > 0;
       const colsToUse = isValid
         ? columns.filter(({ id }) => storedColumns.includes(id))
         : columns;
