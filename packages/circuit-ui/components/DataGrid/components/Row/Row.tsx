@@ -1,6 +1,6 @@
 import { memo, type HTMLAttributes } from 'react';
 import { Cell } from '../Cell/Cell.js';
-import { defaultFormatFn } from '../../DataGridService.js';
+import { formatCell } from '../../DataGridService.js';
 import type { BasicType, Column } from '../../types.js';
 import type { Locale } from '../../../../util/i18n.js';
 import classes from './Row.module.css';
@@ -43,15 +43,13 @@ const RowComponent = <P,>({
             type.name === 'row-actions' && classes['align-right'],
           )}
         >
-          {type.name === 'custom'
-            ? type.render?.(data)
-            : defaultFormatFn(
-                type,
-                data,
-                value,
-                formattingLocale,
-                `${id}-${rowIndex}-${index}`,
-              )}
+          {formatCell(
+            type,
+            data,
+            value,
+            formattingLocale,
+            `${id}-${rowIndex}-${index}`,
+          )}
         </Cell>
       );
     })}

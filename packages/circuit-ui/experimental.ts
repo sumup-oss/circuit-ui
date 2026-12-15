@@ -22,6 +22,19 @@ export type { FileInputProps } from './components/FileInput/FileInput.js';
 // Data Grid
 export { DataGrid } from './components/DataGrid/DataGrid.js';
 export type { DataGridProps } from './components/DataGrid/DataGrid.js';
+
+export {
+  booleanType,
+  customType,
+  dateType,
+  multiSelectionType,
+  numberType,
+  quickActionsType,
+  rowActionsType,
+  singleSelectionType,
+  textType,
+} from './components/DataGrid/columns/index.js';
+
 export type {
   Column,
   ColumnType,

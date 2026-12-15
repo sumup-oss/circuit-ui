@@ -20,6 +20,7 @@ import {
   members,
 } from './fixtures.js';
 import type { MobileConfig } from './types.js';
+import { getGridStorageKey } from './DataGridService.js';
 
 declare const process: {
   env: { NODE_ENV: string };
@@ -325,7 +326,7 @@ describe('DataGrid', () => {
       });
       it('should load visible columns stored in local storage for the same grid', () => {
         sessionStorage.setItem(
-          `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+          getGridStorageKey(columnPickerConfig.gridId),
           'full_name|age',
         );
         render(
@@ -384,9 +385,7 @@ describe('DataGrid', () => {
         );
 
         expect(
-          sessionStorage.getItem(
-            `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
-          ),
+          sessionStorage.getItem(getGridStorageKey(columnPickerConfig.gridId)),
         ).toBe('full_name|age|subscriptionPrice|frequentMember');
       });
     });
@@ -739,7 +738,7 @@ describe('DataGrid', () => {
 
     it('should reset the active cell when visible columns change', async () => {
       sessionStorage.setItem(
-        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+        getGridStorageKey(columnPickerConfig.gridId),
         'full_name|age',
       );
 
@@ -751,7 +750,7 @@ describe('DataGrid', () => {
       await userEvent.click(cell);
 
       sessionStorage.setItem(
-        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
+        getGridStorageKey(columnPickerConfig.gridId),
         'full_name|age|status',
       );
       rerender(<DataGrid {...defaultProps} />);
@@ -765,9 +764,7 @@ describe('DataGrid', () => {
       expect(
         document.querySelector(':is(td, th)[tabindex="0"]'),
       ).toHaveAttribute('data-y', '0');
-      sessionStorage.removeItem(
-        `cui-grid-${columnPickerConfig.gridId}-visible-columns`,
-      );
+      sessionStorage.removeItem(getGridStorageKey(columnPickerConfig.gridId));
     });
 
     it('should reset the active cell when grid layout changes', async () => {

@@ -23,6 +23,7 @@ import {
 } from '../../../../../../util/test-utils.js';
 
 import { SortSheet, type SortSheetProps } from './SortSheet.js';
+import { textType } from '../../../../columns/index.js';
 
 describe('SortSheet', () => {
   const baseProps = {
@@ -41,15 +42,15 @@ describe('SortSheet', () => {
         id: 'name',
         label: 'Name',
         sortable: true,
-        type: { name: 'text' },
+        type: textType(),
       },
       {
         id: 'joined',
         label: 'Joined',
         sortable: true,
-        type: { name: 'text' },
+        type: textType(),
       },
-      { id: 'notes', label: 'Notes', type: { name: 'text' } },
+      { id: 'notes', label: 'Notes', type: textType() },
     ],
   } satisfies SortSheetProps<unknown>;
 

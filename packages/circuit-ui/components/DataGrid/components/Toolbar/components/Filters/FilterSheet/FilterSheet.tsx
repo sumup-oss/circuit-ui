@@ -30,7 +30,7 @@ import type { FilterValue } from '../Filter/types.js';
 import { Filter } from '../Filter/index.js';
 
 import classes from './FilterSheet.module.css';
-import type { Column } from '../../../../../types.js';
+import type { ColumnConfig } from '../../../../../types.js';
 
 export type FilterValues = Record<string, FilterValue | undefined>;
 
@@ -47,7 +47,7 @@ export interface FilterSheetProps<P> extends Partial<I18nConfig> {
   /**
    * The columns to filter. Columns without a filter are skipped.
    */
-  columns: Column<P>[];
+  columns: ColumnConfig<P>[];
   /**
    * The applied values, by column id.
    */

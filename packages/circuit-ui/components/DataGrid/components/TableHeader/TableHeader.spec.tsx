@@ -1,3 +1,4 @@
+import { textType, numberType, rowActionsType } from '../../columns/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
@@ -15,12 +16,12 @@ const columns: TableHeaderProps<Data>['columns'] = [
   {
     id: 'name',
     label: 'Name',
-    type: { name: 'text' },
+    type: textType(),
   },
   {
     id: 'age',
     label: 'Age',
-    type: { name: 'number' },
+    type: numberType(),
   },
 ];
 
@@ -58,12 +59,11 @@ describe('TableHeader', () => {
       {
         id: 'row-actions',
         label: 'Actions',
-        type: {
-          name: 'row-actions',
+        type: rowActionsType({
           actions: [],
           label: 'Actions',
           labelDescription: (data) => `Actions for user ${data.name}`,
-        },
+        }),
       },
     ];
     renderTableHeader(

@@ -3,17 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { axe, render, screen } from '../../../../util/test-utils.js';
 
 import { SkeletonGrid, type SkeletonGridProps } from './SkeletonGrid.js';
+import { columns, type Member } from '../../fixtures.js';
 
 const defaultProps = {
   pageSize: 3,
-  columns: [
-    { id: 'name', type: 'text' },
-    { id: 'age', type: 'text' },
-    { id: 'dateOfBirth', type: 'text' },
-    { id: 'allergies', type: 'text' },
-  ],
+  columns,
   gridId: 'foo',
-} satisfies SkeletonGridProps;
+} satisfies SkeletonGridProps<Member>;
 
 describe('SkeletonGrid', () => {
   it('should render a row for each item and a cell for each column', () => {

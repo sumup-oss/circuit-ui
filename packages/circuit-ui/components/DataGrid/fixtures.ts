@@ -1,3 +1,9 @@
+import {
+  booleanType,
+  numberType,
+  singleSelectionType,
+  textType,
+} from './columns/index.js';
 import type { Column, SortValue } from './types.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
@@ -255,61 +261,58 @@ export const columns: Column<Member>[] = [
   {
     id: 'full_name',
     label: 'Full Name',
-    type: { name: 'text' },
+    type: textType(),
     getValue: ({ firstName, lastName }) => `${firstName} ${lastName}`,
   },
   {
     id: 'age',
     label: 'Age',
-    type: { name: 'number' },
+    type: numberType(),
   },
   {
     id: 'status',
     label: 'Subscription status',
     getValue: ({ subscription }) => subscription.status,
-    type: {
-      name: 'singleSelection',
+    type: singleSelectionType({
       options: [
         { label: 'Active', value: 'active' },
         { label: 'Cancelled', value: 'canceled' },
         { label: 'Suspended', value: 'suspended' },
       ],
-    },
+    }),
   },
   {
     id: 'subscriptionPrice',
     label: 'Subscription Price',
     getValue: ({ subscription }) => subscription.price,
-    type: {
-      name: 'number',
+    type: numberType({
       formattingOptions: {
         style: 'currency',
         currency: 'EUR',
         minimumFractionDigits: 1,
       },
-    },
+    }),
   },
   {
     id: 'frequentMember',
     label: 'Frequent Member',
     getValue: ({ subscription }) => subscription.frequentMember,
-    type: {
-      name: 'boolean',
+    type: booleanType({
       accessibleLabel: (value) => (value ? 'Yes' : 'No'),
-    },
+    }),
   },
 ];
 export const columnsWithFilters: Column<Member>[] = [
   {
     id: 'full_name',
     label: 'Full Name',
-    type: { name: 'text' },
+    type: textType(),
     getValue: ({ firstName, lastName }) => `${firstName} ${lastName}`,
   },
   {
     id: 'age',
     label: 'Age',
-    type: { name: 'number' },
+    type: numberType(),
     filter: true,
     filterConfig: {
       labels: {
@@ -322,28 +325,26 @@ export const columnsWithFilters: Column<Member>[] = [
     id: 'status',
     label: 'Subscription status',
     getValue: ({ subscription }) => subscription.status,
-    type: {
-      name: 'singleSelection',
+    type: singleSelectionType({
       options: [
         { label: 'Active', value: 'active' },
         { label: 'Cancelled', value: 'canceled' },
         { label: 'Suspended', value: 'suspended' },
       ],
-    },
+    }),
     filter: true,
   },
   {
     id: 'subscriptionPrice',
     label: 'Subscription Price',
     getValue: ({ subscription }) => subscription.price,
-    type: {
-      name: 'number',
+    type: numberType({
       formattingOptions: {
         style: 'currency',
         currency: 'EUR',
         minimumFractionDigits: 1,
       },
-    },
+    }),
     filter: true,
     filterConfig: {
       labels: {
@@ -356,10 +357,9 @@ export const columnsWithFilters: Column<Member>[] = [
     id: 'frequentMember',
     label: 'Frequent Member',
     getValue: ({ subscription }) => subscription.frequentMember,
-    type: {
-      name: 'boolean',
+    type: booleanType({
       accessibleLabel: (value) => (value ? 'Yes' : 'No'),
-    },
+    }),
   },
 ];
 

@@ -1,4 +1,12 @@
-import { type HTMLAttributes, memo, useCallback, useMemo, useRef } from 'react';
+import {
+  type HTMLAttributes,
+  lazy,
+  memo,
+  Suspense,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import { ListItem } from '../../../ListItem/index.js';
 import { Cell } from '../Cell/Cell.js';
 import classes from './MobileRow.module.css';
@@ -6,9 +14,14 @@ import type { Column, MobileConfig } from '../../types.js';
 import { getListItemFragmentContent } from '../../DataGridService.js';
 import type { Locale } from '../../../../util/i18n.js';
 import { isEnter, isSpacebar } from '../../../../util/key-codes.js';
-import { RowActions } from '../DefaultComponents/RowActions/RowActions.js';
 import type { ClickEvent } from '../../../../types/events.js';
 import { clsx } from '../../../../styles/clsx.js';
+
+const RowActions = lazy(() =>
+  import('../DefaultComponents/RowActions/RowActions.js').then((module) => ({
+    default: module.RowActions,
+  })),
+);
 
 type MobileRowProps<P> = HTMLAttributes<HTMLTableRowElement> & {
   rowIndex: number;
@@ -103,11 +116,13 @@ const MobileRowComponent = <P,>({
         <ListItem className={classes.item} {...cellData} />
         {mobileConfig.menu && accessibleActions.length > 0 && (
           <div className={classes.menu} ref={menuRef}>
-            <RowActions
-              label={mobileConfig.menu.label}
-              labelDescription={mobileConfig.menu.labelDescription(data)}
-              actions={accessibleActions}
-            />
+            <Suspense fallback={null}>
+              <RowActions
+                label={mobileConfig.menu.label}
+                labelDescription={mobileConfig.menu.labelDescription(data)}
+                actions={accessibleActions}
+              />
+            </Suspense>
           </div>
         )}
       </Cell>
