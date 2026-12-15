@@ -3350,11 +3350,6 @@
       "size": "24"
     },
     {
-      "name": "card_online",
-      "category": "Bank",
-      "size": "24"
-    },
-    {
       "name": "accessibility",
       "category": "Miscellaneous",
       "size": "24"
