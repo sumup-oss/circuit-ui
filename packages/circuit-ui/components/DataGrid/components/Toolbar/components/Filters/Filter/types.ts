@@ -48,6 +48,7 @@ export type FilterKind = keyof FilterValueMap;
  * The value of any filter. Its shape follows the kind of the filter.
  */
 export type FilterValue = FilterValueMap[FilterKind];
+export type FilterValues = Record<string, FilterValue | undefined>;
 
 /**
  * The labels of the fields of the filters, to be translated by the parent.

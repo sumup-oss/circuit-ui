@@ -21,6 +21,7 @@ import {
   type SubmitEventHandler,
   useCallback,
   useContext,
+  useMemo,
   useState,
 } from 'react';
 import { ChevronDown } from '@sumup-oss/icons';
@@ -30,12 +31,11 @@ import {
   Popover,
   type PopoverReferenceProps,
 } from '../../../../../../Popover/Popover.js';
-import type { I18nConfig } from '../../../../../../I18nContext/I18nContext.js';
 import { clsx } from '../../../../../../../styles/clsx.js';
 
 import classes from './FilterShell.module.css';
 
-export interface FilterShellProps extends Partial<I18nConfig> {
+export interface FilterShellProps {
   /**
    * The name of the filter, shown on the trigger button.
    */
@@ -145,7 +145,10 @@ export function FilterShell({
     setOpen(false);
   };
 
-  const triggerLabel = summary ? `${label} (${summary})` : label;
+  const triggerLabel = useMemo(
+    () => (summary ? `${label} (${summary})` : label),
+    [summary, label],
+  );
 
   return (
     <TriggerContext value={{ label: triggerLabel, className, disabled }}>

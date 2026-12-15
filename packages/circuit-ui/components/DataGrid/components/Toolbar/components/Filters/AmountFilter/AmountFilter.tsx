@@ -137,13 +137,15 @@ function AmountField({ amount, label, value, onChange }: AmountFieldProps) {
   return <QuantityInput {...fieldProps} />;
 }
 
+const defaultAmount: AmountKind = { kind: 'number' };
+
 /**
  * Lets the user enter a minimum and a maximum number.
  */
 export function AmountFilter({
   label,
   hideLabel,
-  amount = { kind: 'number' },
+  amount = defaultAmount,
   value,
   onChange,
   minLabel,

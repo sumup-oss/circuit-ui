@@ -1,0 +1,9 @@
+.base input {
+  border-radius: var(--cui-border-radius-pill);
+}
+
+@media (max-width: 768px) {
+  .base {
+    flex: 1;
+  }
+}

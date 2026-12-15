@@ -7,7 +7,7 @@ import {
 import type { Column, SortValue } from './types.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import type { FilterValues } from './components/Toolbar/components/Filters/FilterSheet/index.js';
+import type { FilterValues } from './components/Toolbar/components/Filters/Filter/types.js';
 
 const API_DELAY_MS = 500;
 
@@ -160,7 +160,6 @@ export function useFakeMembersApi(
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: we are watching filtersKey
   useEffect(() => {
-    setIsLoading(true);
     const timeoutId = setTimeout(() => {
       const filtered = filterMembers(filters, searchTerm);
       if (sort) {
@@ -203,6 +202,7 @@ export function useFakeMembersApi(
       size?: number;
       sort?: SortValue;
     }) => {
+      setIsLoading(true);
       if (query !== undefined) {
         setSearchTerm(query);
       }

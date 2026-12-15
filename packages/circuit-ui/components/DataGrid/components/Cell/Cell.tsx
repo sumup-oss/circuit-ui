@@ -28,7 +28,7 @@ export const Cell = memo(
       getAllFocusableElements(ref.current).forEach((element) => {
         element.setAttribute('tabindex', tabIndex);
       });
-    });
+    }, []);
 
     const onCellFocused = useCallback(() => {
       const focusableElements = getAllFocusableElements(ref.current);
