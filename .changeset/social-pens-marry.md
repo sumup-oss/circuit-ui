@@ -2,4 +2,4 @@
 "@sumup-oss/icons": patch
 ---
 
-Update Barcode icon (24px).
+Updated existing size 24 Barcode icon
