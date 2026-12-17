@@ -15,7 +15,14 @@
 
 'use client';
 
-import { type Ref, useEffect, useId, useRef, useState } from 'react';
+import {
+  type MouseEvent,
+  type Ref,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 import type { ReturnType } from '../../../../types/return-type.js';
 import { idx } from '../../../../util/idx.js';
@@ -106,6 +113,7 @@ export function ComboboxInput({
   prefixValue,
   ref,
   comboboxRef,
+  onClick,
   ...props
 }: ComboboxInputProps): ReturnType {
   const id = useId();
@@ -131,6 +139,14 @@ export function ComboboxInput({
   const onClearButtonClick = (event: ClickEvent) => {
     onClear?.(event);
     localRef.current?.focus();
+  };
+
+  const onShellClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof HTMLElement && event.target.closest('button')) {
+      return;
+    }
+    localRef.current?.focus({ preventScroll: true });
+    onClick?.(event as MouseEvent<HTMLInputElement>);
   };
 
   useEffect(() => {
@@ -159,6 +175,8 @@ export function ComboboxInput({
           required={required}
         />
       </FieldLabel>
+      {/** biome-ignore lint/a11y/noStaticElementInteractions: Progressive enhancement */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Pointer clicks focus the combobox input, which is keyboard accessible. */}
       <div
         className={clsx(
           classes.base,
@@ -170,6 +188,8 @@ export function ComboboxInput({
           !disabled && hasWarning && classes.warning,
         )}
         ref={comboboxRef}
+        data-testid="combobox-shell"
+        onClick={onClick ? onShellClick : undefined}
       >
         {prefix}
         <div className={clsx(classes.content, utilClasses.hideScrollbar)}>
