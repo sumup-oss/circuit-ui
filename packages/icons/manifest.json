@@ -282,6 +282,16 @@
       "size": "24"
     },
     {
+      "name": "move_arrows",
+      "category": "Action",
+      "size": "24"
+    },
+    {
+      "name": "undo",
+      "category": "Action",
+      "size": "24"
+    },
+    {
       "name": "pause",
       "category": "Action",
       "size": "24"
@@ -3326,7 +3336,17 @@
     },
     {
       "name": "wire_transfer",
-      "category": "Finance",
+      "category": "Bank",
+      "size": "24"
+    },
+    {
+      "name": "wire_transfer_in",
+      "category": "Bank",
+      "size": "24"
+    },
+    {
+      "name": "card_shield",
+      "category": "Bank",
       "size": "24"
     },
     {
