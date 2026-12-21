@@ -1,5 +1,13 @@
 # @sumup-oss/circuit-ui
 
+## 12.9.0
+
+### Minor Changes
+
+- [#4069](https://github.com/sumup-oss/circuit-ui/pull/4069) [`ef347f8`](https://github.com/sumup-oss/circuit-ui/commit/ef347f89647c6250f4658fb74f3a143c2efaabe4) Thanks [@vascofg](https://github.com/vascofg)! - Added a `tooltipPlacement` prop to IconButton to set the preferred position and alignment of its built-in tooltip. The default remains `top`.
+
+- [#4083](https://github.com/sumup-oss/circuit-ui/pull/4083) [`068ee09`](https://github.com/sumup-oss/circuit-ui/commit/068ee096b0d4b44093378640b382ca563a3c848d) Thanks [@sirineJ](https://github.com/sirineJ)! - Added an `externalLabel` property to ActionMenuItemProps type to support external link semantics.
+
 ## 12.8.2
 
 ### Patch Changes

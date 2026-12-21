@@ -1,5 +1,23 @@
 # @sumup-oss/icons
 
+## 7.5.0
+
+### Minor Changes
+
+- [#4085](https://github.com/sumup-oss/circuit-ui/pull/4085) [`5fa9521`](https://github.com/sumup-oss/circuit-ui/commit/5fa952110cd6dfde55ab1dd49a99aba0814c773f) Thanks [@sirineJ](https://github.com/sirineJ)! - Deprecated Move icons in sizes 16 and 24, use the Moved icons instead.
+
+- [#4086](https://github.com/sumup-oss/circuit-ui/pull/4086) [`3db5381`](https://github.com/sumup-oss/circuit-ui/commit/3db53811e5de97dcd7612a200950ddb929323718) Thanks [@sirineJ](https://github.com/sirineJ)! - Added a Twint card scheme icon.
+
+- [#4082](https://github.com/sumup-oss/circuit-ui/pull/4082) [`6cbef1a`](https://github.com/sumup-oss/circuit-ui/commit/6cbef1a3b97b6d66e34dc259a65bdeb4e8eb36d3) Thanks [@pspasova](https://github.com/pspasova)! - Added CardShield, MoveArrows, Undo, and WireTransferIn icons in size 24.
+
+- [#4085](https://github.com/sumup-oss/circuit-ui/pull/4085) [`5fa9521`](https://github.com/sumup-oss/circuit-ui/commit/5fa952110cd6dfde55ab1dd49a99aba0814c773f) Thanks [@sirineJ](https://github.com/sirineJ)! - Added new Moved icons in sizes 16 and 24.
+
+### Patch Changes
+
+- [#4086](https://github.com/sumup-oss/circuit-ui/pull/4086) [`3db5381`](https://github.com/sumup-oss/circuit-ui/commit/3db53811e5de97dcd7612a200950ddb929323718) Thanks [@sirineJ](https://github.com/sirineJ)! - Updated the Twint payment method icon.
+
+- [#4082](https://github.com/sumup-oss/circuit-ui/pull/4082) [`6cbef1a`](https://github.com/sumup-oss/circuit-ui/commit/6cbef1a3b97b6d66e34dc259a65bdeb4e8eb36d3) Thanks [@pspasova](https://github.com/pspasova)! - Updated existing size 24 Barcode icon
+
 ## 7.4.0
 
 ### Minor Changes
