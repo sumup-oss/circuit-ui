@@ -145,7 +145,11 @@ describe('ActionMenuItem', () => {
       process.env.NODE_ENV = 'development';
 
       expect(() =>
-        renderActionMenuItem(render, { ...baseProps, rel: 'external' }),
+        renderActionMenuItem(render, {
+          ...baseProps,
+          href: 'https://sumup.com',
+          rel: 'external',
+        }),
       ).toThrow(
         expect.objectContaining({
           message: expect.stringContaining(
