@@ -758,6 +758,11 @@
       "size": "32"
     },
     {
+      "name": "twint",
+      "category": "Card scheme",
+      "size": "32"
+    },
+    {
       "name": "union_pay",
       "category": "Card scheme",
       "size": "32"
