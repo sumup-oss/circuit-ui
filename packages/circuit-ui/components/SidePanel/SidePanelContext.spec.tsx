@@ -32,6 +32,7 @@ import {
   userEvent as baseUserEvent,
   waitFor,
   screen,
+  within,
 } from '../../util/test-utils.js';
 import { uniqueId } from '../../util/id.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
@@ -223,6 +224,44 @@ describe('SidePanelContext', () => {
         await userEvent.click(screen.getByText('Open panel'));
         await userEvent.click(screen.getByText('Open second panel'));
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        await waitFor(() => {
+          expect(onBack).toHaveBeenCalled();
+        });
+      });
+
+      it('should close the topmost side panel when pressing escape with the focus in a panel beneath', async () => {
+        const onBack = vi.fn();
+        const Trigger = () => {
+          const { setSidePanel } = useContext(SidePanelContext);
+          return (
+            <>
+              {renderOpenButton(setSidePanel)}
+              {renderOpenButton(
+                setSidePanel,
+                { group: 'secondary', onBack },
+                'Open second panel',
+              )}
+            </>
+          );
+        };
+
+        renderComponent(Trigger);
+
+        await userEvent.click(screen.getByText('Open panel'));
+        await userEvent.click(screen.getByText('Open second panel'));
+        const [firstPanel] = screen.getAllByRole('dialog', { hidden: true });
+        act(() => {
+          within(firstPanel)
+            .getByRole('button', { name: 'Close', hidden: true })
+            .focus();
+        });
+        // The first escape key press dismisses the tooltip of the focused button
+        await userEvent.keyboard('{Escape}');
+        await userEvent.keyboard('{Escape}');
         act(() => {
           vi.runAllTimers();
         });

@@ -28,6 +28,7 @@ import { useStack, type StackItem } from '../../hooks/useStack/index.js';
 import { promisify } from '../../util/promises.js';
 import { clsx } from '../../styles/clsx.js';
 import { useLatest } from '../../hooks/useLatest/useLatest.js';
+import { EscapeKeyGroup } from '../../hooks/useEscapeKey/EscapeKeyGroup.js';
 
 import { SidePanel, type SidePanelProps } from './SidePanel.js';
 import { TRANSITION_DURATION } from './constants.js';
@@ -213,49 +214,54 @@ export function SidePanelProvider({
         )}
       >
         {children}
-        {sidePanels.map((sidePanel) => {
-          const {
-            open,
-            group,
-            id,
-            transition,
-            isInstantOpen,
-            isInstantClose,
-            onBack,
-            ...sidePanelProps
-          } = sidePanel;
+        {/* The side panels are rendered next to each other, but they are stacked
+            and dismissed one at a time, topmost first. */}
+        <EscapeKeyGroup>
+          {sidePanels.map((sidePanel) => {
+            const {
+              open,
+              group,
+              id,
+              transition,
+              isInstantOpen,
+              isInstantClose,
+              onBack,
+              ...sidePanelProps
+            } = sidePanel;
 
-          const isStacked = group !== sidePanels[0].group;
-          const isTopPanel = group === sidePanels[sidePanels?.length - 1].group;
-          const handleClose = () => {
-            void removeSidePanel(sidePanels[0].group);
-          };
-          const handleBack = isStacked
-            ? () =>
-                removeSidePanel(group).then((didClose) => {
-                  if (didClose) {
-                    onBack?.();
-                  }
-                })
-            : undefined;
+            const isStacked = group !== sidePanels[0].group;
+            const isTopPanel =
+              group === sidePanels[sidePanels?.length - 1].group;
+            const handleClose = () => {
+              void removeSidePanel(sidePanels[0].group);
+            };
+            const handleBack = isStacked
+              ? () =>
+                  removeSidePanel(group).then((didClose) => {
+                    if (didClose) {
+                      onBack?.();
+                    }
+                  })
+              : undefined;
 
-          return (
-            <SidePanel
-              {...sidePanelProps}
-              key={id}
-              open={true}
-              animationDuration={
-                (open && isInstantOpen) || (!open && isInstantClose)
-                  ? 0
-                  : TRANSITION_DURATION
-              }
-              onBack={handleBack}
-              onClose={handleClose}
-              preventEscapeKeyClose={!isTopPanel}
-              style={open ? undefined : { transform: 'translateX(100%)' }}
-            />
-          );
-        })}
+            return (
+              <SidePanel
+                {...sidePanelProps}
+                key={id}
+                open={true}
+                animationDuration={
+                  (open && isInstantOpen) || (!open && isInstantClose)
+                    ? 0
+                    : TRANSITION_DURATION
+                }
+                onBack={handleBack}
+                onClose={handleClose}
+                preventEscapeKeyClose={!isTopPanel}
+                style={open ? undefined : { transform: 'translateX(100%)' }}
+              />
+            );
+          })}
+        </EscapeKeyGroup>
       </div>
     </SidePanelContext.Provider>
   );
