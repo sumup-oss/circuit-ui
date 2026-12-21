@@ -17,10 +17,19 @@ import type { FC } from 'react';
 import { Download, type IconProps } from '@sumup-oss/icons';
 import { describe, expect, it, vi } from 'vitest';
 
-import { render, userEvent, type RenderFn } from '../../../util/test-utils.js';
+import {
+  render,
+  screen,
+  userEvent,
+  type RenderFn,
+} from '../../../util/test-utils.js';
 import type { ClickEvent } from '../../../types/events.js';
 
 import { ActionMenuItem, type ActionMenuItemProps } from './ActionMenuItem.js';
+
+declare const process: {
+  env: { NODE_ENV: string };
+};
 
 describe('ActionMenuItem', () => {
   function renderActionMenuItem<T>(
@@ -70,6 +79,86 @@ describe('ActionMenuItem', () => {
         await userEvent.click(anchorEl);
       }
       expect(props.onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('should render with an accessible description when target="_blank" and externalLabel are passed', () => {
+      const props = {
+        ...baseProps,
+        href: 'https://sumup.com',
+        target: '_blank',
+        externalLabel: 'Opens in a new tab',
+      };
+      renderActionMenuItem(render, props);
+
+      expect(screen.getByRole('link')).toHaveAccessibleDescription(
+        'Opens in a new tab',
+      );
+    });
+
+    it('should render with an accessible description when rel="external" and externalLabel are passed', () => {
+      const props = {
+        ...baseProps,
+        href: 'https://sumup.com',
+        rel: 'external',
+        externalLabel: 'External link',
+      };
+      renderActionMenuItem(render, props);
+
+      expect(screen.getByRole('link')).toHaveAccessibleDescription(
+        'External link',
+      );
+    });
+
+    it('should not render an external label description for non-external links', () => {
+      const props = {
+        ...baseProps,
+        href: 'https://sumup.com',
+        externalLabel: 'Opens in a new tab',
+      };
+      renderActionMenuItem(render, props);
+
+      expect(screen.getByRole('link')).not.toHaveAccessibleDescription();
+    });
+
+    it('should combine externalLabel with a custom aria-describedby', () => {
+      render(
+        <>
+          <span id="custom-description">Additional info</span>
+          <ActionMenuItem
+            {...baseProps}
+            href="https://sumup.com"
+            target="_blank"
+            externalLabel="Opens in a new tab"
+            aria-describedby="custom-description"
+          />
+        </>,
+      );
+
+      expect(screen.getByRole('link')).toHaveAccessibleDescription(
+        'Opens in a new tab Additional info',
+      );
+    });
+
+    it('should throw an AccessibilityError when it has an external link without externalLabel', () => {
+      // Silence the console.error output and switch to development mode to throw the error
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      process.env.NODE_ENV = 'development';
+
+      expect(() =>
+        renderActionMenuItem(render, {
+          ...baseProps,
+          href: 'https://sumup.com',
+          rel: 'external',
+        }),
+      ).toThrow(
+        expect.objectContaining({
+          message: expect.stringContaining(
+            '[ActionMenuItem] An external link is missing an alternative text',
+          ),
+        }),
+      );
+      process.env.NODE_ENV = 'test';
+      vi.restoreAllMocks();
     });
   });
 });

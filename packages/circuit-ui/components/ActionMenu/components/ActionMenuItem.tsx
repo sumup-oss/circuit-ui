@@ -16,7 +16,11 @@
 'use client';
 
 import type { IconComponentType } from '@sumup-oss/icons';
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
+import {
+  useId,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+} from 'react';
 
 import { useComponents } from '../../ComponentsContext/index.js';
 import type { AsPropType } from '../../../types/prop-types.js';
@@ -25,6 +29,9 @@ import { sharedClasses } from '../../../styles/shared.js';
 import type { ClickEvent } from '../../../types/events.js';
 
 import classes from './ActionMenuItem.module.css';
+import { utilClasses } from '../../../styles/utility.js';
+import { idx } from '../../../util/idx.js';
+import { AccessibilityError } from '../../../util/errors.js';
 
 interface ActionMenuItemBaseProps {
   /**
@@ -55,18 +62,42 @@ type ButtonElProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>;
 
 export type ActionMenuItemProps = ActionMenuItemBaseProps &
   LinkElProps &
-  ButtonElProps;
+  ButtonElProps & {
+    /**
+     * Short label to describe that the link leads to an external page or opens in a new tab.
+     */
+    externalLabel?: string;
+  };
 
 export const ActionMenuItem = ({
   children,
   icon: Icon,
   destructive,
   className,
+  externalLabel,
+  'aria-describedby': descriptionId,
   ...props
 }: ActionMenuItemProps) => {
   const { Link } = useComponents();
-
+  const isExternalLink = props.rel === 'external' || props.target === '_blank';
+  const externalLabelId = useId();
+  const descriptionIds = idx(
+    externalLabel && isExternalLink && externalLabelId,
+    descriptionId,
+  );
   const Element = props.href ? (Link as AsPropType) : 'button';
+
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV !== 'test' &&
+    isExternalLink &&
+    !externalLabel
+  ) {
+    throw new AccessibilityError(
+      'ActionMenuItem',
+      'An external link is missing an alternative text. Provide an `externalLabel` prop to communicate that the link leads to an external page or opens in a new tab.',
+    );
+  }
 
   return (
     <Element
@@ -77,9 +108,19 @@ export const ActionMenuItem = ({
         className,
       )}
       {...props}
+      aria-describedby={descriptionIds}
     >
       {Icon && <Icon className={classes.icon} size="24" aria-hidden="true" />}
       {children}
+      {isExternalLink && externalLabel && (
+        <span
+          aria-hidden={true}
+          id={externalLabelId}
+          className={utilClasses.hideVisually}
+        >
+          {externalLabel}
+        </span>
+      )}
     </Element>
   );
 };
