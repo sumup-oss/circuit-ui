@@ -274,10 +274,24 @@
     {
       "name": "move",
       "category": "Action",
+      "alternative": ["Moved"],
+      "deprecation": "Use the `Moved` icon instead.",
       "size": "16"
     },
     {
       "name": "move",
+      "category": "Action",
+      "alternative": ["Moved"],
+      "deprecation": "Use the `Moved` icon instead.",
+      "size": "24"
+    },
+    {
+      "name": "moved",
+      "category": "Action",
+      "size": "16"
+    },
+    {
+      "name": "moved",
       "category": "Action",
       "size": "24"
     },
