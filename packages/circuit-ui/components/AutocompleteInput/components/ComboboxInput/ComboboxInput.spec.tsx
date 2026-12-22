@@ -16,7 +16,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createRef } from 'react';
 
-import { render, axe, screen, userEvent } from '../../../../util/test-utils.js';
+import {
+  axe,
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+} from '../../../../util/test-utils.js';
 
 import type { InputProps } from '../../../Input/index.js';
 
@@ -116,6 +122,87 @@ describe('ComboboxInput', () => {
     expect(
       screen.queryByRole('button', { name: clearLabel }),
     ).not.toBeInTheDocument();
+  });
+
+  describe('Shell click', () => {
+    it('should focus the input and call onClick when the shell is clicked', () => {
+      const onClick = vi.fn();
+      render(<ComboboxInput {...defaultProps} onClick={onClick} />);
+      const input = screen.getByLabelText(defaultProps.label);
+
+      fireEvent.click(screen.getByTestId('combobox-shell'));
+
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(input).toHaveFocus();
+    });
+
+    it('should not call onClick when clicking the clear button', async () => {
+      const onClick = vi.fn();
+      const onClear = vi.fn();
+
+      render(
+        <ComboboxInput
+          {...defaultProps}
+          value="Search value"
+          clearLabel="Clear"
+          onClear={onClear}
+          onClick={onClick}
+        />,
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+      expect(onClear).toHaveBeenCalledOnce();
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('should not call onClick when clicking a tag remove button', async () => {
+      const onClick = vi.fn();
+      const onTagRemove = vi.fn();
+      const tags = [
+        {
+          label: 'Tag 1',
+          value: 'tag-1',
+        },
+      ];
+
+      render(
+        <ComboboxInput
+          {...defaultProps}
+          tags={tags}
+          onTagRemove={onTagRemove}
+          onClick={onClick}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Remove Tag 1' }),
+      );
+
+      expect(onTagRemove).toHaveBeenCalledExactlyOnceWith(tags[0]);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('should not call onClick when clicking the show more tags button', async () => {
+      const onClick = vi.fn();
+      const tags = Array.from({ length: 5 }, (_, index) => ({
+        label: `Tag ${index + 1}`,
+        value: `tag-${index + 1}`,
+      }));
+
+      render(
+        <ComboboxInput
+          {...defaultProps}
+          tags={tags}
+          onTagRemove={vi.fn()}
+          onClick={onClick}
+        />,
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: '+ 1 more' }));
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
   });
 
   it('should not display a clear button when not empty and an onClear callback is provided and input is read only', async () => {
