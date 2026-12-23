@@ -568,9 +568,7 @@ describe('DataGrid', () => {
         expect(
           screen.getByRole('button', { name: 'Age (≥ 18)' }),
         ).toBeVisible();
-        expect(onSearch).toHaveBeenCalledExactlyOnceWith('', {
-          age: { min: 18 },
-        });
+        expect(onSearch).not.toHaveBeenCalled();
 
         changeSearch('ja');
         act(() => {
@@ -578,7 +576,7 @@ describe('DataGrid', () => {
         });
 
         expect(screen.getByRole('button', { name: 'Age' })).toBeVisible();
-        expect(onSearch).toHaveBeenCalledTimes(2);
+        expect(onSearch).toHaveBeenCalledTimes(1);
         expect(onSearch).toHaveBeenLastCalledWith('ja', {});
       });
     });

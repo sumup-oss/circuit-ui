@@ -91,21 +91,13 @@ describe('DataGridSearch', () => {
     expect(input).toHaveAttribute('placeholder', 'Search');
   });
 
-  it('should apply initialSearchQuery and call onSearch once on mount', async () => {
-    const { rerender } = renderSearchBar({ initialSearchQuery: 'jane' });
+  it('should apply initialSearchQuery and not call onSearch once on mount', async () => {
+    renderSearchBar({ initialSearchQuery: 'jane' });
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
       'jane',
     );
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith('jane', {});
-
-    rerender(
-      <DataGridProvider columns={columns} count={10} onSearch={onSearch}>
-        <DataGridSearch {...baseProps} initialSearchQuery="john" />
-      </DataGridProvider>,
-    );
-
-    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).not.toHaveBeenCalled();
     await settle();
   });
 

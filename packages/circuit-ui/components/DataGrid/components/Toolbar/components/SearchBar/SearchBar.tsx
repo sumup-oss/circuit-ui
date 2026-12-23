@@ -29,10 +29,8 @@ export const DataGridSearch = memo(function SearchBar({
   initialSearchQuery,
 }: DataGridSearchProps) {
   const { isLoading } = useDataGridMeta('DataGridSearch', 'searchBar');
-  const { searchQuery, setSearchQuery } = useDataGridSearch(
-    'DataGridSearch',
-    'searchBar',
-  );
+  const { searchQuery, setSearchQuery, setInitialSearchQuery } =
+    useDataGridSearch('DataGridSearch', 'searchBar');
   const [searchDraft, setSearchDraft] = useState(
     initialSearchQuery ?? searchQuery,
   );
@@ -43,10 +41,10 @@ export const DataGridSearch = memo(function SearchBar({
       return;
     }
     if (initialSearchQuery) {
-      setSearchQuery(initialSearchQuery);
+      setInitialSearchQuery(initialSearchQuery);
       hasSetInitialSearch.current = true;
     }
-  }, [initialSearchQuery, setSearchQuery]);
+  }, [initialSearchQuery, setInitialSearchQuery]);
 
   const debouncedOnSearch = useMemo(
     () =>
