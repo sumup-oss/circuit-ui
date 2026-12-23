@@ -40,7 +40,7 @@ import { CircuitError } from '../../../../../../../util/errors.js';
 
 export interface FilterProps<P = unknown> {
   /**
-   * The column to filter. A filter is only shown when `filter` is true and
+   * The column to filter. A filter is only shown when `filterable` is true and
    * the type of the column supports one.
    */
   column: Pick<ColumnConfig<P>, 'label' | 'type' | 'filterable'>;

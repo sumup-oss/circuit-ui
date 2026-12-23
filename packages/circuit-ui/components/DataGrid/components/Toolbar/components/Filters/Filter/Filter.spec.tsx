@@ -127,7 +127,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        column={{ label: 'Quantity', filterable: true, type: { name: 'number' } }}
+        column={{
+          label: 'Quantity',
+          filterable: true,
+          type: { name: 'number' },
+        }}
         value={{ min: 5, max: 20 }}
       />,
     );
@@ -291,7 +295,11 @@ describe('Filter', () => {
           max: 'Max',
           min: 'Min',
         }}
-        column={{ label: 'Quantity', filterable: true, type: { name: 'number' } }}
+        column={{
+          label: 'Quantity',
+          filterable: true,
+          type: { name: 'number' },
+        }}
         onChange={onChange}
       />,
     );

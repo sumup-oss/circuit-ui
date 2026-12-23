@@ -49,7 +49,7 @@ Each entry in `columns` describes one column. The grid reads a value from each r
 | `getValue`     | Reads a nested or computed value from the row. Used when the value does not live at `row[id]`.                                                 |
 | `isRowHeader`  | Renders the cell as the row header (`th` with the `rowheader` role). Set this on the column that identifies the row, usually the first column. |
 | `width`        | Fixes the width of the column to the given value, expressed in pixels                                                                          |
-| `filter`       | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
+| `filterable`   | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
 | `filterConfig` | Field labels for a number or date filter.                                                                                                      |
 | `sortable`     | Allows users to sort the data by this column. Requires `sortConfig` on the grid. See [sorting](#sorting).                                      |
 
@@ -378,12 +378,12 @@ import { DataGrid, DataGridSearch } from "@sumup-oss/circuit-ui/experimental";
 Allow users to refine their search results with filters.
 Filters are configured on both column and component levels:
 
-- <strong>On columns</strong>: Set `filter: true` on a column to add a filter
-  for it. Only columns of type `boolean`, `date`, `number`, `singleSelection`
-  and `multiSelection` support filtering. Filters are not available on
-  `quick-actions` and `row-actions` columns. For other column types, use the
-  [general search](#general-search) feature. Use `filterConfig` to provide other
-  additional configuration data, such as labels.
+- <strong>On columns</strong>: Set `filterable: true` on a column to add a
+  filter for it. Only columns of type `boolean`, `date`, `number`,
+  `singleSelection` and `multiSelection` support filtering. Filters are not
+  available on `quick-actions` and `row-actions` columns. For other column
+  types, use the [general search](#general-search) feature. Use `filterConfig`
+  to provide other additional configuration data, such as labels.
 
 | Type              | Filter                | Required labels  | Applied value                                                        |
 | ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
@@ -398,7 +398,7 @@ Filters are configured on both column and component levels:
   id: 'age',
   label: 'Age',
   type: numberType(),
-  filter: true,
+  filterable: true,
   filterConfig: {
     labels: {
       min: 'Min',
