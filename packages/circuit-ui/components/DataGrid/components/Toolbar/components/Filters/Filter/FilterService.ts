@@ -97,6 +97,9 @@ export function normalizeFilterValue<P>(
         : value;
     }
     case 'date': {
+      if (typeof value === 'string') {
+        return value;
+      }
       const { from, to } = value as DateRange;
       return from !== undefined && to !== undefined && from > to
         ? { from: to, to: from }
@@ -195,6 +198,9 @@ export function getFilterSummary<P>(
         const plainDate = toPlainDate(date);
         return plainDate ? formatDate(plainDate, locale, 'medium') : date;
       };
+      if (typeof value === 'string') {
+        return format(value);
+      }
       const { from, to } = value as DateRange;
       return formatRange(
         from === undefined ? undefined : format(from),

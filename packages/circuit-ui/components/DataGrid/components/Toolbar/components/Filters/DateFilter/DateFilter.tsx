@@ -26,7 +26,8 @@ import classes from './DateFilter.module.css';
 
 export interface DateFilterProps extends Partial<I18nConfig> {
   /**
-   * The name of the filter, used as the label of the from and to fields.
+   * The name of the filter, used as the label of the fieldset or single date
+   * field.
    */
   label: string;
   /**
@@ -35,28 +36,32 @@ export interface DateFilterProps extends Partial<I18nConfig> {
    */
   hideLabel?: boolean;
   /**
-   * The applied range as ISO 8601 dates (`YYYY-MM-DD`). `undefined` means no
-   * range is set.
+   * The applied date or range as ISO 8601 calendar dates (`YYYY-MM-DD`).
+   * `undefined` means no date or range is set.
    */
-  value?: DateRange;
+  value?: DateRange | string;
   /**
-   * Called with the range the user entered, or `undefined` when both fields
-   * are empty.
+   * Called with the date or range the user entered, or `undefined` when the
+   * field(s) are empty.
    */
-  onChange: (value: DateRange | undefined) => void;
+  onChange: (value: DateRange | string | undefined) => void;
   /**
-   * Label for the start date field.
+   * Label for the start date field. Provide both `fromLabel` and `toLabel` to
+   * display a date range filter instead of a single date field.
    */
-  fromLabel: string;
+  fromLabel?: string;
   /**
-   * Label for the end date field.
+   * Label for the end date field. Provide both `fromLabel` and `toLabel` to
+   * display a date range filter instead of a single date field.
    */
-  toLabel: string;
+  toLabel?: string;
 }
 
 /**
- * Lets the user pick a start and an end date. Each field offers a calendar,
- * and the dates are limited so that the range cannot end before it starts.
+ * Lets the user pick a single date, or a start and an end date when both
+ * `fromLabel` and `toLabel` are provided. Each field offers a calendar, and
+ * in range mode the dates are limited so that the range cannot end before it
+ * starts.
  */
 export function DateFilter({
   label,
@@ -67,39 +72,63 @@ export function DateFilter({
   toLabel,
   ...props
 }: DateFilterProps) {
+  if (fromLabel && toLabel) {
+    const range = typeof value === 'object' ? value : undefined;
+
+    return (
+      <fieldset className={classes.base}>
+        <legend
+          className={clsx(
+            classes.legend,
+            hideLabel && utilClasses.hideVisually,
+          )}
+        >
+          {label}
+        </legend>
+        <div className={classes.fields}>
+          <DateInput
+            {...props}
+            size="s"
+            label={fromLabel}
+            value={range?.from ?? ''}
+            max={range?.to}
+            onChange={(event) =>
+              onChange(
+                compactRange({
+                  ...range,
+                  from: event.target.value || undefined,
+                }),
+              )
+            }
+          />
+          <DateInput
+            {...props}
+            size="s"
+            label={toLabel}
+            value={range?.to ?? ''}
+            min={range?.from}
+            onChange={(event) =>
+              onChange(
+                compactRange({
+                  ...range,
+                  to: event.target.value || undefined,
+                }),
+              )
+            }
+          />
+        </div>
+      </fieldset>
+    );
+  }
+
   return (
-    <fieldset className={classes.base}>
-      <legend
-        className={clsx(classes.legend, hideLabel && utilClasses.hideVisually)}
-      >
-        {label}
-      </legend>
-      <div className={classes.fields}>
-        <DateInput
-          {...props}
-          size="s"
-          label={fromLabel}
-          value={value?.from ?? ''}
-          max={value?.to}
-          onChange={(event) =>
-            onChange(
-              compactRange({ ...value, from: event.target.value || undefined }),
-            )
-          }
-        />
-        <DateInput
-          {...props}
-          size="s"
-          label={toLabel}
-          value={value?.to ?? ''}
-          min={value?.from}
-          onChange={(event) =>
-            onChange(
-              compactRange({ ...value, to: event.target.value || undefined }),
-            )
-          }
-        />
-      </div>
-    </fieldset>
+    <DateInput
+      {...props}
+      size="s"
+      label={label}
+      hideLabel
+      value={typeof value === 'string' ? value : ''}
+      onChange={(event) => onChange(event.target.value || undefined)}
+    />
   );
 }

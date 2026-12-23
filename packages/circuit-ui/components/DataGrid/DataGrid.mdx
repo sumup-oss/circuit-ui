@@ -385,13 +385,13 @@ Filters are configured on both column and component levels:
   types, use the [general search](#general-search) feature. Use `filterConfig`
   to provide other additional configuration data, such as labels.
 
-| Type              | Filter                | Required labels  | Applied value                                                        |
-| ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
-| `number`          | min/max number inputs | `"min"`, `"max"` | `{ min?: number; max?: number }`.                                    |
-| `date`            | from/to date inputs   | `"from"`, `"to"` | `{ from?: string; to?: string }`, each a `YYYY-MM-DD` calendar date. |
-| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false"]` or both                          |
-| `singleSelection` | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
-| `multiSelection`  | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
+| Type              | Filter                                          | Labels                      | Applied value                                                                                                         |
+|-------------------|-------------------------------------------------|-----------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `number`          | min/max number inputs                           | `"min"`, `"max"` (required) | `{ min?: number; max?: number }`.                                                                                     |
+| `date`            | single date input, or from/to date range inputs | `"from"`, `"to"` (optional) | `string` (`YYYY-MM-DD`) by default, or `{ from?: string; to?: string }` when `"from"` and `"to"` labels are provided. |
+| `boolean`         | Checkbox group                                  |                             | `string[]`: `["true"]`, `["false"]` or both                                                                           |
+| `singleSelection` | Checkbox group                                  |                             | `string[]`: the selected option values, as strings.                                                                   |
+| `multiSelection`  | Checkbox group                                  |                             | `string[]`: the selected option values, as strings.                                                                   |
 
 ```tsx
 {

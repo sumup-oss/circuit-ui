@@ -26,197 +26,274 @@ import {
 import { DateFilter } from './DateFilter.js';
 
 describe('DateFilter', () => {
-  const baseProps = {
-    label: 'Date range',
-    fromLabel: 'From',
-    toLabel: 'To',
-    onChange: vi.fn(),
-    locale: 'en-US',
-  } as const;
+  describe('As a single field', () => {
+    const singleDateProps = {
+      label: 'Date',
+      onChange: vi.fn(),
+      locale: 'en-US',
+    } as const;
 
-  it('should name the group with the label', () => {
-    render(<DateFilter {...baseProps} />);
+    it('should render a single date field named with the label', () => {
+      render(<DateFilter {...singleDateProps} />);
 
-    expect(
-      screen.getByRole('group', { name: 'Date range' }),
-    ).toBeInTheDocument();
-  });
+      expect(screen.getByRole('group', { name: 'Date' })).toBeInTheDocument();
+      expect(
+        screen.queryByRole('group', { name: 'From' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('group', { name: 'To' }),
+      ).not.toBeInTheDocument();
+    });
 
-  it('should render a from and a to field', () => {
-    render(<DateFilter {...baseProps} />);
+    it('should render a single date field when only one of fromLabel or toLabel is provided', () => {
+      render(<DateFilter {...singleDateProps} fromLabel="From" />);
 
-    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
-  });
+      expect(screen.getByRole('group', { name: 'Date' })).toBeInTheDocument();
+      expect(
+        screen.queryByRole('group', { name: 'From' }),
+      ).not.toBeInTheDocument();
+    });
 
-  it('should show the dates of the range', () => {
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-05', to: '2026-10-12' }}
-      />,
-    );
+    it('should show the date value', () => {
+      render(<DateFilter {...singleDateProps} value="2026-09-05" />);
 
-    const from = within(screen.getByRole('group', { name: 'From' }));
-    const to = within(screen.getByRole('group', { name: 'To' }));
+      const field = within(screen.getByRole('group', { name: 'Date' }));
 
-    expect(from.getByLabelText('Year')).toHaveValue('2026');
-    expect(from.getByLabelText('Month')).toHaveValue('9');
-    expect(from.getByLabelText('Day')).toHaveValue('5');
-    expect(to.getByLabelText('Month')).toHaveValue('10');
-    expect(to.getByLabelText('Day')).toHaveValue('12');
-    expect(to.getByLabelText('Year')).toHaveValue('2026');
-  });
+      expect(field.getByLabelText('Year')).toHaveValue('2026');
+      expect(field.getByLabelText('Month')).toHaveValue('9');
+      expect(field.getByLabelText('Day')).toHaveValue('5');
+    });
 
-  it('should call onChange with the start date when entering a full date', async () => {
-    const onChange = vi.fn();
-    render(<DateFilter {...baseProps} onChange={onChange} />);
-    const from = within(screen.getByRole('group', { name: 'From' }));
+    it('should call onChange with the date string when entering a full date', async () => {
+      const onChange = vi.fn();
+      render(<DateFilter {...singleDateProps} onChange={onChange} />);
+      const field = within(screen.getByRole('group', { name: 'Date' }));
 
-    await userEvent.type(from.getByLabelText('Year'), '2026');
-    await userEvent.type(from.getByLabelText('Month'), '9');
-    await userEvent.type(from.getByLabelText('Day'), '05');
+      await userEvent.type(field.getByLabelText('Year'), '2026');
+      await userEvent.type(field.getByLabelText('Month'), '9');
+      await userEvent.type(field.getByLabelText('Day'), '05');
 
-    expect(onChange).toHaveBeenLastCalledWith({ from: '2026-09-05' });
-  });
+      expect(onChange).toHaveBeenLastCalledWith('2026-09-05');
+    });
 
-  it('should keep the end date when changing the start date', async () => {
-    const onChange = vi.fn();
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ to: '2026-10-12' }}
-        onChange={onChange}
-      />,
-    );
-    const from = within(screen.getByRole('group', { name: 'From' }));
+    it('should call onChange with undefined when the date is cleared', async () => {
+      const onChange = vi.fn();
+      render(
+        <DateFilter
+          {...singleDateProps}
+          value="2026-09-05"
+          onChange={onChange}
+        />,
+      );
 
-    await userEvent.type(from.getByLabelText('Year'), '2026');
-    await userEvent.type(from.getByLabelText('Month'), '9');
-    await userEvent.type(from.getByLabelText('Day'), '05');
+      await userEvent.click(
+        screen.getByRole('button', { name: /change date/i }),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
 
-    expect(onChange).toHaveBeenLastCalledWith({
-      from: '2026-09-05',
-      to: '2026-10-12',
+      expect(onChange).toHaveBeenLastCalledWith(undefined);
+    });
+
+    it('should have no accessibility violations', async () => {
+      const { container } = render(<DateFilter {...singleDateProps} />);
+      const actual = await axe(container);
+      expect(actual).toHaveNoViolations();
     });
   });
 
-  it('should call onChange with the end date when entering a full date', async () => {
-    const onChange = vi.fn();
-    render(<DateFilter {...baseProps} onChange={onChange} />);
-    const to = within(screen.getByRole('group', { name: 'To' }));
+  describe('As a date range', () => {
+    const dateRangeProps = {
+      label: 'Date range',
+      fromLabel: 'From',
+      toLabel: 'To',
+      onChange: vi.fn(),
+      locale: 'en-US',
+    } as const;
 
-    await userEvent.type(to.getByLabelText('Year'), '2026');
-    await userEvent.type(to.getByLabelText('Month'), '10');
-    await userEvent.type(to.getByLabelText('Day'), '12');
+    it('should name the group with the label', () => {
+      render(<DateFilter {...dateRangeProps} />);
 
-    expect(onChange).toHaveBeenLastCalledWith({ to: '2026-10-12' });
-  });
-
-  it('should keep the start date when changing the end date', async () => {
-    const onChange = vi.fn();
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-05' }}
-        onChange={onChange}
-      />,
-    );
-    const to = within(screen.getByRole('group', { name: 'To' }));
-
-    await userEvent.type(to.getByLabelText('Year'), '2026');
-    await userEvent.type(to.getByLabelText('Month'), '10');
-    await userEvent.type(to.getByLabelText('Day'), '12');
-
-    expect(onChange).toHaveBeenLastCalledWith({
-      from: '2026-09-05',
-      to: '2026-10-12',
+      expect(
+        screen.getByRole('group', { name: 'Date range' }),
+      ).toBeInTheDocument();
     });
-  });
 
-  it('should call onChange with undefined when the last date is cleared', async () => {
-    const onChange = vi.fn();
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-05' }}
-        onChange={onChange}
-      />,
-    );
+    it('should render a from and a to field', () => {
+      render(<DateFilter {...dateRangeProps} />);
 
-    await userEvent.click(
-      screen.getAllByRole('button', { name: /change date/i })[0],
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
+      expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+    });
 
-    expect(onChange).toHaveBeenLastCalledWith(undefined);
-  });
+    it('should show the dates of the range', () => {
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-05', to: '2026-10-12' }}
+        />,
+      );
 
-  it('should keep the start date when the end date is cleared', async () => {
-    const onChange = vi.fn();
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-05', to: '2026-10-12' }}
-        onChange={onChange}
-      />,
-    );
+      const from = within(screen.getByRole('group', { name: 'From' }));
+      const to = within(screen.getByRole('group', { name: 'To' }));
 
-    await userEvent.click(
-      screen.getAllByRole('button', { name: /change date/i })[1],
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
+      expect(from.getByLabelText('Year')).toHaveValue('2026');
+      expect(from.getByLabelText('Month')).toHaveValue('9');
+      expect(from.getByLabelText('Day')).toHaveValue('5');
+      expect(to.getByLabelText('Month')).toHaveValue('10');
+      expect(to.getByLabelText('Day')).toHaveValue('12');
+      expect(to.getByLabelText('Year')).toHaveValue('2026');
+    });
 
-    expect(onChange).toHaveBeenLastCalledWith({ from: '2026-09-05' });
-  });
+    it('should call onChange with the start date when entering a full date', async () => {
+      const onChange = vi.fn();
+      render(<DateFilter {...dateRangeProps} onChange={onChange} />);
+      const from = within(screen.getByRole('group', { name: 'From' }));
 
-  it('should not offer start dates after the end date', async () => {
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-05', to: '2026-09-10' }}
-      />,
-    );
+      await userEvent.type(from.getByLabelText('Year'), '2026');
+      await userEvent.type(from.getByLabelText('Month'), '9');
+      await userEvent.type(from.getByLabelText('Day'), '05');
 
-    await userEvent.click(
-      screen.getAllByRole('button', { name: /change date/i })[0],
-    );
+      expect(onChange).toHaveBeenLastCalledWith({ from: '2026-09-05' });
+    });
 
-    expect(screen.getByRole('button', { name: '7' })).not.toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: '15' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
+    it('should keep the end date when changing the start date', async () => {
+      const onChange = vi.fn();
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ to: '2026-10-12' }}
+          onChange={onChange}
+        />,
+      );
+      const from = within(screen.getByRole('group', { name: 'From' }));
 
-  it('should not offer end dates before the start date', async () => {
-    render(
-      <DateFilter
-        {...baseProps}
-        value={{ from: '2026-09-10', to: '2026-09-20' }}
-      />,
-    );
+      await userEvent.type(from.getByLabelText('Year'), '2026');
+      await userEvent.type(from.getByLabelText('Month'), '9');
+      await userEvent.type(from.getByLabelText('Day'), '05');
 
-    await userEvent.click(
-      screen.getAllByRole('button', { name: /change date/i })[1],
-    );
+      expect(onChange).toHaveBeenLastCalledWith({
+        from: '2026-09-05',
+        to: '2026-10-12',
+      });
+    });
 
-    expect(screen.getByRole('button', { name: '15' })).not.toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: '7' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
+    it('should call onChange with the end date when entering a full date', async () => {
+      const onChange = vi.fn();
+      render(<DateFilter {...dateRangeProps} onChange={onChange} />);
+      const to = within(screen.getByRole('group', { name: 'To' }));
 
-  it('should have no accessibility violations', async () => {
-    const { container } = render(<DateFilter {...baseProps} />);
-    const actual = await axe(container);
-    expect(actual).toHaveNoViolations();
+      await userEvent.type(to.getByLabelText('Year'), '2026');
+      await userEvent.type(to.getByLabelText('Month'), '10');
+      await userEvent.type(to.getByLabelText('Day'), '12');
+
+      expect(onChange).toHaveBeenLastCalledWith({ to: '2026-10-12' });
+    });
+
+    it('should keep the start date when changing the end date', async () => {
+      const onChange = vi.fn();
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-05' }}
+          onChange={onChange}
+        />,
+      );
+      const to = within(screen.getByRole('group', { name: 'To' }));
+
+      await userEvent.type(to.getByLabelText('Year'), '2026');
+      await userEvent.type(to.getByLabelText('Month'), '10');
+      await userEvent.type(to.getByLabelText('Day'), '12');
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        from: '2026-09-05',
+        to: '2026-10-12',
+      });
+    });
+
+    it('should call onChange with undefined when the last date is cleared', async () => {
+      const onChange = vi.fn();
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-05' }}
+          onChange={onChange}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[0],
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
+
+      expect(onChange).toHaveBeenLastCalledWith(undefined);
+    });
+
+    it('should keep the start date when the end date is cleared', async () => {
+      const onChange = vi.fn();
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-05', to: '2026-10-12' }}
+          onChange={onChange}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[1],
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
+
+      expect(onChange).toHaveBeenLastCalledWith({ from: '2026-09-05' });
+    });
+
+    it('should not offer start dates after the end date', async () => {
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-05', to: '2026-09-10' }}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[0],
+      );
+
+      expect(screen.getByRole('button', { name: '7' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '15' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    });
+
+    it('should not offer end dates before the start date', async () => {
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-10', to: '2026-09-20' }}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[1],
+      );
+
+      expect(screen.getByRole('button', { name: '15' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '7' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    });
+
+    it('should have no accessibility violations', async () => {
+      const { container } = render(<DateFilter {...dateRangeProps} />);
+      const actual = await axe(container);
+      expect(actual).toHaveNoViolations();
+    });
   });
 });

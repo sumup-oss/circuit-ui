@@ -118,26 +118,14 @@ function FilterBody<P>({ type, labels, value, ...props }: FilterBodyProps<P>) {
       return null;
 
     case 'date':
-      if (labels && 'from' in labels && 'to' in labels) {
-        return (
-          <DateFilter
-            {...props}
-            fromLabel={labels.from}
-            toLabel={labels.to}
-            value={value as DateRange | undefined}
-          />
-        );
-      }
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        process.env.NODE_ENV !== 'test'
-      ) {
-        throw new CircuitError(
-          'DataGrid Filter',
-          `The "from" or "to" labels for "${props.label}" is missing`,
-        );
-      }
-      return null;
+      return (
+        <DateFilter
+          {...props}
+          fromLabel={labels && 'from' in labels ? labels.from : undefined}
+          toLabel={labels && 'to' in labels ? labels.to : undefined}
+          value={value as DateRange | string | undefined}
+        />
+      );
     default:
       return null;
   }

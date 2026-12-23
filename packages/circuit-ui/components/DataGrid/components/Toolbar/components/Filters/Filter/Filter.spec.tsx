@@ -140,6 +140,37 @@ describe('Filter', () => {
       screen.getByRole('button', { name: 'Quantity (5 – 20)' }),
     ).toBeInTheDocument();
   });
+
+  it('should render a single date field when date labels are not provided', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+
+    expect(screen.getByRole('group', { name: 'Date' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: 'From' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should render from and to date fields when date labels are provided', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        labels={{ from: 'From', to: 'To' }}
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+
+    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+  });
   it('should show a boolean type as a multi selection filter', async () => {
     render(
       <Filter
@@ -269,14 +300,15 @@ describe('Filter', () => {
       }).not.toThrow();
     });
 
-    it.each([
-      { name: 'number' },
-      { name: 'date' },
-    ] as const)('should throw an error for missing labels with type %s', async (type) => {
+    it('should throw an error for missing labels with type number', () => {
       render(
         <Filter
           {...baseProps}
-          column={{ label: 'Column', filterable: true, type }}
+          column={{
+            label: 'Column',
+            filterable: true,
+            type: { name: 'number' },
+          }}
         />,
       );
 
