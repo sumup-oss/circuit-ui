@@ -66,6 +66,10 @@ export type DataGridFiltersContextValue = {
    * the consumer through `onSearch`.
    */
   setActiveFilters: (filters: FilterValues) => void;
+  /**
+   * Initializes the filters value without triggering `onSearch`
+   */
+  setInitialFilters: (filters: FilterValues) => void;
 };
 
 export const DataGridMetaContext =
@@ -115,6 +119,10 @@ export function DataGridProvider({
     [onSearch, searchQuery],
   );
 
+  const setInitialFilters = useCallback((filters: FilterValues) => {
+    setActiveFiltersValue(filters);
+  }, []);
+
   const setSearchQuery = useCallback(
     (query: string) => {
       setSearchQueryValue(query);
@@ -148,8 +156,8 @@ export function DataGridProvider({
   );
 
   const filtersValue = useMemo(
-    () => ({ activeFilters, setActiveFilters }),
-    [activeFilters, setActiveFilters],
+    () => ({ activeFilters, setActiveFilters, setInitialFilters }),
+    [activeFilters, setActiveFilters, setInitialFilters],
   );
 
   return (

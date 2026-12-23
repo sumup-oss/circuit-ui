@@ -37,10 +37,8 @@ export function DataGridFilters({
 }: DataGridFiltersProps) {
   const { isLoading } = useDataGridMeta('DataGridFilters', 'filters');
   const { columns } = useDataGridColumns('DataGridFilters', 'filters');
-  const { activeFilters, setActiveFilters } = useDataGridFilters(
-    'DataGridFilters',
-    'filters',
-  );
+  const { activeFilters, setActiveFilters, setInitialFilters } =
+    useDataGridFilters('DataGridFilters', 'filters');
   const isMobile = useMedia('(max-width: 767px)');
   const filterCountId = useId();
   const [open, setOpen] = useState(false);
@@ -53,10 +51,10 @@ export function DataGridFilters({
       return;
     }
     if (initialFilters) {
-      setActiveFilters(initialFilters);
+      setInitialFilters(initialFilters);
       hasSetInitialFilters.current = true;
     }
-  }, [initialFilters, setActiveFilters]);
+  }, [initialFilters, setInitialFilters]);
 
   const hasFilters = columns.some((column) => getFilterKind(column));
 
