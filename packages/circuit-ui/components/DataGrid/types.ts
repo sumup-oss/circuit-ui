@@ -316,7 +316,7 @@ export type Column<P> = {
    * Whether to display a filter for this column.
    * Depending on the column type, the filter may be a text input, a dropdown with single or multi selection, or a date range.
    */
-  filter?: boolean;
+  filterable?: boolean;
   /**
    * Additional configuration for the filter
    */

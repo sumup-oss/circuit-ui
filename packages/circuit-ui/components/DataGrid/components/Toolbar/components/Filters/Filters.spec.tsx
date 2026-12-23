@@ -61,7 +61,7 @@ describe('Filters', () => {
     {
       id: 'status',
       label: 'Status',
-      filter: true,
+      filterable: true,
       type: multiSelectionType({
         options: [
           { label: 'Active', value: 'active' },
@@ -72,7 +72,7 @@ describe('Filters', () => {
     {
       id: 'age',
       label: 'Age',
-      filter: true,
+      filterable: true,
       filterConfig: { labels: { min: 'Older than', max: 'Younger than' } },
       type: numberType(),
     },

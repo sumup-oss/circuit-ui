@@ -112,14 +112,14 @@ export function DataGridFilters({
   return (
     <div className={classes['filters-wrapper']}>
       <div className={classes.filters}>
-        {columns.map(({ type, id, filter, label, filterConfig }) => (
+        {columns.map(({ type, id, filterable, label, filterConfig }) => (
           <Filter
             disabled={isLoading}
             key={`${id}-filter`}
             labels={filterConfig?.labels}
             applyFilterLabel={applyFilterLabel}
             clearFilterLabel={clearFilterLabel}
-            column={{ type, label, filter }}
+            column={{ type, label, filterable }}
             value={activeFilters[id]}
             variant="popover"
             onChange={(filterValue) => onFilterChange(id, filterValue)}

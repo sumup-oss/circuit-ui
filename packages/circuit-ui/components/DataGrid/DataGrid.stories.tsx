@@ -301,7 +301,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   const columnsWithFilters = [...columns];
   columnsWithFilters[1] = {
     ...columnsWithFilters[1],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         from: 'From',
@@ -311,7 +311,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   };
   columnsWithFilters[2] = {
     ...columnsWithFilters[2],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Greater than',
@@ -321,7 +321,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   };
   columnsWithFilters[3] = {
     ...columnsWithFilters[3],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Min',
@@ -329,8 +329,8 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
       },
     },
   };
-  columnsWithFilters[6] = { ...columnsWithFilters[6], filter: true };
-  columnsWithFilters[7] = { ...columnsWithFilters[7], filter: true };
+  columnsWithFilters[6] = { ...columnsWithFilters[6], filterable: true };
+  columnsWithFilters[7] = { ...columnsWithFilters[7], filterable: true };
   return columnsWithFilters;
 };
 

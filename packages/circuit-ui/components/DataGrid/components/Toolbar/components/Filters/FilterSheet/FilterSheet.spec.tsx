@@ -38,7 +38,7 @@ describe('FilterSheet', () => {
       {
         id: 'status',
         label: 'Payment Status',
-        filter: true,
+        filterable: true,
         type: {
           name: 'multiSelection',
           options: [
@@ -50,7 +50,7 @@ describe('FilterSheet', () => {
       {
         id: 'amount',
         label: 'Amount',
-        filter: true,
+        filterable: true,
         filterConfig: {
           labels: {
             min: 'Min',
@@ -59,7 +59,7 @@ describe('FilterSheet', () => {
         },
         type: { name: 'number' },
       },
-      { id: 'name', label: 'Name', filter: false, type: { name: 'text' } },
+      { id: 'name', label: 'Name', filterable: false, type: { name: 'text' } },
     ],
   } satisfies FilterSheetProps<unknown>;
 

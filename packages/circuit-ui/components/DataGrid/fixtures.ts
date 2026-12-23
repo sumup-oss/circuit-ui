@@ -313,7 +313,7 @@ export const columnsWithFilters: Column<Member>[] = [
     id: 'age',
     label: 'Age',
     type: numberType(),
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Older than',
@@ -332,7 +332,7 @@ export const columnsWithFilters: Column<Member>[] = [
         { label: 'Suspended', value: 'suspended' },
       ],
     }),
-    filter: true,
+    filterable: true,
   },
   {
     id: 'subscriptionPrice',
@@ -345,7 +345,7 @@ export const columnsWithFilters: Column<Member>[] = [
         minimumFractionDigits: 1,
       },
     }),
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Min',
