@@ -86,14 +86,14 @@ export function getListItemFragmentContent<P>(
 
 function intersperseWithDot(elements: ReactNode[], ids: string[]) {
   return (
-    <>
+    <div style={{ display: 'inline-flex' }}>
       {elements.map((el, i) => (
         <Fragment key={ids[i]}>
           {i > 0 && !isNil(el) && <>&nbsp;&middot;&nbsp;</>}
           {el}
         </Fragment>
       ))}
-    </>
+    </div>
   );
 }
 
