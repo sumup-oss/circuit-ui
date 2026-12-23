@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ESLintUtils, TSESTree } from '@typescript-eslint/utils';
+import { ESLintUtils, type TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 import type { RuleDocs } from '../utils/meta.js';
 
@@ -22,7 +22,12 @@ const createRule = ESLintUtils.RuleCreator<RuleDocs>(
     `https://github.com/sumup-oss/circuit-ui/tree/main/packages/eslint-plugin-circuit-ui/${name}`,
 );
 
-const components = [
+type RenamedComponent = {
+  name: string;
+  alternative: string;
+};
+
+const components: RenamedComponent[] = [
   {
     name: 'Badge',
     alternative: 'Status',
@@ -32,6 +37,48 @@ const components = [
     alternative: 'StatusProps',
   },
 ];
+
+type TrackedImport = {
+  specifier: TSESTree.ImportSpecifier;
+  component: RenamedComponent;
+};
+
+type TrackedReexport = {
+  specifier: TSESTree.ExportSpecifier;
+  component: RenamedComponent;
+};
+
+function isJSXElementName(node: TSESTree.JSXIdentifier): boolean {
+  const { parent } = node;
+  return (
+    ((parent.type === TSESTree.AST_NODE_TYPES.JSXOpeningElement ||
+      parent.type === TSESTree.AST_NODE_TYPES.JSXClosingElement) &&
+      parent.name === node) ||
+    (parent.type === TSESTree.AST_NODE_TYPES.JSXMemberExpression &&
+      parent.object === node)
+  );
+}
+
+/**
+ * Some parsers (e.g. espree) do not record JSX element names as references
+ * to the import binding, so resolve the name through the scope chain to
+ * tell a use of the imported component apart from a shadowed local.
+ */
+function resolvesToBinding(
+  node: TSESTree.JSXIdentifier,
+  binding: TSESLint.Scope.Variable,
+  sourceCode: Readonly<TSESLint.SourceCode>,
+): boolean {
+  let scope: TSESLint.Scope.Scope | null = sourceCode.getScope(node);
+  while (scope) {
+    const variable = scope.set.get(node.name);
+    if (variable) {
+      return variable === binding;
+    }
+    scope = scope.upper;
+  }
+  return false;
+}
 
 export const noRenamedComponents = createRule({
   name: 'no-renamed-components',
@@ -50,78 +97,114 @@ export const noRenamedComponents = createRule({
   },
   defaultOptions: [],
   create(context) {
-    const trackedImports = new Map(); // Track imported components and their sources.
+    const { sourceCode } = context;
+    const trackedImports: TrackedImport[] = [];
+    const trackedReexports: TrackedReexport[] = [];
+    const jsxElementNames: TSESTree.JSXIdentifier[] = [];
+
+    function reportRename(
+      node: TSESTree.Node,
+      fixNode: TSESTree.Node,
+      component: RenamedComponent,
+    ) {
+      context.report({
+        node,
+        messageId: 'renamed',
+        data: {
+          name: component.name,
+          alternative: component.alternative,
+        },
+        fix(fixer) {
+          return fixer.replaceText(fixNode, component.alternative);
+        },
+      });
+    }
 
     return {
       ImportDeclaration(node) {
-        if (node.source.value === '@sumup-oss/circuit-ui') {
-          node.specifiers.forEach((specifier) => {
-            if (specifier.type === TSESTree.AST_NODE_TYPES.ImportSpecifier) {
-              trackedImports.set(specifier.local.name, node.source.value);
-              const importedName =
-                specifier.imported.type === TSESTree.AST_NODE_TYPES.Identifier
-                  ? specifier.imported.name
-                  : specifier.imported.value;
-              const renamedComponent = components.find(
-                (comp) =>
-                  comp.name === specifier.local.name ||
-                  comp.name === importedName,
-              );
-              if (!renamedComponent) {
-                return;
-              }
-              context.report({
-                node,
-                messageId: 'renamed',
-                data: {
-                  name: renamedComponent?.name,
-                  alternative: renamedComponent?.alternative,
-                },
-                fix(fixer) {
-                  return fixer.replaceText(
-                    node,
-                    context.sourceCode
-                      .getText(node)
-                      .replace(
-                        renamedComponent?.name,
-                        renamedComponent?.alternative,
-                      ),
-                  );
-                },
-              });
-            }
-          });
+        if (node.source.value !== '@sumup-oss/circuit-ui') {
+          return;
         }
-      },
-      JSXIdentifier(node) {
-        // Check if the JSX element matches the tracked component
-        if (trackedImports.has(node.name)) {
-          const renamedComponent = components.find(
-            (comp) => comp.name === node.name,
-          );
-          if (!renamedComponent) {
+        node.specifiers.forEach((specifier) => {
+          if (specifier.type !== TSESTree.AST_NODE_TYPES.ImportSpecifier) {
             return;
           }
-          context.report({
-            node,
-            messageId: 'renamed',
-            data: {
-              name: renamedComponent?.name,
-              alternative: renamedComponent?.alternative,
-            },
-            fix(fixer) {
-              return fixer.replaceText(
-                node,
-                context.sourceCode
-                  .getText(node)
-                  .replace(
-                    renamedComponent?.name,
-                    renamedComponent?.alternative,
-                  ),
-              );
-            },
-          });
+          const importedName =
+            specifier.imported.type === TSESTree.AST_NODE_TYPES.Identifier
+              ? specifier.imported.name
+              : specifier.imported.value;
+          const component = components.find(
+            (comp) => comp.name === importedName,
+          );
+          if (component) {
+            trackedImports.push({ specifier, component });
+          }
+        });
+      },
+      ExportNamedDeclaration(node) {
+        if (node.source?.value !== '@sumup-oss/circuit-ui') {
+          return;
         }
+        node.specifiers.forEach((specifier) => {
+          const localName =
+            specifier.local.type === TSESTree.AST_NODE_TYPES.Identifier
+              ? specifier.local.name
+              : specifier.local.value;
+          const component = components.find((comp) => comp.name === localName);
+          if (component) {
+            trackedReexports.push({ specifier, component });
+          }
+        });
+      },
+      JSXIdentifier(node) {
+        if (isJSXElementName(node)) {
+          jsxElementNames.push(node);
+        }
+      },
+      'Program:exit': () => {
+        trackedImports.forEach(({ specifier, component }) => {
+          const isAliased = specifier.local.name !== component.name;
+          // Without an alias, the imported and local names share one token,
+          // so replacing the local name renames the import as well. With an
+          // alias, only the imported name changes and references to the
+          // local name stay valid.
+          reportRename(
+            specifier,
+            isAliased ? specifier.imported : specifier.local,
+            component,
+          );
+          if (isAliased) {
+            return;
+          }
+
+          const binding = sourceCode
+            .getDeclaredVariables(specifier)
+            .find((variable) => variable.name === component.name);
+          // Every reference to the import binding needs the new name, not
+          // just JSX element names: values (`const C = Badge`), types
+          // (`let props: BadgeProps`), re-exports (`export { Badge }`) and
+          // member expressions (`Badge.displayName`) included. References
+          // to a shadowed local of the same name are not included.
+          const usages = new Set<TSESTree.Node>(
+            binding?.references.map((reference) => reference.identifier),
+          );
+          jsxElementNames
+            .filter((node) => node.name === component.name)
+            .forEach((node) => {
+              if (!binding || resolvesToBinding(node, binding, sourceCode)) {
+                usages.add(node);
+              }
+            });
+          Array.from(usages)
+            .sort((a, b) => a.range[0] - b.range[0])
+            .forEach((node) => {
+              reportRename(node, node, component);
+            });
+        });
+
+        trackedReexports.forEach(({ specifier, component }) => {
+          reportRename(specifier, specifier.local, component);
+        });
       },
     };
   },
