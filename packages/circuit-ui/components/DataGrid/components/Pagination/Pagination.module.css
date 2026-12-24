@@ -1,0 +1,37 @@
+.base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--cui-spacings-mega) var(--cui-spacings-bit) 0
+    var(--cui-spacings-bit);
+  margin-top: var(--cui-spacings-kilo);
+  margin-bottom: var(--cui-spacings-bit);
+}
+
+.previous {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.next {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.controls {
+  display: flex;
+  gap: var(--cui-spacings-byte);
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .base {
+    justify-content: flex-end;
+    padding: 0 var(--cui-spacings-bit);
+  }
+
+  .controls:first-of-type {
+    display: none;
+  }
+}
