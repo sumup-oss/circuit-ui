@@ -10,6 +10,10 @@ import {
   textType,
 } from './columns/index.js';
 import { DataGrid, type DataGridProps } from './DataGrid.js';
+import { DataGridPagination } from './components/Pagination/Pagination.js';
+import { DataGridColumnPicker } from './components/ColumnPicker/ColumnPicker.js';
+import { DataGridSearch } from './components/Toolbar/components/SearchBar/SearchBar.js';
+import { DataGridFilters } from './components/Toolbar/components/Filters/Filters.js';
 import type { Column, SortValue } from './types.js';
 import {
   Close,
@@ -297,7 +301,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   const columnsWithFilters = [...columns];
   columnsWithFilters[1] = {
     ...columnsWithFilters[1],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         from: 'From',
@@ -307,7 +311,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   };
   columnsWithFilters[2] = {
     ...columnsWithFilters[2],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Greater than',
@@ -317,7 +321,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   };
   columnsWithFilters[3] = {
     ...columnsWithFilters[3],
-    filter: true,
+    filterable: true,
     filterConfig: {
       labels: {
         min: 'Min',
@@ -325,8 +329,8 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
       },
     },
   };
-  columnsWithFilters[6] = { ...columnsWithFilters[6], filter: true };
-  columnsWithFilters[7] = { ...columnsWithFilters[7], filter: true };
+  columnsWithFilters[6] = { ...columnsWithFilters[6], filterable: true };
+  columnsWithFilters[7] = { ...columnsWithFilters[7], filterable: true };
   return columnsWithFilters;
 };
 
@@ -343,6 +347,7 @@ const openColumnPicker =
   };
 
 const columnPickerConfig = {
+  gridId: 'gym-members',
   triggerLabel: 'Toggle column visibility',
   pickerLabel: 'Choose the columns you want to display on this table',
 };
@@ -425,33 +430,41 @@ export const Full = (args: DataGridProps<Member>) => {
       {...args}
       isLoading={isLoading}
       data={data}
-      pagination={{
-        totalPages: pagination.total,
-        pageSize: pagination.size,
-        nextPageLabel: 'Next page',
-        previousPageLabel: 'Previous page',
-        pageSizeLabel: 'Items per page',
-        currentPage: pagination.currentPage,
-        onPageChange: (page) => search({ page }),
-        onPageSizeChange: (size) => search({ page: 1, size }),
-      }}
-      filtersConfig={{
-        onFilter: (filters, query) => search({ filters, query }),
-        clearAllLabel: 'Clear all',
-        applyFilterLabel: 'Apply',
-        clearFilterLabel: 'Clear',
-      }}
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        debounceDelay: 300,
-        onSearch: (query, filters) => search({ query, page: 1, filters }),
-      }}
+      loadingRowCount={pagination.size}
+      onSearch={(query, filters) => search({ query, page: 1, filters })}
+      filters={
+        <DataGridFilters
+          clearAllLabel="Clear all"
+          applyFilterLabel="Apply"
+          clearFilterLabel="Clear"
+          initialFilters={initialFilters}
+        />
+      }
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          debounceDelay={300}
+        />
+      }
       sortConfig={{
         onSort: (sort) => search({ sort }),
         title: 'Sort by',
         sortLabels: { ascending: 'Ascending', descending: 'Descending' },
       }}
+      columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
+      pagination={
+        <DataGridPagination
+          totalPages={pagination.total}
+          pageSize={pagination.size}
+          nextPageLabel="Next page"
+          previousPageLabel="Previous page"
+          pageSizeLabel="Items per page"
+          currentPage={pagination.currentPage}
+          onPageChange={(page) => search({ page })}
+          onPageSizeChange={(size) => search({ page: 1, size })}
+        />
+      }
     />
   );
 };
@@ -459,8 +472,7 @@ export const Full = (args: DataGridProps<Member>) => {
 Full.args = {
   ...baseArgs,
   columns: buildColumnsWithSorting(buildColumnsWithFilters()),
-  columnPickerConfig,
-  mobileBreakpoint: 1280,
+  mobileBreakpoint: 960,
   noResultsConfig,
   mobileConfig,
 };
@@ -504,13 +516,15 @@ export const NoResults = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        onSearch: (query) => search({ query }),
-        initialSearchQuery: 'XX',
-        debounceDelay: 0,
-      }}
+      onSearch={(query) => search({ query })}
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          debounceDelay={0}
+          initialSearchQuery="XX"
+        />
+      }
     />
   );
 };
@@ -524,12 +538,14 @@ export const WithSearchBar = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      searchBarConfig={{
-        label: 'Search everywhere...',
-        clearLabel: 'Clear',
-        debounceDelay: 300,
-        onSearch: (query) => search({ query }),
-      }}
+      onSearch={(query) => search({ query })}
+      searchBar={
+        <DataGridSearch
+          label="Search everywhere..."
+          clearLabel="Clear"
+          debounceDelay={300}
+        />
+      }
     />
   );
 };
@@ -538,24 +554,26 @@ WithSearchBar.args = { ...baseArgs, noResultsConfig };
 
 const initialFilters = {
   age: {
-    min: 40,
+    min: 18,
   },
 };
 
 export const WithFilters = (args: DataGridProps<Member>) => {
-  const { isLoading, data, search } = useFakeMembersApi({ initialFilters });
+  const { isLoading, data, search } = useFakeMembersApi();
   return (
     <DataGrid
       {...args}
       isLoading={isLoading}
       data={data}
-      filtersConfig={{
-        onFilter: (filters) => search({ filters }),
-        clearAllLabel: 'Clear all',
-        applyFilterLabel: 'Apply',
-        clearFilterLabel: 'Clear',
-        initialFilters,
-      }}
+      onSearch={(_query, filters) => search({ filters })}
+      filters={
+        <DataGridFilters
+          clearAllLabel="Clear all"
+          applyFilterLabel="Apply"
+          clearFilterLabel="Clear"
+          initialFilters={initialFilters}
+        />
+      }
     />
   );
 };
@@ -606,9 +624,12 @@ WithSorting.args = {
 };
 
 export const VisibleColumns = (args: DataGridProps<Member>) => (
-  <DataGrid {...args} />
+  <DataGrid
+    {...args}
+    columnPicker={<DataGridColumnPicker {...columnPickerConfig} />}
+  />
 );
-VisibleColumns.args = { ...baseArgs, columnPickerConfig };
+VisibleColumns.args = baseArgs;
 
 VisibleColumns.play = openColumnPicker();
 
@@ -646,16 +667,19 @@ export const WithPagination = (args: DataGridProps<Member>) => {
       {...args}
       data={data}
       isLoading={isLoading}
-      pagination={{
-        totalPages: pagination.total,
-        pageSize: pagination.size,
-        nextPageLabel: 'Next page',
-        previousPageLabel: 'Previous page',
-        pageSizeLabel: 'Items per page',
-        currentPage: pagination.currentPage,
-        onPageChange: (page) => search({ page }),
-        onPageSizeChange: (size) => search({ page: 1, size }),
-      }}
+      loadingRowCount={pagination.size}
+      pagination={
+        <DataGridPagination
+          totalPages={pagination.total}
+          pageSize={pagination.size}
+          nextPageLabel="Next page"
+          previousPageLabel="Previous page"
+          pageSizeLabel="Items per page"
+          currentPage={pagination.currentPage}
+          onPageChange={(page) => search({ page })}
+          onPageSizeChange={(size) => search({ page: 1, size })}
+        />
+      }
     />
   );
 };

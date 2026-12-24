@@ -51,7 +51,7 @@ describe('Filter', () => {
 
   const multiColumn: FilterProps['column'] = {
     label: 'Allergies',
-    filter: true,
+    filterable: true,
     type: { name: 'multiSelection', options },
   };
 
@@ -66,7 +66,7 @@ describe('Filter', () => {
     const { container } = render(
       <Filter
         {...baseProps}
-        column={{ label: 'Notes', filter: true, type: { name: 'text' } }}
+        column={{ label: 'Notes', filterable: true, type: { name: 'text' } }}
       />,
     );
 
@@ -75,7 +75,7 @@ describe('Filter', () => {
 
   it('should render nothing when the column has no filter', () => {
     const { container } = render(
-      <Filter {...baseProps} column={{ ...multiColumn, filter: false }} />,
+      <Filter {...baseProps} column={{ ...multiColumn, filterable: false }} />,
     );
 
     expect(container).toBeEmptyDOMElement();
@@ -91,7 +91,7 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        column={{ label: 'Column', filter: true, type }}
+        column={{ label: 'Column', filterable: true, type }}
       />,
     );
 
@@ -112,7 +112,7 @@ describe('Filter', () => {
         {...baseProps}
         column={{
           label: 'Status',
-          filter: true,
+          filterable: true,
           type: { name: 'singleSelection', options },
         }}
       />,
@@ -127,7 +127,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        column={{ label: 'Quantity', filter: true, type: { name: 'number' } }}
+        column={{
+          label: 'Quantity',
+          filterable: true,
+          type: { name: 'number' },
+        }}
         value={{ min: 5, max: 20 }}
       />,
     );
@@ -143,7 +147,7 @@ describe('Filter', () => {
         onChange={vi.fn()}
         column={{
           label: 'Boolean',
-          filter: true,
+          filterable: true,
           type: {
             name: 'boolean',
             accessibleLabel: (boolean) => (boolean ? 'True' : 'False'),
@@ -222,7 +226,7 @@ describe('Filter', () => {
           min: 'Min',
           max: 'Max',
         }}
-        column={{ label: 'Amount', filter: true, type }}
+        column={{ label: 'Amount', filterable: true, type }}
       />,
     );
 
@@ -256,7 +260,7 @@ describe('Filter', () => {
       render(
         <Filter
           {...baseProps}
-          column={{ label: 'Column', filter: true, type }}
+          column={{ label: 'Column', filterable: true, type }}
         />,
       );
 
@@ -272,7 +276,7 @@ describe('Filter', () => {
       render(
         <Filter
           {...baseProps}
-          column={{ label: 'Column', filter: true, type }}
+          column={{ label: 'Column', filterable: true, type }}
         />,
       );
 
@@ -291,7 +295,11 @@ describe('Filter', () => {
           max: 'Max',
           min: 'Min',
         }}
-        column={{ label: 'Quantity', filter: true, type: { name: 'number' } }}
+        column={{
+          label: 'Quantity',
+          filterable: true,
+          type: { name: 'number' },
+        }}
         onChange={onChange}
       />,
     );
@@ -310,7 +318,7 @@ describe('Filter', () => {
         {...baseProps}
         column={{
           label: 'Plan',
-          filter: true,
+          filterable: true,
           type: {
             name: 'multiSelection',
             options: [

@@ -26,7 +26,7 @@ import type {
   NumberRange,
 } from './types.js';
 
-type FilterColumn<P = unknown> = Pick<ColumnConfig<P>, 'type' | 'filter'>;
+type FilterColumn<P = unknown> = Pick<ColumnConfig<P>, 'type' | 'filterable'>;
 
 type NumberColumnType<P = unknown> = Extract<
   FilterColumn<P>['type'],
@@ -58,9 +58,9 @@ export function getAmountKind<P>({
  */
 export function getFilterKind<P>({
   type,
-  filter,
+  filterable,
 }: FilterColumn<P>): FilterKind | undefined {
-  if (!filter) {
+  if (!filterable) {
     return undefined;
   }
   switch (type.name) {

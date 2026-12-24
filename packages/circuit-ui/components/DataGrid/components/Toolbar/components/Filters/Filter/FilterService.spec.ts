@@ -46,7 +46,7 @@ describe('FilterService', () => {
       ColumnTypeConfig<unknown>,
       string,
     ][])('should return the kind for the %j column', (type, kind) => {
-      expect(getFilterKind({ type, filter: true })).toBe(kind);
+      expect(getFilterKind({ type, filterable: true })).toBe(kind);
     });
 
     it('should return the amount kind for a number column', () => {
@@ -56,7 +56,7 @@ describe('FilterService', () => {
             name: 'number',
             formattingOptions: { style: 'currency', currency: 'EUR' },
           },
-          filter: true,
+          filterable: true,
         }),
       ).toBe('currency');
     });

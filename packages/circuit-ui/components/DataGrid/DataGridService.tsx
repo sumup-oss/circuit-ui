@@ -35,12 +35,16 @@ export function getListItemFragmentContent<P>(
   uniqueId: string,
 ) {
   const result: Record<string, ReactNode> = {};
+  const columnMap = columns.reduce<Record<string, Column<P>>>((prev, col) => {
+    prev[col.id] = col;
+    return prev;
+  }, {});
   (Object.keys(mobileConfig) as Array<keyof MobileSlots>).forEach((key) => {
     const colKey = mobileConfig[key];
     if (colKey) {
       const dataElements = colKey.split(';');
       if (dataElements.length === 1) {
-        const column = columns.find((col) => col.id === dataElements[0]);
+        const column = columnMap[dataElements[0]];
         if (column) {
           const { type, getValue } = column;
           const value = getValue
@@ -54,7 +58,7 @@ export function getListItemFragmentContent<P>(
         result[key] = intersperseWithDot(
           dataElements
             .map((element) => {
-              const column = columns.find((col) => col.id === element);
+              const column = columnMap[element];
               if (column) {
                 const { type, getValue } = column;
                 const value = getValue
@@ -82,14 +86,14 @@ export function getListItemFragmentContent<P>(
 
 function intersperseWithDot(elements: ReactNode[], ids: string[]) {
   return (
-    <>
+    <div style={{ display: 'inline-flex' }}>
       {elements.map((el, i) => (
         <Fragment key={ids[i]}>
           {i > 0 && !isNil(el) && <>&nbsp;&middot;&nbsp;</>}
           {el}
         </Fragment>
       ))}
-    </>
+    </div>
   );
 }
 

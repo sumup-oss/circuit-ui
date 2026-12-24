@@ -10,6 +10,7 @@ import { translations } from './translations/index.js';
 import { CircuitError } from '../../../../util/errors.js';
 import { useMedia } from '../../../../hooks/useMedia/index.js';
 import { utilClasses } from '../../../../styles/utility.js';
+import { useDataGridMeta } from '../../DataGridContext.js';
 
 const DEFAULT_OPTIONS = [
   {
@@ -26,12 +27,13 @@ const DEFAULT_OPTIONS = [
   },
 ];
 
-export type PaginationProps = PaginationConfig & {
-  isLoading?: boolean;
-  count: number;
-};
+export type DataGridPaginationProps = PaginationConfig;
 
-export function Pagination({
+/**
+ * The pagination controls of the DataGrid. Pass it to the grid's `pagination`
+ * slot. It is hidden when the grid has no rows.
+ */
+export function DataGridPagination({
   currentPage = 1,
   pageSize = 10,
   pageSizeLabel,
@@ -42,11 +44,18 @@ export function Pagination({
   onPageSizeChange,
   totalPages,
   options,
-  isLoading,
-  count,
-}: PaginationProps) {
+}: DataGridPaginationProps) {
+  const { count, isLoading } = useDataGridMeta(
+    'DataGridPagination',
+    'pagination',
+  );
   const { of, announcement } = useTranslations({}, translations);
   const isMobile = useMedia('(max-width: 767px)', true);
+
+  if (count === 0) {
+    return null;
+  }
+
   const isValueInOptions = (options ?? DEFAULT_OPTIONS).some(
     (option) => option.value === pageSize,
   );

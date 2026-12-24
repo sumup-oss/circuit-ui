@@ -16,12 +16,13 @@ import type { Locale } from '../../../../util/i18n.js';
 import { isEnter, isSpacebar } from '../../../../util/key-codes.js';
 import type { ClickEvent } from '../../../../types/events.js';
 import { clsx } from '../../../../styles/clsx.js';
+import type { RowActions as RowActionsType } from '../DefaultComponents/RowActions/RowActions.js';
 
 const RowActions = lazy(() =>
   import('../DefaultComponents/RowActions/RowActions.js').then((module) => ({
     default: module.RowActions,
   })),
-);
+) as unknown as typeof RowActionsType;
 
 type MobileRowProps<P> = HTMLAttributes<HTMLTableRowElement> & {
   rowIndex: number;
@@ -39,7 +40,6 @@ const MobileRowComponent = <P,>({
   formattingLocale,
   rowId,
   data,
-  onClick,
   ...props
 }: MobileRowProps<P>) => {
   const cellData = useMemo(
@@ -55,26 +55,6 @@ const MobileRowComponent = <P,>({
   );
 
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const accessibleActions = useMemo(() => {
-    if (mobileConfig.menu) {
-      const { actions: rowActions } = mobileConfig.menu;
-      const actions =
-        typeof rowActions === 'function' ? rowActions(data) : rowActions;
-      return actions.map(
-        ({
-          'aria-description': description,
-          onClick: actionOnClick,
-          ...other
-        }) => ({
-          ...other,
-          onClick: (event: ClickEvent) => actionOnClick?.(event, data),
-          'aria-description': description(data),
-        }),
-      );
-    }
-    return [];
-  }, [mobileConfig.menu, data]);
 
   const handleKeydown = useCallback(
     (event: React.KeyboardEvent<HTMLTableCellElement>) => {
@@ -114,13 +94,14 @@ const MobileRowComponent = <P,>({
         onClick={mobileConfig.onClick ? handleOnClick : undefined}
       >
         <ListItem className={classes.item} {...cellData} />
-        {mobileConfig.menu && accessibleActions.length > 0 && (
+        {mobileConfig.menu && mobileConfig.menu.actions.length > 0 && (
           <div className={classes.menu} ref={menuRef}>
             <Suspense fallback={null}>
               <RowActions
+                data={data}
                 label={mobileConfig.menu.label}
-                labelDescription={mobileConfig.menu.labelDescription(data)}
-                actions={accessibleActions}
+                labelDescription={mobileConfig.menu.labelDescription}
+                actions={mobileConfig.menu.actions}
               />
             </Suspense>
           </div>

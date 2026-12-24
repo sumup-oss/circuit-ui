@@ -52,7 +52,7 @@ export interface MultiChoiceFilterProps {
  * Lets the user pick any number of options. Changes are reported immediately.
  */
 export function MultiChoiceFilter({
-  value = [],
+  value,
   onChange,
   ...props
 }: MultiChoiceFilterProps) {
@@ -60,7 +60,7 @@ export function MultiChoiceFilter({
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { value: optionValue, checked } = event.target;
-    const currentSelection = new Set(value);
+    const currentSelection = new Set(value ?? []);
 
     if (checked) {
       currentSelection.add(optionValue);
@@ -78,7 +78,7 @@ export function MultiChoiceFilter({
       {...props}
       className={classes.list}
       name={name}
-      value={value}
+      value={value ?? []}
       onChange={handleChange}
     />
   );
