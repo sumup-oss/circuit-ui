@@ -94,6 +94,33 @@ describe('DateFilter', () => {
       expect(onChange).toHaveBeenLastCalledWith(undefined);
     });
 
+    it('should restrict selectable dates to the configured range', async () => {
+      render(
+        <DateFilter
+          {...singleDateProps}
+          value="2026-09-10"
+          range={{ min: '2026-09-05', max: '2026-09-15' }}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /change date/i }),
+      );
+
+      expect(screen.getByRole('button', { name: '4' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '10' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '16' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    });
+
     it('should have no accessibility violations', async () => {
       const { container } = render(<DateFilter {...singleDateProps} />);
       const actual = await axe(container);
@@ -285,6 +312,50 @@ describe('DateFilter', () => {
         'true',
       );
       expect(screen.getByRole('button', { name: '7' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    });
+
+    it('should restrict start and end dates to the configured range', async () => {
+      render(
+        <DateFilter
+          {...dateRangeProps}
+          value={{ from: '2026-09-10', to: '2026-09-15' }}
+          range={{ min: '2026-09-05', max: '2026-09-20' }}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[0],
+      );
+
+      expect(screen.getByRole('button', { name: '4' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '7' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '16' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+
+      await userEvent.click(
+        screen.getAllByRole('button', { name: /change date/i })[1],
+      );
+
+      expect(screen.getByRole('button', { name: '9' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '18' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '21' })).toHaveAttribute(
         'aria-disabled',
         'true',
       );

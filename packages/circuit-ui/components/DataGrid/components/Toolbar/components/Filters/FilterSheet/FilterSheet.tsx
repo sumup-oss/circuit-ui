@@ -139,7 +139,7 @@ export function FilterSheet<P>({
             <div key={column.id} className={classes.section}>
               <Filter
                 column={column}
-                labels={column.filterConfig?.labels}
+                options={column.filterOptions}
                 variant="inline"
                 value={draft[column.id]}
                 onChange={(value) =>

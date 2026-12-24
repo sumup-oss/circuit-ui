@@ -23,6 +23,7 @@ import { compactRange } from '../Filter/range.js';
 import type { DateRange } from '../Filter/types.js';
 
 import classes from './DateFilter.module.css';
+import type { FilterOptions } from '../../../../../types.js';
 
 export interface DateFilterProps extends Partial<I18nConfig> {
   /**
@@ -55,6 +56,10 @@ export interface DateFilterProps extends Partial<I18nConfig> {
    * display a date range filter instead of a single date field.
    */
   toLabel?: string;
+  /**
+   * Optional minimum and maximum selectable dates in ISO-8601 format (`YYYY-MM-DD`).
+   */
+  range?: FilterOptions['dateRange'];
 }
 
 /**
@@ -70,10 +75,11 @@ export function DateFilter({
   onChange,
   fromLabel,
   toLabel,
+  range,
   ...props
 }: DateFilterProps) {
   if (fromLabel && toLabel) {
-    const range = typeof value === 'object' ? value : undefined;
+    const dateRange = typeof value === 'object' ? value : undefined;
 
     return (
       <fieldset className={classes.base}>
@@ -90,12 +96,13 @@ export function DateFilter({
             {...props}
             size="s"
             label={fromLabel}
-            value={range?.from ?? ''}
-            max={range?.to}
+            value={dateRange?.from ?? ''}
+            min={range?.min}
+            max={dateRange?.to ?? range?.max}
             onChange={(event) =>
               onChange(
                 compactRange({
-                  ...range,
+                  ...dateRange,
                   from: event.target.value || undefined,
                 }),
               )
@@ -105,12 +112,13 @@ export function DateFilter({
             {...props}
             size="s"
             label={toLabel}
-            value={range?.to ?? ''}
-            min={range?.from}
+            value={dateRange?.to ?? ''}
+            min={dateRange?.from ?? range?.min}
+            max={range?.max}
             onChange={(event) =>
               onChange(
                 compactRange({
-                  ...range,
+                  ...dateRange,
                   to: event.target.value || undefined,
                 }),
               )
@@ -127,6 +135,8 @@ export function DateFilter({
       size="s"
       label={label}
       hideLabel
+      min={range?.min}
+      max={range?.max}
       value={typeof value === 'string' ? value : ''}
       onChange={(event) => onChange(event.target.value || undefined)}
     />

@@ -290,6 +290,21 @@ export type BasicType =
   | boolean
   | undefined;
 
+export type FilterOptions = {
+  /**
+   * Labels the filters might need to render.
+   * When filtering a column of type `number`, provide `min` and `max` labels.
+   * When filtering a column of type `date`, provide `from` and `to` labels.
+   */
+  labels?: FilterLabels;
+  /**
+   * Minimum and maximum selectable dates for date filters in ISO-8601 format (`YYYY-MM-DD`), inclusive.
+   */
+  dateRange?: {
+    min?: string;
+    max?: string;
+  };
+};
 export type Column<P> = {
   /**
    * Unique identifier for the column.
@@ -320,14 +335,7 @@ export type Column<P> = {
   /**
    * Additional configuration for the filter
    */
-  filterConfig?: {
-    /**
-     * Labels the filters might need to render.
-     * When filtering a column of type `number`, provide `min` and `max` labels.
-     * When filtering a column of type `date`, provide `from` and `to` labels.
-     */
-    labels: FilterLabels;
-  };
+  filterOptions?: FilterOptions;
   /**
    * Whether users can sort the data by this column.
    * Requires `sortConfig` on the grid.

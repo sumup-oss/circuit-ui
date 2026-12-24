@@ -161,7 +161,7 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        labels={{ from: 'From', to: 'To' }}
+        options={{ labels: { from: 'From', to: 'To' } }}
         column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
       />,
     );
@@ -170,6 +170,29 @@ describe('Filter', () => {
 
     expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+  });
+
+  it('should pass range boundaries to the date filter', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        options={{ dateRange: { min: '2026-09-05', max: '2026-09-15' } }}
+        value="2026-09-10"
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Date/ }));
+    await userEvent.click(screen.getByRole('button', { name: /change date/i }));
+
+    expect(screen.getByRole('button', { name: '4' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '16' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
   it('should show a boolean type as a multi selection filter', async () => {
     render(
@@ -253,9 +276,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        labels={{
-          min: 'Min',
-          max: 'Max',
+        options={{
+          labels: {
+            min: 'Min',
+            max: 'Max',
+          },
         }}
         column={{ label: 'Amount', filterable: true, type }}
       />,
@@ -323,9 +348,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        labels={{
-          max: 'Max',
-          min: 'Min',
+        options={{
+          labels: {
+            max: 'Max',
+            min: 'Min',
+          },
         }}
         column={{
           label: 'Quantity',
