@@ -41,17 +41,17 @@ For smaller viewports, the DataGrid will render as a ListItemGroup component bas
 
 Each entry in `columns` describes one column. The grid reads a value from each row, then formats it according to the column `type`.
 
-| Property       | Description                                                                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`           | Unique column id. Also the default key used to read the cell value from the row (`row[id]`).                                                   |
-| `label`        | Column header. Keep it short and use sentence case.                                                                                            |
-| `type`         | How the value is interpreted and formatted. See [column types](#column-types).                                                                 |
-| `getValue`     | Reads a nested or computed value from the row. Used when the value does not live at `row[id]`.                                                 |
-| `isRowHeader`  | Renders the cell as the row header (`th` with the `rowheader` role). Set this on the column that identifies the row, usually the first column. |
-| `width`        | Fixes the width of the column to the given value, expressed in pixels                                                                          |
-| `filterable`   | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
-| `filterConfig` | Field labels for a number or date filter.                                                                                                      |
-| `sortable`     | Allows users to sort the data by this column. Requires `sortConfig` on the grid. See [sorting](#sorting).                                      |
+| Property        | Description                                                                                                                                    |
+|-----------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`            | Unique column id. Also the default key used to read the cell value from the row (`row[id]`).                                                   |
+| `label`         | Column header. Keep it short and use sentence case.                                                                                            |
+| `type`          | How the value is interpreted and formatted. See [column types](#column-types).                                                                 |
+| `getValue`      | Reads a nested or computed value from the row. Used when the value does not live at `row[id]`.                                                 |
+| `isRowHeader`   | Renders the cell as the row header (`th` with the `rowheader` role). Set this on the column that identifies the row, usually the first column. |
+| `width`         | Fixes the width of the column to the given value, expressed in pixels                                                                          |
+| `filterable`    | Shows a filter for this column. See [filtering](#filtering).                                                                                   |
+| `filterOptions` | Additional filter configuration, such as field labels for number/date filters and `dateRange` (`min`/`max`) boundaries for date filters.           |
+| `sortable`      | Allows users to sort the data by this column. Requires `sortConfig` on the grid. See [sorting](#sorting).                                      |
 
 ```tsx
 import {
@@ -382,16 +382,17 @@ Filters are configured on both column and component levels:
   filter for it. Only columns of type `boolean`, `date`, `number`,
   `singleSelection` and `multiSelection` support filtering. Filters are not
   available on `quick-actions` and `row-actions` columns. For other column
-  types, use the [general search](#general-search) feature. Use `filterConfig`
-  to provide other additional configuration data, such as labels.
+  types, use the [general search](#general-search) feature. Use `filterOptions`
+  to provide additional configuration data, such as `labels` or `dateRange`
+  (`min`/`max` dates in `YYYY-MM-DD` format for `date` filters).
 
-| Type              | Filter                | Required labels  | Applied value                                                        |
-| ----------------- | --------------------- | ---------------- | -------------------------------------------------------------------- |
-| `number`          | min/max number inputs | `"min"`, `"max"` | `{ min?: number; max?: number }`.                                    |
-| `date`            | from/to date inputs   | `"from"`, `"to"` | `{ from?: string; to?: string }`, each a `YYYY-MM-DD` calendar date. |
-| `boolean`         | Checkbox group        |                  | `string[]`: `["true"]`, `["false"]` or both                          |
-| `singleSelection` | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
-| `multiSelection`  | Checkbox group        |                  | `string[]`: the selected option values, as strings.                  |
+| Type              | Filter                                          | Options                                                                                     | Applied value                                                                                                         |
+|-------------------|-------------------------------------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `number`          | min/max number inputs                           | `labels`: `"min"`, `"max"` (required)                                                       | `{ min?: number; max?: number }`.                                                                                     |
+| `date`            | single date input, or from/to date range inputs | `labels`: `"from"`, `"to"` (optional); `dateRange`: `{ min?: string; max?: string }` (optional) | `string` (`YYYY-MM-DD`) by default, or `{ from?: string; to?: string }` when `"from"` and `"to"` labels are provided. |
+| `boolean`         | Checkbox group                                  |                                                                                             | `string[]`: `["true"]`, `["false"]` or both                                                                           |
+| `singleSelection` | Checkbox group                                  |                                                                                             | `string[]`: the selected option values, as strings.                                                                   |
+| `multiSelection`  | Checkbox group                                  |                                                                                             | `string[]`: the selected option values, as strings.                                                                   |
 
 ```tsx
 {
@@ -399,10 +400,26 @@ Filters are configured on both column and component levels:
   label: 'Age',
   type: numberType(),
   filterable: true,
-  filterConfig: {
+  filterOptions: {
     labels: {
       min: 'Min',
       max: 'Max',
+    },
+  },
+},
+{
+  id: 'joined',
+  label: 'Joined',
+  type: dateType(),
+  filterable: true,
+  filterOptions: {
+    labels: {
+      from: 'From',
+      to: 'To',
+    },
+    dateRange: {
+      min: '2026-01-01',
+      max: '2026-12-31',
     },
   },
 },

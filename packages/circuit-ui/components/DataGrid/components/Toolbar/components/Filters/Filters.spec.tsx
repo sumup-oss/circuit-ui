@@ -73,7 +73,7 @@ describe('Filters', () => {
       id: 'age',
       label: 'Age',
       filterable: true,
-      filterConfig: { labels: { min: 'Older than', max: 'Younger than' } },
+      filterOptions: { labels: { min: 'Older than', max: 'Younger than' } },
       type: numberType(),
     },
   ];

@@ -302,17 +302,21 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   columnsWithFilters[1] = {
     ...columnsWithFilters[1],
     filterable: true,
-    filterConfig: {
+    filterOptions: {
       labels: {
         from: 'From',
         to: 'To',
+      },
+      dateRange: {
+        min: '2026-12-01',
+        max: new Date().toLocaleDateString('en-CA'),
       },
     },
   };
   columnsWithFilters[2] = {
     ...columnsWithFilters[2],
     filterable: true,
-    filterConfig: {
+    filterOptions: {
       labels: {
         min: 'Greater than',
         max: 'Less than',
@@ -322,7 +326,7 @@ const buildColumnsWithFilters = (): Column<Member>[] => {
   columnsWithFilters[3] = {
     ...columnsWithFilters[3],
     filterable: true,
-    filterConfig: {
+    filterOptions: {
       labels: {
         min: 'Min',
         max: 'Max',

@@ -123,6 +123,7 @@ describe('FilterService', () => {
       [{ name: 'number' }, { min: 7 }],
       [{ name: 'number' }, { max: 0 }],
       [{ name: 'date' }, { from: '2026-01-10' }],
+      [{ name: 'date' }, '2026-01-10'],
       [{ name: 'multiSelection', options }, ['paid']],
     ] as [
       ColumnTypeConfig<unknown>,
@@ -224,6 +225,10 @@ describe('FilterService', () => {
       expect(
         summarize({ name: 'date' }, { from: '2026-10-08', to: '2026-10-15' }),
       ).toBe('Oct 8, 2026 – Oct 15, 2026');
+    });
+
+    it('should return the formatted date of a single date value', () => {
+      expect(summarize({ name: 'date' }, '2026-10-08')).toBe('Oct 8, 2026');
     });
 
     it('should describe a range with only a minimum or a maximum', () => {

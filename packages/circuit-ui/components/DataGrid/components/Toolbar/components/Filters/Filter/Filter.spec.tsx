@@ -140,6 +140,60 @@ describe('Filter', () => {
       screen.getByRole('button', { name: 'Quantity (5 – 20)' }),
     ).toBeInTheDocument();
   });
+
+  it('should render a single date field when date labels are not provided', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+
+    expect(screen.getByRole('group', { name: 'Date' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: 'From' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should render from and to date fields when date labels are provided', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        options={{ labels: { from: 'From', to: 'To' } }}
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+
+    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+  });
+
+  it('should pass range boundaries to the date filter', async () => {
+    render(
+      <Filter
+        {...baseProps}
+        options={{ dateRange: { min: '2026-09-05', max: '2026-09-15' } }}
+        value="2026-09-10"
+        column={{ label: 'Date', filterable: true, type: { name: 'date' } }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Date/ }));
+    await userEvent.click(screen.getByRole('button', { name: /change date/i }));
+
+    expect(screen.getByRole('button', { name: '4' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '16' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
   it('should show a boolean type as a multi selection filter', async () => {
     render(
       <Filter
@@ -222,9 +276,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        labels={{
-          min: 'Min',
-          max: 'Max',
+        options={{
+          labels: {
+            min: 'Min',
+            max: 'Max',
+          },
         }}
         column={{ label: 'Amount', filterable: true, type }}
       />,
@@ -269,14 +325,15 @@ describe('Filter', () => {
       }).not.toThrow();
     });
 
-    it.each([
-      { name: 'number' },
-      { name: 'date' },
-    ] as const)('should throw an error for missing labels with type %s', async (type) => {
+    it('should throw an error for missing labels with type number', () => {
       render(
         <Filter
           {...baseProps}
-          column={{ label: 'Column', filterable: true, type }}
+          column={{
+            label: 'Column',
+            filterable: true,
+            type: { name: 'number' },
+          }}
         />,
       );
 
@@ -291,9 +348,11 @@ describe('Filter', () => {
     render(
       <Filter
         {...baseProps}
-        labels={{
-          max: 'Max',
-          min: 'Min',
+        options={{
+          labels: {
+            max: 'Max',
+            min: 'Min',
+          },
         }}
         column={{
           label: 'Quantity',

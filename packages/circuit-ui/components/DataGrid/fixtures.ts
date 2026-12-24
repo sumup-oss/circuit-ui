@@ -314,7 +314,7 @@ export const columnsWithFilters: Column<Member>[] = [
     label: 'Age',
     type: numberType(),
     filterable: true,
-    filterConfig: {
+    filterOptions: {
       labels: {
         min: 'Older than',
         max: 'Younger than',
@@ -346,7 +346,7 @@ export const columnsWithFilters: Column<Member>[] = [
       },
     }),
     filterable: true,
-    filterConfig: {
+    filterOptions: {
       labels: {
         min: 'Min',
         max: 'Max',

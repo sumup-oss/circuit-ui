@@ -39,7 +39,7 @@ interface FilterValueMap {
   number: NumberRange;
   percentage: NumberRange;
   currency: NumberRange;
-  date: DateRange;
+  date: DateRange | string;
 }
 
 export type FilterKind = keyof FilterValueMap;

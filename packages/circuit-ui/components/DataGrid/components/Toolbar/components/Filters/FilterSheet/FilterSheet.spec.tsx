@@ -51,7 +51,7 @@ describe('FilterSheet', () => {
         id: 'amount',
         label: 'Amount',
         filterable: true,
-        filterConfig: {
+        filterOptions: {
           labels: {
             min: 'Min',
             max: 'Max',

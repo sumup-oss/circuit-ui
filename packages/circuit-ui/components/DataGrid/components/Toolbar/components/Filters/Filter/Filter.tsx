@@ -16,7 +16,11 @@
 'use client';
 
 import { useI18n } from '../../../../../../../hooks/useI18n/useI18n.js';
-import type { ColumnConfig, ColumnTypeConfig } from '../../../../../types.js';
+import type {
+  ColumnConfig,
+  ColumnTypeConfig,
+  FilterOptions,
+} from '../../../../../types.js';
 import { AmountFilter } from '../AmountFilter/index.js';
 import { DateFilter } from '../DateFilter/index.js';
 import { FilterShell } from '../FilterShell/index.js';
@@ -29,12 +33,7 @@ import {
   getSelectionOptions,
   normalizeFilterValue,
 } from './FilterService.js';
-import type {
-  DateRange,
-  FilterLabels,
-  FilterValue,
-  NumberRange,
-} from './types.js';
+import type { DateRange, FilterValue, NumberRange } from './types.js';
 import { useFilterDraft } from './useFilterDraft.js';
 import { CircuitError } from '../../../../../../../util/errors.js';
 
@@ -45,9 +44,9 @@ export interface FilterProps<P = unknown> {
    */
   column: Pick<ColumnConfig<P>, 'label' | 'type' | 'filterable'>;
   /**
-   * Labels the filter will need to render
+   * Additional filter properties
    */
-  labels?: FilterLabels;
+  options?: FilterOptions;
   /**
    * The applied value. Its shape follows the type of the column.
    */
@@ -76,13 +75,18 @@ export interface FilterProps<P = unknown> {
 interface FilterBodyProps<P> {
   type: ColumnTypeConfig<P>;
   label: string;
-  labels?: FilterLabels;
+  options?: FilterOptions;
   hideLabel?: boolean;
   value?: FilterValue;
   onChange: (value: FilterValue | undefined) => void;
 }
 
-function FilterBody<P>({ type, labels, value, ...props }: FilterBodyProps<P>) {
+function FilterBody<P>({
+  type,
+  options = {},
+  value,
+  ...props
+}: FilterBodyProps<P>) {
   switch (type.name) {
     case 'boolean':
     case 'singleSelection':
@@ -94,7 +98,8 @@ function FilterBody<P>({ type, labels, value, ...props }: FilterBodyProps<P>) {
           value={value as string[] | undefined}
         />
       );
-    case 'number':
+    case 'number': {
+      const { labels } = options;
       if (labels && 'min' in labels && 'max' in labels) {
         return (
           <AmountFilter
@@ -116,28 +121,20 @@ function FilterBody<P>({ type, labels, value, ...props }: FilterBodyProps<P>) {
         );
       }
       return null;
+    }
 
-    case 'date':
-      if (labels && 'from' in labels && 'to' in labels) {
-        return (
-          <DateFilter
-            {...props}
-            fromLabel={labels.from}
-            toLabel={labels.to}
-            value={value as DateRange | undefined}
-          />
-        );
-      }
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        process.env.NODE_ENV !== 'test'
-      ) {
-        throw new CircuitError(
-          'DataGrid Filter',
-          `The "from" or "to" labels for "${props.label}" is missing`,
-        );
-      }
-      return null;
+    case 'date': {
+      const { labels, dateRange } = options;
+      return (
+        <DateFilter
+          {...props}
+          range={dateRange}
+          fromLabel={labels && 'from' in labels ? labels.from : undefined}
+          toLabel={labels && 'to' in labels ? labels.to : undefined}
+          value={value as DateRange | string | undefined}
+        />
+      );
+    }
     default:
       return null;
   }
