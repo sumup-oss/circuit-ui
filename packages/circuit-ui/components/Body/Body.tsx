@@ -68,8 +68,10 @@ export interface BodyProps extends HTMLAttributes<HTMLParagraphElement> {
     | 'danger'
     | 'promo';
   /**
-   * @deprecated Use the new `color` prop instead of the `alert`, `confirm` and
-   * `subtle` variants. Use the new `weight` prop instead of the `highlight`
+   * ⚠️ **Deprecated:** Use the `color` prop instead.
+   *
+   * @deprecated Use the `color` prop instead of the `alert`, `confirm` and
+   * `subtle` variants. Use the `weight` prop instead of the `highlight`
    * variant. Use custom CSS for the `quote` variant.
    */
   variant?: Variant;

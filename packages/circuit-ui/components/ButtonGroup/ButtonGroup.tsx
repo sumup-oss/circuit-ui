@@ -27,7 +27,9 @@ import styles from './ButtonGroup.module.css';
 
 type Action = Omit<ButtonProps, 'variant' | 'size'> & {
   /**
-   * @deprecated
+   * ⚠️ **Deprecated:** Use the top-level `size` prop instead.
+   *
+   * @deprecated Use the top-level `size` prop instead.
    */
   size?: ButtonProps['size'];
 };

@@ -35,6 +35,8 @@ type WithSize = {
 type WithHeightWidth =
   | {
       /**
+       * ⚠️ **Deprecated:** Use the `size` prop instead.
+       *
        * The width of the flag image.
        * @deprecated Use the `size` prop instead.
        */
@@ -44,6 +46,8 @@ type WithHeightWidth =
     }
   | {
       /**
+       * ⚠️ **Deprecated:** Use the `size` prop instead.
+       *
        * The height of the flag image.
        * @deprecated Use the `size` prop instead.
        */
