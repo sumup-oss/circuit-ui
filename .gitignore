@@ -5,6 +5,7 @@ yarn.lock
 .eslintcache
 *.swp
 node_modules
+.vercel/
 jest-test-results.json
 coverage
 codecov
