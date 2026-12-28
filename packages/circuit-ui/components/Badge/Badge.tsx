@@ -25,13 +25,19 @@ import { Status, type StatusColor } from '../Status/Status.js';
 export interface BadgeProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
   /**
-   * @deprecated Use the Status component's `color` prop instead.
+   * ⚠️ **Deprecated:** Use the Status component's `color` prop instead.
+   *
    * Choose the style variant. Default: 'neutral'.
+   *
+   * @deprecated Use the Status component's `color` prop instead.
    */
   variant?: 'neutral' | 'success' | 'warning' | 'danger' | 'promo';
   /**
-   * @deprecated Use `<Status variant="badge">` instead.
+   * ⚠️ **Deprecated:** Use `<Status variant="badge">` instead.
+   *
    * Use the circular badge to indicate a count of items related to an element.
+   *
+   * @deprecated Use `<Status variant="badge">` instead.
    */
   circle?: boolean;
   /**

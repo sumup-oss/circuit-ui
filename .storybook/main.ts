@@ -2,8 +2,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 import svgr from 'vite-plugin-svgr';
 import path from 'node:path';
 import remarkGfm from 'remark-gfm';
-import { mergeConfig } from 'vite';
-import type { PropItem } from 'react-docgen-typescript';
+import { fileURLToPath } from 'node:url';
 
 const config: StorybookConfig = {
   staticDirs: [path.join(process.cwd(), '.storybook/public')],
@@ -11,9 +10,30 @@ const config: StorybookConfig = {
     '../packages/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
     '../docs/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
   ],
+  tags: {
+    hidden: { hideFromSidebar: true },
+  },
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        'Features',
+        [
+          'Theme',
+          'Base Components',
+          'Illustrations',
+          'Utility Classes',
+          'Style Mixins',
+        ],
+        'Icons',
+        ['Overview', 'CardScheme', 'Flag', 'PaymentMethod'],
+        'Typography',
+      ],
+    },
+  ],
   addons: [
     {
-      name: '@storybook/addon-docs',
+      name: getAbsolutePath('@storybook/addon-docs'),
       options: {
         mdxPluginOptions: {
           mdxCompileOptions: {
@@ -22,56 +42,36 @@ const config: StorybookConfig = {
         },
       },
     },
-    '@storybook/addon-a11y',
-    '@storybook/addon-links',
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-links'),
+    getAbsolutePath('@storybook/addon-vitest'),
+    getAbsolutePath('@storybook/addon-mcp'),
   ],
   core: {
     disableTelemetry: true,
   },
   framework: {
-    name: '@storybook/react-vite',
+    name: getAbsolutePath('@storybook/react-vite'),
     options: {},
   },
-  async viteFinal(viteConfig) {
-    // Add SVGR plugin
+  viteFinal(viteConfig) {
     viteConfig.plugins = [
       ...(viteConfig.plugins || []),
-      svgr({
-        // svgr options: https://react-svgr.com/docs/options/
-        include: '**/*.svg',
-      }),
+      svgr({ include: '**/*.svg' }),
     ];
 
-    return mergeConfig(viteConfig, {
-      resolve: {
-        alias: {
-          'storybook/internal/theming': 'storybook/theming',
-        },
-      },
-    });
-  },
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    // @ts-expect-error unknown type issue
-    reactDocgenTypescriptOptions: {
-      exclude: ['.storybook/**/*'],
-      shouldRemoveUndefinedFromOptional: true,
-      shouldExtractLiteralValuesFromEnum: true,
-      propFilter: (prop: PropItem) => {
-        // @ts-expect-error deprecated tag exists
-        const deprecation = prop.tags.deprecated as string;
-        if (deprecation) {
-          prop.description = `<strong>⚠️ Deprecated:</strong> ${deprecation}<br/>${prop.description}`;
-        }
-
-        if (prop.name === 'children') {
-          return true;
-        }
-
-        return prop.parent ? !/node_modules/.test(prop.parent.fileName) : true;
-      },
-    },
+    return viteConfig;
   },
 };
 
 export default config;
+
+/**
+ * This function is used to resolve the absolute path of a package.
+ * It is needed in projects that are set up within a monorepo.
+ */
+function getAbsolutePath(value: string) {
+  return path.dirname(
+    fileURLToPath(import.meta.resolve(`${value}/package.json`)),
+  );
+}
