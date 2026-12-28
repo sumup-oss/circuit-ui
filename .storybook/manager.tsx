@@ -68,9 +68,6 @@ addons.setConfig({
     panelPosition: 'bottom',
   },
   sidebar: {
-    filters: {
-      patterns: (item) => !item.tags?.includes('hidden'),
-    },
     renderLabel(item) {
       if (item.type !== 'component') {
         return item.name;

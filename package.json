@@ -45,13 +45,13 @@
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
-    "@storybook/addon-a11y": "11.0.0-beta.3",
-    "@storybook/addon-docs": "11.0.0-beta.3",
-    "@storybook/addon-links": "11.0.0-beta.3",
-    "@storybook/addon-mcp": "11.0.0-beta.3",
-    "@storybook/addon-vitest": "11.0.0-beta.3",
-    "@storybook/icons": "^2.1.0",
-    "@storybook/react-vite": "11.0.0-beta.3",
+    "@storybook/addon-a11y": "11.1.2",
+    "@storybook/addon-docs": "11.1.2",
+    "@storybook/addon-links": "11.1.2",
+    "@storybook/addon-mcp": "11.1.2",
+    "@storybook/addon-vitest": "11.1.2",
+    "@storybook/icons": "^2.2.0",
+    "@storybook/react-vite": "11.1.2",
     "@sumup-oss/eslint-plugin-circuit-ui": "^8.0.0",
     "@sumup-oss/foundry": "^10.2.0",
     "@sumup-oss/stylelint-plugin-circuit-ui": "^5.0.0",
@@ -63,7 +63,7 @@
     "chromatic": "^18.13.3",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-server-components": "^1.2.0",
-    "eslint-plugin-storybook": "11.0.0-beta.3",
+    "eslint-plugin-storybook": "11.1.2",
     "eslint-plugin-testing-library": "^7.16.2",
     "github-slugger": "^2.0.0",
     "jsdom": "^31.0.1",
@@ -73,7 +73,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1",
-    "storybook": "11.0.0-beta.3",
+    "storybook": "11.1.2",
     "stylelint": "^17.16.0",
     "stylelint-config-css-modules": "^4.6.0",
     "stylelint-config-standard": "^40.0.0",
@@ -94,6 +94,6 @@
     "undici": "^7.28.0"
   },
   "dependencies": {
-    "@storybook/mcp": "11.0.0-beta.3"
+    "@storybook/mcp": "11.1.2"
   }
 }

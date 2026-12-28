@@ -2,6 +2,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 import svgr from 'vite-plugin-svgr';
 import path from 'node:path';
 import remarkGfm from 'remark-gfm';
+import { fileURLToPath } from 'node:url';
 
 const config: StorybookConfig = {
   staticDirs: [path.join(process.cwd(), '.storybook/public')],
@@ -9,6 +10,9 @@ const config: StorybookConfig = {
     '../packages/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
     '../docs/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
   ],
+  tags: {
+    hidden: { hideFromSidebar: true },
+  },
   storySorts: [
     {
       order: [
@@ -29,7 +33,7 @@ const config: StorybookConfig = {
   ],
   addons: [
     {
-      name: '@storybook/addon-docs',
+      name: getAbsolutePath('@storybook/addon-docs'),
       options: {
         mdxPluginOptions: {
           mdxCompileOptions: {
@@ -38,16 +42,16 @@ const config: StorybookConfig = {
         },
       },
     },
-    '@storybook/addon-a11y',
-    '@storybook/addon-links',
-    '@storybook/addon-vitest',
-    '@storybook/addon-mcp',
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-links'),
+    getAbsolutePath('@storybook/addon-vitest'),
+    getAbsolutePath('@storybook/addon-mcp'),
   ],
   core: {
     disableTelemetry: true,
   },
   framework: {
-    name: '@storybook/react-vite',
+    name: getAbsolutePath('@storybook/react-vite'),
     options: {},
   },
   viteFinal(viteConfig) {
@@ -61,3 +65,13 @@ const config: StorybookConfig = {
 };
 
 export default config;
+
+/**
+ * This function is used to resolve the absolute path of a package.
+ * It is needed in projects that are set up within a monorepo.
+ */
+function getAbsolutePath(value: string) {
+  return path.dirname(
+    fileURLToPath(import.meta.resolve(`${value}/package.json`)),
+  );
+}
