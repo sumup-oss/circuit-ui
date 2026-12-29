@@ -24,7 +24,7 @@ import {
   type Mock,
   vi,
 } from 'vitest';
-import { within } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 import { createRef, useCallback, useState } from 'react';
 
 import {
@@ -348,6 +348,46 @@ describe('AutocompleteInput', () => {
     await userEvent.click(input);
     expect(screen.getByRole('listbox')).toBeVisible();
     expect(input).toHaveValue('');
+  });
+
+  it('should debounce onSearch by a custom delay', async () => {
+    render(<AutocompleteInput {...props} debounceDelay={1000} />);
+
+    await userEvent.type(screen.getByRole('combobox'), 'lu');
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(props.onSearch).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(props.onSearch).toHaveBeenCalledExactlyOnceWith('lu');
+  });
+
+  it('should call onSearch synchronously on every change when the debounce delay is 0', () => {
+    render(<AutocompleteInput {...props} debounceDelay={0} />);
+    const input = screen.getByRole('combobox');
+
+    fireEvent.change(input, { target: { value: 'l' } });
+    expect(props.onSearch).toHaveBeenLastCalledWith('l');
+
+    fireEvent.change(input, { target: { value: 'lu' } });
+    expect(props.onSearch).toHaveBeenLastCalledWith('lu');
+    expect(props.onSearch).toHaveBeenCalledTimes(2);
+  });
+
+  it('should respect the minimum query length when the debounce delay is 0', () => {
+    render(
+      <AutocompleteInput {...props} debounceDelay={0} minQueryLength={2} />,
+    );
+    const input = screen.getByRole('combobox');
+
+    fireEvent.change(input, { target: { value: 'l' } });
+    expect(props.onSearch).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: 'lu' } });
+    expect(props.onSearch).toHaveBeenCalledExactlyOnceWith('lu');
   });
 
   it('should call onChange when an option is clicked and close the list box', async () => {
