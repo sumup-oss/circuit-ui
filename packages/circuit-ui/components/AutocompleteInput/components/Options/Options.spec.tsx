@@ -67,22 +67,14 @@ describe('Options', () => {
     expect(props.onOptionClick).toHaveBeenCalledWith(options[0]);
   });
 
-  it('should apply correct tabIndex based on active option', () => {
-    const { rerender } = render(
+  it('should not make the options focusable', () => {
+    render(
       <Options {...props} options={[mochi, luna, oliver]} activeOption={0} />,
     );
 
-    const availableOptions = screen.getAllByRole('option');
-    expect(availableOptions[0]).toHaveAttribute('tabIndex', '0');
-    expect(availableOptions[1]).toHaveAttribute('tabIndex', '-1');
-    expect(availableOptions[2]).toHaveAttribute('tabindex', '-1');
-
-    rerender(
-      <Options {...props} options={[mochi, luna, oliver]} activeOption={2} />,
-    );
-    expect(availableOptions[0]).toHaveAttribute('tabIndex', '-1');
-    expect(availableOptions[1]).toHaveAttribute('tabIndex', '-1');
-    expect(availableOptions[2]).toHaveAttribute('tabindex', '0');
+    for (const option of screen.getAllByRole('option')) {
+      expect(option).not.toHaveAttribute('tabindex');
+    }
   });
 
   it('should show a button in loading state when isLoadingMore is true', () => {

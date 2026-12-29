@@ -21,7 +21,6 @@
   background-color: var(--cui-bg-normal-pressed);
 }
 
-.base:focus,
 .base.focused {
   outline-width: var(--cui-border-width-mega);
   outline-style: solid;

@@ -67,8 +67,8 @@ export const Option = ({
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: The options is already keyboard-selectable.
+    // biome-ignore lint/a11y/useFocusableInteractive: The focus stays on the combobox, which references the active option using `aria-activedescendant`.
     <li
-      tabIndex={0}
       {...props}
       ref={optionRef}
       // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: list element has all necessary attributes to be interactive
