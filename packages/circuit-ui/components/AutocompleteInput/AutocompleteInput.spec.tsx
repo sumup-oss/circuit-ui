@@ -236,6 +236,120 @@ describe('AutocompleteInput', () => {
     expect(props.onSearch).toHaveBeenCalledOnce();
   });
 
+  it('should call search exactly once when searching and selecting a value', async () => {
+    function ControlledAutocomplete() {
+      const [value, setValue] = useState<AutocompleteInputProps['value']>();
+      return <AutocompleteInput {...props} value={value} onChange={setValue} />;
+    }
+    render(<ControlledAutocomplete />);
+    const input = screen.getByRole('combobox');
+
+    await userEvent.type(input, 'lu');
+    act(() => {
+      vi.runAllTimers();
+    });
+    (props.onSearch as Mock).mockClear();
+
+    await userEvent.click(screen.getByText(options[0].label));
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(input).toHaveValue(options[0].label);
+    expect(props.onSearch).toHaveBeenCalledExactlyOnceWith('');
+  });
+
+  it('should cancel the pending search and clear the input when closed without a selection', async () => {
+    render(<AutocompleteInput {...props} />);
+    const input = screen.getByRole('combobox');
+
+    await userEvent.type(input, 'lu');
+    await userEvent.click(document.body);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(input).toHaveValue('');
+    expect(props.onSearch).toHaveBeenCalledExactlyOnceWith('');
+  });
+
+  it('should reset the search when closed right after emptying the input', async () => {
+    render(<AutocompleteInput {...props} />);
+    const input = screen.getByRole('combobox');
+
+    await userEvent.type(input, 'lu');
+    act(() => {
+      vi.runAllTimers();
+    });
+    await userEvent.clear(input);
+    await userEvent.click(document.body);
+
+    expect(props.onSearch).toHaveBeenLastCalledWith('');
+  });
+
+  it('should cancel the pending search on unmount', async () => {
+    const { unmount } = render(<AutocompleteInput {...props} />);
+
+    await userEvent.type(screen.getByRole('combobox'), 'lu');
+    unmount();
+    vi.runAllTimers();
+
+    expect(props.onSearch).not.toHaveBeenCalled();
+  });
+
+  it('should cancel the pending search when the query becomes too short', async () => {
+    render(<AutocompleteInput {...props} minQueryLength={2} />);
+
+    await userEvent.type(screen.getByRole('combobox'), 'lu{Backspace}');
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(props.onSearch).not.toHaveBeenCalled();
+  });
+
+  it('should debounce onSearch when the callback changes between renders', async () => {
+    const onSearch = vi.fn();
+    const { rerender } = render(
+      <AutocompleteInput {...props} onSearch={vi.fn()} />,
+    );
+
+    await userEvent.type(screen.getByRole('combobox'), 'lu');
+    rerender(<AutocompleteInput {...props} onSearch={onSearch} />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith('lu');
+  });
+
+  it('should keep the typed text when re-rendered with an equal value', async () => {
+    const { rerender } = render(
+      <AutocompleteInput {...props} value={{ ...options[0] }} />,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'foo');
+
+    rerender(<AutocompleteInput {...props} value={{ ...options[0] }} />);
+
+    expect(input).toHaveValue('foo');
+  });
+
+  it('should stay empty when reopened after the value was reset', async () => {
+    const { rerender } = render(
+      <AutocompleteInput {...props} value={options[0]} />,
+    );
+    const input = screen.getByRole('combobox');
+
+    rerender(<AutocompleteInput {...props} value={undefined} />);
+    expect(input).toHaveValue('');
+
+    await userEvent.click(input);
+    expect(screen.getByRole('listbox')).toBeVisible();
+    expect(input).toHaveValue('');
+  });
+
   it('should call onChange when an option is clicked and close the list box', async () => {
     render(<AutocompleteInput {...props} />);
     await userEvent.click(screen.getByRole('combobox', { name: props.label }));
@@ -560,6 +674,16 @@ describe('AutocompleteInput', () => {
       await userEvent.click(screen.queryAllByRole('option')[0]);
       expect(props.onChange).toHaveBeenCalledExactlyOnceWith(options[0]);
     });
+    it('should cancel the pending search when an option is selected', async () => {
+      render(<AutocompleteInput {...props} multiple value={[]} />);
+      await userEvent.type(screen.getByRole('combobox'), 'lu');
+      await userEvent.click(screen.getAllByRole('option')[0]);
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      expect(props.onSearch).not.toHaveBeenCalled();
+    });
     it('should call onChange if field has values and user pressed backspace key', async () => {
       render(
         <AutocompleteInput {...props} multiple value={options.slice(0, 2)} />,
@@ -704,6 +828,16 @@ describe('AutocompleteInput', () => {
       expect(
         within(dialog).getByRole('combobox', { name: props.label }),
       ).toHaveValue(selectedValue.label);
+    });
+
+    it('should clear the presentation field when the value is reset', () => {
+      const { rerender } = render(
+        <AutocompleteInput {...props} variant="immersive" value={options[0]} />,
+      );
+      rerender(
+        <AutocompleteInput {...props} variant="immersive" value={undefined} />,
+      );
+      expect(screen.getByLabelText(props.label)).toHaveValue('');
     });
 
     it('should not open the list box on click when input is readOnly', async () => {

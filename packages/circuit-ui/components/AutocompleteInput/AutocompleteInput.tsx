@@ -48,6 +48,7 @@ import {
   isTab,
 } from '../../util/key-codes.js';
 import { changeInputValue } from '../../util/input-value.js';
+import { useLatest } from '../../hooks/useLatest/index.js';
 import { debounce } from '../../util/helpers.js';
 import { Modal } from '../Modal/index.js';
 import { useMedia } from '../../hooks/useMedia/index.js';
@@ -262,42 +263,55 @@ export function AutocompleteInput({
     }
   }, [isLoading]);
 
+  const onSearchRef = useLatest(onSearch);
+  // The last query that was passed to `onSearch`.
+  const lastQueryRef = useRef('');
+
+  const search = useCallback(
+    (query: string) => {
+      lastQueryRef.current = query;
+      onSearchRef.current?.(query);
+    },
+    [onSearchRef],
+  );
+
+  const debouncedSearch = useMemo(() => debounce(search, 300), [search]);
+
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+
+  const selectedLabel = Array.isArray(value) ? '' : (value?.label ?? '');
+
   const closeResults = useCallback(() => {
     if (supportsPopover && popoverRef.current?.matches(':popover-open')) {
       popoverRef.current.hidePopover();
     }
     setIsOpen(false);
-    if (Array.isArray(value) && searchText !== '') {
-      changeInputValue(comboboxRef.current, '');
-      onSearch('');
-    }
-    if (!Array.isArray(value) && searchText && searchText !== value?.label) {
-      changeInputValue(comboboxRef.current, value?.label ?? '');
-      onSearch('');
+    debouncedSearch.cancel();
+
+    setSearchText(selectedLabel);
+    // Reset the options if they might be filtered by an abandoned query.
+    if (
+      (searchText && searchText !== selectedLabel) ||
+      lastQueryRef.current !== ''
+    ) {
+      search('');
     }
 
     setActiveOption(undefined);
-  }, [onSearch, searchText, value, supportsPopover]);
-
-  const debouncedOnSearch = useMemo(
-    () =>
-      debounce(
-        (changeEvent: ChangeEvent<HTMLInputElement>) =>
-          onSearch?.(changeEvent.target.value),
-        300,
-      ),
-    [onSearch],
-  );
+  }, [search, debouncedSearch, searchText, selectedLabel, supportsPopover]);
 
   const onComboboxChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      setSearchText(event.target.value);
+      const query = event.target.value;
+      setSearchText(query);
       setActiveOption(undefined);
-      if (event.target.value.length >= minQueryLength) {
-        debouncedOnSearch?.(event);
+      if (query.length >= minQueryLength) {
+        debouncedSearch(query);
+      } else {
+        debouncedSearch.cancel();
       }
     },
-    [minQueryLength, debouncedOnSearch],
+    [minQueryLength, debouncedSearch],
   );
 
   const onComboboxClear = useCallback(
@@ -381,17 +395,18 @@ export function AutocompleteInput({
   }, [isOpen, supportsPopover]);
 
   useEffect(() => {
-    if (value && !Array.isArray(value)) {
-      setSearchText(value.label ?? '');
+    if (!multiple) {
+      setSearchText(selectedLabel);
       if (isImmersive) {
-        setPresentationFieldValue(value.label ?? '');
+        setPresentationFieldValue(selectedLabel);
       }
     }
-  }, [value, isImmersive]);
+  }, [multiple, selectedLabel, isImmersive]);
 
   const onOptionClick = useCallback(
     (selectedValue: AutocompleteInputOption) => {
       if (multiple) {
+        debouncedSearch.cancel();
         setSearchText('');
         // put focus back on the input field after selection
         comboboxRef.current?.focus({ preventScroll: true });
@@ -400,7 +415,7 @@ export function AutocompleteInput({
       }
       onChange(selectedValue);
     },
-    [onChange, closeResults, multiple],
+    [onChange, closeResults, debouncedSearch, multiple],
   );
 
   const onTagRemove = useCallback(
@@ -567,7 +582,7 @@ export function AutocompleteInput({
     size,
     'data-id': autocompleteId,
     clearLabel,
-    value: !Array.isArray(value) && !isOpen ? value?.label : searchText,
+    value: !Array.isArray(value) && !isOpen ? (value?.label ?? '') : searchText,
     onChange: onComboboxChange,
     onClear: onClear && !multiple ? onComboboxClear : undefined,
     onKeyDown: isLoading ? undefined : onComboboxKeyDown,
