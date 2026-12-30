@@ -20,6 +20,7 @@ import {
   isGroup,
   isOptionFocused,
   isOptionSelected,
+  shouldShowNewOption,
   updateMultipleSelectionValue,
 } from './AutocompleteInputService.js';
 import { options as mockOptions } from './fixtures.js';
@@ -65,6 +66,24 @@ describe('AutocompleteService', () => {
 
     it('returns false if activeOption does not match any value', () => {
       expect(isOptionFocused(['test'], 'other', 0)).toBe(false);
+    });
+  });
+
+  describe('shouldShowNewOption', () => {
+    it('returns true if the search text does not match any option', () => {
+      expect(shouldShowNewOption(['luna'], 'mochi', true)).toBe(true);
+    });
+
+    it('returns false if the search text matches an option', () => {
+      expect(shouldShowNewOption(['luna'], ' Luna ', true)).toBe(false);
+    });
+
+    it('returns false if the search text is empty', () => {
+      expect(shouldShowNewOption(['luna'], '', true)).toBe(false);
+    });
+
+    it('returns false if new items are not allowed', () => {
+      expect(shouldShowNewOption(['luna'], 'mochi', false)).toBe(false);
     });
   });
 

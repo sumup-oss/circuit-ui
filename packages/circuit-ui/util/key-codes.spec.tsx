@@ -25,6 +25,7 @@ import {
   isEnter,
   isEscape,
   isSpacebar,
+  isTab,
 } from './key-codes.js';
 
 describe('key codes', () => {
@@ -33,6 +34,11 @@ describe('key codes', () => {
       keyCode: 13,
       key: 'Enter',
       code: 'Enter',
+    }),
+    tab: new KeyboardEvent('keydown', {
+      keyCode: 9,
+      key: 'Tab',
+      code: 'Tab',
     }),
     escape: new KeyboardEvent('keydown', {
       keyCode: 27,
@@ -84,6 +90,18 @@ describe('key codes', () => {
 
     it('should return false if another key was pressed', () => {
       const actual = isEnter(events.space);
+      expect(actual).toBeFalsy();
+    });
+  });
+
+  describe('isTab', () => {
+    it('should return true if the tab key was pressed', () => {
+      const actual = isTab(events.tab);
+      expect(actual).toBeTruthy();
+    });
+
+    it('should return false if another key was pressed', () => {
+      const actual = isTab(events.enter);
       expect(actual).toBeFalsy();
     });
   });

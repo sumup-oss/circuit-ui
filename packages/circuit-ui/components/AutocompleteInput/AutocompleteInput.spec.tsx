@@ -877,5 +877,84 @@ describe('AutocompleteInput', () => {
       );
       expect(input).not.toHaveAttribute('aria-activedescendant');
     });
+
+    it('should keep the focus on the input while navigating and clicking options', async () => {
+      render(<AutocompleteInput {...props} multiple value={[]} />);
+      const input = screen.getByRole('combobox');
+      const onBlur = vi.fn();
+      input.addEventListener('blur', onBlur);
+
+      await userEvent.click(input);
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      expect(input).toHaveFocus();
+
+      await userEvent.click(screen.getAllByRole('option')[2]);
+      expect(props.onChange).toHaveBeenCalledExactlyOnceWith(options[2]);
+      expect(input).toHaveFocus();
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('should move the focus past the options on Tab', async () => {
+      render(
+        <>
+          <AutocompleteInput {...props} />
+          <Button>Next field</Button>
+        </>,
+      );
+      await userEvent.click(screen.getByRole('combobox'));
+      await userEvent.keyboard('{ArrowDown}');
+      await userEvent.tab();
+
+      expect(screen.getByRole('button', { name: 'Next field' })).toHaveFocus();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should not open the list box when tabbing through a closed input', async () => {
+      render(
+        <>
+          <AutocompleteInput
+            {...props}
+            action={{ children: 'Add item', onClick: vi.fn() }}
+          />
+          <Button>Next field</Button>
+        </>,
+      );
+      await userEvent.tab();
+      await userEvent.tab();
+
+      expect(screen.getByRole('button', { name: 'Next field' })).toHaveFocus();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should not reference an option that is not rendered', async () => {
+      const { rerender } = render(<AutocompleteInput {...props} />);
+      const input = screen.getByRole('combobox');
+      await userEvent.click(input);
+      await userEvent.keyboard('{ArrowUp}');
+      expect(input).toHaveAttribute(
+        'aria-activedescendant',
+        screen.getAllByRole('option')[options.length - 1].id,
+      );
+
+      rerender(<AutocompleteInput {...props} options={[mochi]} />);
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+
+      rerender(<AutocompleteInput {...props} options={[]} />);
+      await userEvent.keyboard('{ArrowDown}');
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+    });
+
+    it('should select the new option when new items are allowed', async () => {
+      render(
+        <AutocompleteInput {...props} options={[mochi, luna]} allowNewItems />,
+      );
+      await userEvent.type(screen.getByRole('combobox'), 'AZERTY');
+      await userEvent.keyboard('{ArrowUp}{Enter}');
+
+      expect(props.onChange).toHaveBeenCalledExactlyOnceWith({
+        value: 'AZERTY',
+        label: 'AZERTY',
+      });
+    });
   });
 });

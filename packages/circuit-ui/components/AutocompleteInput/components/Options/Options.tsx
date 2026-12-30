@@ -25,6 +25,7 @@ import {
   isGroup,
   isOptionFocused,
   isOptionSelected,
+  shouldShowNewOption,
 } from '../../AutocompleteInputService.js';
 import { clsx } from '../../../../styles/clsx.js';
 import { Button } from '../../../Button/index.js';
@@ -117,11 +118,11 @@ export const Options = ({
     optionsHaveMedia.current = firstOption?.image !== undefined;
   }
 
-  const showsNewOption =
-    allowNewItems &&
-    searchText &&
-    // make sure the search text is not already in the options
-    optionValues.indexOf(searchText.trim().toLowerCase()) === -1;
+  const showsNewOption = shouldShowNewOption(
+    optionValues,
+    searchText,
+    allowNewItems,
+  );
   return (
     <>
       <ul
@@ -131,6 +132,8 @@ export const Options = ({
         aria-multiselectable={multiple}
         aria-label={label}
         tabIndex={-1}
+        // Keep the DOM focus on the combobox when interacting with the options.
+        onMouseDown={(event) => event.preventDefault()}
         className={clsx(
           classes.base,
           isLoading && classes.loading,
@@ -173,7 +176,6 @@ export const Options = ({
                         )}
                         id={`option-${optionIdPrefix}-${optionValues.indexOf(optionFromGroup.value)}`}
                         isFocused={isFocused}
-                        tabIndex={!isLoading && isFocused ? 0 : -1}
                         aria-setsize={
                           ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)
                         }
@@ -198,13 +200,12 @@ export const Options = ({
               isSelectable={multiple}
               id={`option-${optionIdPrefix}-${optionValues.indexOf(option.value)}`}
               isFocused={isFocused}
-              tabIndex={!isLoading && isFocused ? 0 : -1}
               aria-setsize={ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)}
             />
           );
         })}
 
-        {showsNewOption && (
+        {!isLoading && showsNewOption && (
           <Option
             option={{
               value: searchText,
@@ -217,11 +218,6 @@ export const Options = ({
             isSelectable={multiple}
             id={`option-${optionIdPrefix}-${optionValues.length}`}
             isFocused={activeOption === optionValues.length}
-            tabIndex={
-              !isLoading && activeOption && activeOption === optionValues.length
-                ? 0
-                : -1
-            }
             aria-setsize={ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)}
           />
         )}

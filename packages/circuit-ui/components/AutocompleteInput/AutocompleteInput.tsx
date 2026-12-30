@@ -45,6 +45,7 @@ import {
   isArrowUp,
   isBackspace,
   isEnter,
+  isTab,
 } from '../../util/key-codes.js';
 import { changeInputValue } from '../../util/input-value.js';
 import { debounce } from '../../util/helpers.js';
@@ -56,7 +57,11 @@ import { CircuitError } from '../../util/errors.js';
 
 import { translations } from './translations/index.js';
 import classes from './AutocompleteInput.module.css';
-import { getOptionByValue, isGroup } from './AutocompleteInputService.js';
+import {
+  getOptionByValue,
+  isGroup,
+  shouldShowNewOption,
+} from './AutocompleteInputService.js';
 import { Results, type ResultsProps } from './components/Results/Results.js';
 import {
   ComboboxInput,
@@ -241,6 +246,16 @@ export function AutocompleteInput({
     [options],
   );
 
+  const totalOptions =
+    optionValues.length +
+    (shouldShowNewOption(optionValues, searchText, allowNewItems) ? 1 : 0);
+  // The options can change while one is active, so we need to make sure that the active
+  // option always refers to an option that is actually rendered.
+  const activeIndex =
+    activeOption !== undefined && activeOption < totalOptions
+      ? activeOption
+      : undefined;
+
   useEffect(() => {
     if (isLoading) {
       setActiveOption(undefined);
@@ -401,35 +416,38 @@ export function AutocompleteInput({
       if (isOpen) {
         if (isArrowDown(event) || isArrowUp(event)) {
           event.preventDefault();
-          const totalDisplayedOptions =
-            resultsRef.current?.querySelectorAll('[role="option"]').length ?? 0;
 
-          if (activeOption === undefined) {
-            setActiveOption(isArrowDown(event) ? 0 : optionValues.length - 1);
+          if (totalOptions === 0) {
+            return;
+          }
+
+          if (activeIndex === undefined) {
+            setActiveOption(isArrowDown(event) ? 0 : totalOptions - 1);
           } else {
-            const nextOption =
-              (activeOption +
-                totalDisplayedOptions +
-                (isArrowDown(event) ? 1 : -1)) %
-              totalDisplayedOptions;
-
-            setActiveOption(nextOption);
+            setActiveOption(
+              (activeIndex + totalOptions + (isArrowDown(event) ? 1 : -1)) %
+                totalOptions,
+            );
           }
         }
         if (isEnter(event)) {
           event.preventDefault();
           event.stopPropagation();
-          if (allowNewItems && searchText !== '') {
+          if (activeIndex !== undefined) {
+            // the new option is rendered after the provided options
+            onOptionClick(
+              getOptionByValue(
+                options,
+                optionValues[activeIndex] ?? searchText,
+              ),
+            );
+          } else if (allowNewItems && searchText !== '') {
             onOptionClick({
               value: searchText,
               label: searchText,
             });
-          } else if (activeOption !== undefined) {
-            onOptionClick(
-              getOptionByValue(options, optionValues[activeOption]),
-            );
           }
-          if (!activeOption || !searchText) {
+          if (!activeIndex || !searchText) {
             closeResults();
           }
         }
@@ -443,14 +461,15 @@ export function AutocompleteInput({
           // remove the last selected value
           onChange(value[value.length - 1]);
         }
-      } else if (!isEnter(event)) {
+      } else if (!isEnter(event) && !isTab(event)) {
         setIsOpen(true);
         setActiveOption(0);
       }
     },
     [
       isOpen,
-      activeOption,
+      activeIndex,
+      totalOptions,
       onChange,
       optionValues,
       onOptionClick,
@@ -499,8 +518,8 @@ export function AutocompleteInput({
   }, [closeResults, refs.floating]);
 
   const activeDescendant =
-    isOpen && activeOption !== undefined
-      ? `option-${autocompleteId}-${activeOption}`
+    isOpen && activeIndex !== undefined
+      ? `option-${autocompleteId}-${activeIndex}`
       : undefined;
 
   const noResults = useMemo(
@@ -529,7 +548,7 @@ export function AutocompleteInput({
         onOptionClick={onOptionClick}
         label={label}
         loadMoreLabel={loadMoreLabel}
-        activeOption={activeOption}
+        activeOption={activeIndex}
         loadMore={loadMore}
         action={action}
         optionIdPrefix={autocompleteId}
@@ -652,6 +671,8 @@ export function AutocompleteInput({
             width: refs.reference.current?.parentElement?.offsetWidth ?? 0,
             maxWidth: refs.reference.current?.parentElement?.offsetWidth ?? 0,
           }}
+          // Prevents browsers from making the scrollable container a tab stop.
+          tabIndex={-1}
           popover={supportsPopover ? 'manual' : undefined}
         >
           {results}

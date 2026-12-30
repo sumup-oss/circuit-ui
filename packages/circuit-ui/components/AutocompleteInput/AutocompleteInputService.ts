@@ -58,6 +58,19 @@ export const isOptionFocused = (
 ) =>
   activeOption !== undefined ? optionValues[activeOption] === value : false;
 
+/**
+ * Whether the user's search text should be displayed as an additional option
+ * after the provided options.
+ */
+export const shouldShowNewOption = (
+  optionValues: string[],
+  searchText: string,
+  allowNewItems?: boolean,
+) =>
+  Boolean(allowNewItems && searchText) &&
+  // make sure the search text is not already in the options
+  !optionValues.includes(searchText.trim().toLowerCase());
+
 export const updateMultipleSelectionValue = (
   currentValue: AutocompleteInputOption[],
   value: AutocompleteInputOption,
