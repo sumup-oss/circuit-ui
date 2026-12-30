@@ -1,0 +1,75 @@
+.base {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.base::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  background: var(--cui-bg-normal);
+  border-radius: var(--cui-border-radius-mega);
+  opacity: 0;
+  transition: opacity var(--cui-transitions-default);
+}
+
+.loading::after {
+  content: "";
+  opacity: 0.5;
+}
+
+.wrapper {
+  padding: var(--cui-spacings-kilo);
+  background-color: var(--cui-bg-subtle);
+  border-radius: var(--cui-border-radius-giga);
+}
+
+.table {
+  padding: var(--cui-spacings-bit);
+  overflow-x: auto;
+  border-radius: var(--cui-border-radius-mega);
+}
+
+.list-cell-wrapper {
+  display: inline-flex;
+  flex-flow: row wrap;
+  gap: var(--cui-spacings-bit);
+}
+
+/*
+cell Border radii
+*/
+
+/* default: giga */
+.base thead th:first-of-type {
+  border-top-left-radius: var(--cui-border-radius-giga);
+}
+
+.base thead th:last-of-type {
+  border-top-right-radius: var(--cui-border-radius-giga);
+}
+
+.base tbody tr:last-of-type > :first-child {
+  border-bottom-left-radius: var(--cui-border-radius-giga);
+}
+
+.base tbody tr:last-of-type td:last-of-type {
+  border-bottom-right-radius: var(--cui-border-radius-giga);
+}
+
+/* responsive: mega */
+.mobile-view tr:first-of-type td {
+  border-top-left-radius: var(--cui-border-radius-mega);
+  border-top-right-radius: var(--cui-border-radius-mega);
+}
+
+.mobile-view tr:last-of-type td {
+  border-bottom-right-radius: var(--cui-border-radius-mega);
+  border-bottom-left-radius: var(--cui-border-radius-mega);
+}

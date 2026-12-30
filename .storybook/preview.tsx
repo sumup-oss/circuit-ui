@@ -78,6 +78,9 @@ export const parameters = {
     },
   },
   docs: {
+    controls: {
+      sort: 'requiredFirst',
+    },
     theme: light,
     components,
     container: DocsContainer,
