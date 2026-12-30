@@ -22,19 +22,6 @@ export const isGroup = (
 ): option is AutocompleteInputOptionGroup =>
   option && 'label' in option && 'options' in option;
 
-export const isOptionSelected = (
-  optionValue: string,
-  value?: AutocompleteInputProps['value'],
-) => {
-  if (!value) {
-    return false;
-  }
-  if (Array.isArray(value)) {
-    return value.find((val) => val.value === optionValue) !== undefined;
-  }
-  return value.value === optionValue;
-};
-
 export const getOptionByValue = (
   options: AutocompleteInputProps['options'],
   value: string,
@@ -50,13 +37,6 @@ export const getOptionByValue = (
     }
   );
 };
-
-export const isOptionFocused = (
-  optionValues: string[],
-  value: string,
-  activeOption?: number,
-) =>
-  activeOption !== undefined ? optionValues[activeOption] === value : false;
 
 /**
  * Whether the user's search text should be displayed as an additional option

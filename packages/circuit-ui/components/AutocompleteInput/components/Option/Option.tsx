@@ -16,7 +16,7 @@
 'use client';
 
 import { Checkmark, type IconComponentType, Plus } from '@sumup-oss/icons';
-import { type HTMLAttributes, useEffect, useId, useRef } from 'react';
+import { type HTMLAttributes, memo, useEffect, useId, useRef } from 'react';
 
 import { clsx } from '../../../../styles/clsx.js';
 import { Compact } from '../../../Compact/index.js';
@@ -40,7 +40,7 @@ export type OptionProps = HTMLAttributes<HTMLLIElement> & {
   isNew?: boolean;
 };
 
-export const Option = ({
+function OptionComponent({
   option,
   selected,
   isSelectable,
@@ -49,7 +49,7 @@ export const Option = ({
   className,
   isNew,
   ...props
-}: OptionProps) => {
+}: OptionProps) {
   const { label, description, image, value } = option;
   const labelId = useId();
   const optionRef = useRef<HTMLLIElement>(null);
@@ -132,4 +132,6 @@ export const Option = ({
       )}
     </li>
   );
-};
+}
+
+export const Option = memo(OptionComponent);
