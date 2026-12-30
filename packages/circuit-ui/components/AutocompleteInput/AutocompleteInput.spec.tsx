@@ -38,7 +38,14 @@ import {
 import { useMedia } from '../../hooks/useMedia/index.js';
 import { Button } from '../Button/index.js';
 
-import { luna, mochi, oliver, pepper, options } from './fixtures.js';
+import {
+  groupedOptions,
+  luna,
+  mochi,
+  oliver,
+  options,
+  pepper,
+} from './fixtures.js';
 import {
   AutocompleteInput,
   type AutocompleteInputProps,
@@ -776,6 +783,113 @@ describe('AutocompleteInput', () => {
       );
       await userEvent.type(screen.getByRole('combobox'), 'l');
       expect(screen.getByText(message)).toBeVisible();
+    });
+  });
+
+  describe('Loading more options', () => {
+    const loadMoreProps = {
+      ...props,
+      options: options.slice(0, 3),
+      loadMore: vi.fn(),
+      loadMoreLabel: 'Load more',
+    };
+
+    it.each([
+      {
+        type: 'flat',
+        initialOptions: options.slice(0, 3),
+        allOptions: options,
+      },
+      {
+        type: 'grouped',
+        initialOptions: groupedOptions.slice(0, 1),
+        allOptions: groupedOptions,
+      },
+    ])('should keep the list box open and highlight the first new option when all $type options are loaded', async ({
+      initialOptions,
+      allOptions,
+    }) => {
+      const { rerender } = render(
+        <AutocompleteInput {...loadMoreProps} options={initialOptions} />,
+      );
+      const input = screen.getByRole('combobox');
+      await userEvent.click(input);
+      const initialCount = screen.getAllByRole('option').length;
+
+      // Activate the button with the keyboard, which moves the focus to it.
+      const button = screen.getByRole('button', { name: 'Load more' });
+      act(() => {
+        button.focus();
+      });
+      expect(button).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(loadMoreProps.loadMore).toHaveBeenCalledOnce();
+      expect(input).toHaveFocus();
+
+      rerender(
+        <AutocompleteInput
+          {...loadMoreProps}
+          options={initialOptions}
+          isLoadingMore
+        />,
+      );
+      rerender(
+        <AutocompleteInput
+          {...loadMoreProps}
+          options={allOptions}
+          loadMore={undefined}
+        />,
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Load more' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('listbox')).toBeVisible();
+      expect(input).toHaveFocus();
+      expect(input).toHaveAttribute(
+        'aria-activedescendant',
+        screen.getAllByRole('option')[initialCount].id,
+      );
+    });
+
+    it('should keep the focus on the input when clicking the button', async () => {
+      render(<AutocompleteInput {...loadMoreProps} />);
+      const input = screen.getByRole('combobox');
+      await userEvent.click(input);
+      const onBlur = vi.fn();
+      input.addEventListener('blur', onBlur);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+      expect(loadMoreProps.loadMore).toHaveBeenCalledOnce();
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('should not highlight an option when the user searches while loading', async () => {
+      const { rerender } = render(<AutocompleteInput {...loadMoreProps} />);
+      const input = screen.getByRole('combobox');
+      await userEvent.click(input);
+      await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+      await userEvent.type(input, 'l');
+
+      rerender(<AutocompleteInput {...loadMoreProps} options={options} />);
+
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+    });
+
+    it('should not highlight an option when the list box is closed while loading', async () => {
+      const { rerender } = render(<AutocompleteInput {...loadMoreProps} />);
+      const input = screen.getByRole('combobox');
+      await userEvent.click(input);
+      await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+      await userEvent.keyboard('{Escape}');
+
+      rerender(<AutocompleteInput {...loadMoreProps} options={options} />);
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+      await userEvent.click(input);
+      expect(input).not.toHaveAttribute('aria-activedescendant');
     });
   });
 

@@ -234,6 +234,8 @@ export const Options = ({
             isImmersive && classes['load-more-modal'],
           )}
           size="s"
+          // Keep the DOM focus on the combobox when clicking the button.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={loadMore}
           isLoading={isLoadingMore}
         >
