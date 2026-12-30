@@ -16,7 +16,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createRef } from 'react';
 
-import { render, axe, screen, userEvent } from '../../util/test-utils.js';
+import {
+  render,
+  renderHook,
+  axe,
+  screen,
+  userEvent,
+} from '../../util/test-utils.js';
+import { useEscapeKey } from '../../hooks/useEscapeKey/index.js';
 
 import { Tooltip, type TooltipProps } from './Tooltip.js';
 
@@ -132,6 +139,55 @@ describe('Tooltip', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(tooltip).toHaveAttribute('data-state', 'closed');
+  });
+
+  it('should only close itself, not the component it is in, when it has focus', async () => {
+    const onEscape = vi.fn();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    renderHook(() =>
+      useEscapeKey(onEscape, true, { containers: { current: container } }),
+    );
+    render(<Tooltip {...baseProps} />, { container });
+
+    await userEvent.tab();
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveAttribute('data-state', 'open');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(tooltip).toHaveAttribute('data-state', 'closed');
+    expect(onEscape).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(onEscape).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close along with the component it is in when it is hovered without focus', async () => {
+    const onEscape = vi.fn();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    renderHook(() =>
+      useEscapeKey(onEscape, true, { containers: { current: container } }),
+    );
+    render(
+      <>
+        <button type="button">Other</button>
+        <Tooltip {...baseProps} />
+      </>,
+      { container },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Other' }));
+    await userEvent.hover(screen.getByRole('button', { name: label }));
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveAttribute('data-state', 'open');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(tooltip).toHaveAttribute('data-state', 'closed');
+    expect(onEscape).toHaveBeenCalledTimes(1);
   });
 
   it('should close when another tooltip is opened', async () => {

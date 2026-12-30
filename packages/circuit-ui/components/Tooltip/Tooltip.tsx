@@ -27,6 +27,7 @@ import {
   type HTMLAttributes,
   type MouseEventHandler,
   type Ref,
+  type RefObject,
 } from 'react';
 import {
   useFloating,
@@ -42,6 +43,7 @@ import { useStore } from '@nanostores/react';
 
 import { clsx } from '../../styles/clsx.js';
 import { applyMultipleRefs } from '../../util/refs.js';
+import { isEscape } from '../../util/key-codes.js';
 import { useEscapeKey } from '../../hooks/useEscapeKey/index.js';
 import {
   AccessibilityError,
@@ -125,6 +127,7 @@ export function Tooltip({
   const tooltipId = useId();
   const arrowRef = useRef<HTMLDivElement>(null);
   const [supportsPopover, setSupportsPopover] = useState<boolean | null>(null);
+  const [hasFocus, setHasFocus] = useState(false);
 
   const state = getState(supportsPopover !== null, activeTooltipId, tooltipId);
   const ariaAttributeName =
@@ -139,6 +142,7 @@ export function Tooltip({
 
   const handleFocus: FocusEventHandler = useCallback(
     (event) => {
+      setHasFocus(true);
       if (
         // Vitest and Jest use nwsapi to mock the `Element.matches` API.
         // It has a bug where `:focus-visible` is not matched unless
@@ -153,6 +157,10 @@ export function Tooltip({
     },
     [handleOpen],
   );
+  const handleBlur = useCallback(() => {
+    setHasFocus(false);
+    handleClose();
+  }, [handleClose]);
 
   useEffect(() => {
     setSupportsPopover(
@@ -160,8 +168,6 @@ export function Tooltip({
         typeof HTMLElement.prototype.showPopover === 'function',
     );
   }, []);
-
-  useEscapeKey(handleClose, state === State.open);
 
   const { refs, floatingStyles, middlewareData, update, placement } =
     useFloating({
@@ -177,6 +183,28 @@ export function Tooltip({
         }),
       ],
     });
+
+  // A focused tooltip is dismissed before the component it's in, e.g. a modal.
+  useEscapeKey(handleClose, state === State.open && hasFocus, {
+    containers: [refs.reference as RefObject<HTMLElement>, refs.floating],
+  });
+
+  useEffect(() => {
+    if (state !== State.open || hasFocus) {
+      return undefined;
+    }
+    // A hovered tooltip doesn't join the `useEscapeKey` stack, so that it
+    // doesn't block the escape key from closing the component it's in.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isEscape(event) && !event.isComposing) {
+        handleClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [state, hasFocus, handleClose]);
 
   useEffect(() => {
     /* Intentionally running useEffect without dependencies
@@ -233,7 +261,7 @@ export function Tooltip({
       <Component
         {...referenceProps}
         onFocus={handleFocus}
-        onBlur={handleClose}
+        onBlur={handleBlur}
         onMouseEnter={handleOpen}
         onMouseLeave={handleClose}
         className={classes.component}
