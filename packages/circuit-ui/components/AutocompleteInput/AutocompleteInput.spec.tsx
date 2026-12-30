@@ -550,6 +550,20 @@ describe('AutocompleteInput', () => {
       );
       expect(props.onChange).toHaveBeenCalledExactlyOnceWith(options[0]);
     });
+    it('should not open the list when clicking a tag remove button', async () => {
+      render(
+        <AutocompleteInput {...props} multiple value={options.slice(0, 2)} />,
+      );
+      const input = screen.getByRole('combobox');
+
+      await userEvent.click(
+        screen.getByRole('button', { name: `Remove ${options[0].label}` }),
+      );
+
+      expect(props.onChange).toHaveBeenCalledExactlyOnceWith(options[0]);
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    });
     it('should select a value, call onChange and close the list box', async () => {
       render(
         <AutocompleteInput {...props} multiple value={options.slice(0, 2)} />,
@@ -844,6 +858,52 @@ describe('AutocompleteInput', () => {
       const listboxId = screen.getByRole('listbox').getAttribute('id');
       expect(input).toHaveAttribute('aria-controls', listboxId);
       expect(screen.getAllByRole('option')).toHaveLength(options.length);
+    });
+
+    it('should open the list when clicking the combobox shell', async () => {
+      render(<AutocompleteInput {...props} />);
+      const input = screen.getByLabelText(props.label);
+
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+
+      await userEvent.click(screen.getByTestId('combobox-shell'));
+
+      expect(screen.getByRole('listbox')).toBeVisible();
+      expect(input).toHaveAttribute('aria-expanded', 'true');
+      expect(input).toHaveFocus();
+    });
+
+    it('should not open the list when clicking the combobox shell while disabled', async () => {
+      render(<AutocompleteInput {...props} disabled />);
+      const input = screen.getByLabelText(props.label);
+
+      await userEvent.click(screen.getByTestId('combobox-shell'));
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should not open the list when clicking the combobox shell while readOnly', async () => {
+      render(<AutocompleteInput {...props} readOnly />);
+      const input = screen.getByLabelText(props.label);
+
+      await userEvent.click(screen.getByTestId('combobox-shell'));
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should not open the list when clicking the clear button', async () => {
+      render(
+        <AutocompleteInput {...props} value={mochi} onClear={props.onClear} />,
+      );
+      const input = screen.getByLabelText(props.label);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+      expect(props.onClear).toHaveBeenCalled();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('should apply the correct aria-activedescendant attribute', async () => {
