@@ -115,6 +115,12 @@ export type AutocompleteInputProps = Omit<
      */
     minQueryLength?: number;
     /**
+     * The time in milliseconds to wait after the user stops typing before
+     * calling `onSearch`. Use `0` to call `onSearch` immediately on every change.
+     * @default 300
+     */
+    debounceDelay?: number;
+    /**
      * Use the `immersive` to open the list in a modal view on mobile, for an immersive, focused experience.
      * @default 'contextual'
      * */
@@ -163,6 +169,7 @@ export function AutocompleteInput({
   readOnly,
   disabled,
   minQueryLength = 0,
+  debounceDelay = 300,
   action,
   loadMore,
   embedded,
@@ -275,7 +282,10 @@ export function AutocompleteInput({
     [onSearchRef],
   );
 
-  const debouncedSearch = useMemo(() => debounce(search, 300), [search]);
+  const debouncedSearch = useMemo(
+    () => debounce(search, debounceDelay),
+    [search, debounceDelay],
+  );
 
   useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
@@ -305,13 +315,15 @@ export function AutocompleteInput({
       const query = event.target.value;
       setSearchText(query);
       setActiveOption(undefined);
-      if (query.length >= minQueryLength) {
+      if (query.length < minQueryLength) {
+        debouncedSearch.cancel();
+      } else if (debounceDelay > 0) {
         debouncedSearch(query);
       } else {
-        debouncedSearch.cancel();
+        search(query);
       }
     },
-    [minQueryLength, debouncedSearch],
+    [minQueryLength, debounceDelay, debouncedSearch, search],
   );
 
   const onComboboxClear = useCallback(

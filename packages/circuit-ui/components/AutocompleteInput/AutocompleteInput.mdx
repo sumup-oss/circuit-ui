@@ -51,7 +51,7 @@ While the AutocompleteInput component is accessible, it can be complex to intera
 
 ### Debouncing
 
-The component's `onSearch` callback is debounced by default to avoid excessive calls while the user types. The debounce delay is set to 300 ms.
+The component's `onSearch` callback is debounced by default to avoid excessive calls while the user types. The debounce delay is 300 ms by default. Use the `debounceDelay` prop to change it, or set it to `0` to call `onSearch` immediately on every change, for example when filtering a local list of options.
 
 ### Paginated results
 

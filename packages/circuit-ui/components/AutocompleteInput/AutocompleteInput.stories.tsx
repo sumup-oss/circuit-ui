@@ -202,6 +202,12 @@ export default {
         category: 'Behavior & Appearance',
       },
     },
+    debounceDelay: {
+      control: 'number',
+      table: {
+        category: 'Behavior & Appearance',
+      },
+    },
     size: {
       options: ['s', 'm'],
       control: { type: 'select' },
