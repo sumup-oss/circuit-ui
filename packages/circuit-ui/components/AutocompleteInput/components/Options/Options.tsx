@@ -23,8 +23,6 @@ import { Compact } from '../../../Compact/index.js';
 import type { AutocompleteInputProps } from '../../AutocompleteInput.js';
 import {
   isGroup,
-  isOptionFocused,
-  isOptionSelected,
   shouldShowNewOption,
 } from '../../AutocompleteInputService.js';
 import { clsx } from '../../../../styles/clsx.js';
@@ -123,6 +121,36 @@ export const Options = ({
     searchText,
     allowNewItems,
   );
+  const setSize = ariaSetSize ?? optionValues.length + (showsNewOption ? 1 : 0);
+
+  const selectedValues = useMemo(
+    () =>
+      new Set(
+        (Array.isArray(value) ? value : [value]).map((item) => item?.value),
+      ),
+    [value],
+  );
+
+  // The position of the next option in the flattened list of options.
+  let nextIndex = 0;
+
+  const renderOption = (option: AutocompleteInputOption) => {
+    const index = nextIndex;
+    nextIndex += 1;
+    return (
+      <Option
+        key={option.value}
+        option={option}
+        onOptionClick={onOptionClick}
+        selected={selectedValues.has(option.value)}
+        isSelectable={multiple}
+        id={`option-${optionIdPrefix}-${index}`}
+        isFocused={index === activeOption}
+        aria-setsize={setSize}
+      />
+    );
+  };
+
   return (
     <>
       <ul
@@ -157,53 +185,12 @@ export const Options = ({
                   aria-labelledby={`${optionIdPrefix}-group-${index}`}
                   className={classes['group-option']}
                 >
-                  {option.options.map((optionFromGroup) => {
-                    const isFocused = isOptionFocused(
-                      optionValues,
-                      optionFromGroup.value,
-                      activeOption,
-                    );
-
-                    return (
-                      <Option
-                        key={optionFromGroup.value}
-                        option={optionFromGroup}
-                        onOptionClick={onOptionClick}
-                        isSelectable={multiple}
-                        selected={isOptionSelected(
-                          optionFromGroup.value,
-                          value,
-                        )}
-                        id={`option-${optionIdPrefix}-${optionValues.indexOf(optionFromGroup.value)}`}
-                        isFocused={isFocused}
-                        aria-setsize={
-                          ariaSetSize ??
-                          optionValues.length + (showsNewOption ? 1 : 0)
-                        }
-                      />
-                    );
-                  })}
+                  {option.options.map(renderOption)}
                 </ul>
               </div>
             );
           }
-          const isFocused = isOptionFocused(
-            optionValues,
-            option.value,
-            activeOption,
-          );
-          return (
-            <Option
-              key={option.value}
-              option={option}
-              onOptionClick={onOptionClick}
-              selected={isOptionSelected(option.value, value)}
-              isSelectable={multiple}
-              id={`option-${optionIdPrefix}-${optionValues.indexOf(option.value)}`}
-              isFocused={isFocused}
-              aria-setsize={ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)}
-            />
-          );
+          return renderOption(option);
         })}
 
         {!isLoading && showsNewOption && (
@@ -215,11 +202,11 @@ export const Options = ({
             }}
             isNew
             onOptionClick={onOptionClick}
-            selected={isOptionSelected(searchText, value)}
+            selected={selectedValues.has(searchText)}
             isSelectable={multiple}
             id={`option-${optionIdPrefix}-${optionValues.length}`}
             isFocused={activeOption === optionValues.length}
-            aria-setsize={ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)}
+            aria-setsize={setSize}
           />
         )}
       </ul>

@@ -15,7 +15,7 @@
 
 'use client';
 
-import { type Ref, useEffect, useId, useRef, useState } from 'react';
+import { type Ref, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import type { ReturnType } from '../../../../types/return-type.js';
 import { idx } from '../../../../util/idx.js';
@@ -111,6 +111,7 @@ export function ComboboxInput({
   const id = useId();
   const inputId = customId || id;
   const localRef = useRef<HTMLInputElement>(null);
+  const inputRef = useMemo(() => applyMultipleRefs(localRef, ref), [ref]);
   const [showAllTags, setShowAllTags] = useState(true);
 
   const validationHintId = useId();
@@ -204,7 +205,7 @@ export function ComboboxInput({
             id={inputId}
             value={value}
             data-id={comboboxInputId}
-            ref={applyMultipleRefs(localRef, ref)}
+            ref={inputRef}
             aria-describedby={descriptionIds}
             className={clsx(
               textAlign === 'right' && classes['align-right'],

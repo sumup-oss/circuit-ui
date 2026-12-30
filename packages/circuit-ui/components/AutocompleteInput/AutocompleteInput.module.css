@@ -14,7 +14,7 @@
 }
 
 .results::before {
-  position: absolute;
+  position: sticky;
   top: 0;
   right: 0;
   left: 0;
@@ -32,12 +32,12 @@
 }
 
 .results::after {
-  position: absolute;
+  position: sticky;
   right: 0;
   bottom: env(safe-area-inset-bottom);
   left: 0;
   display: block;
-  height: var(--cui-spacings-mega);
+  height: var(--cui-spacings-byte);
   pointer-events: none;
   content: "";
   background: linear-gradient(

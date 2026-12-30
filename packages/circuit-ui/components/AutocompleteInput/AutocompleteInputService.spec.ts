@@ -18,28 +18,11 @@ import { describe, expect, it } from 'vitest';
 import {
   getOptionByValue,
   isGroup,
-  isOptionFocused,
-  isOptionSelected,
   shouldShowNewOption,
   updateMultipleSelectionValue,
 } from './AutocompleteInputService.js';
-import { options as mockOptions } from './fixtures.js';
 
 describe('AutocompleteService', () => {
-  describe('isOptionSelected', () => {
-    it('should return false is value is undefined', () => {
-      expect(isOptionSelected('mochi', undefined)).toBe(false);
-    });
-    it('should return false is value is an empty array', () => {
-      expect(isOptionSelected('mochi', [])).toBe(false);
-    });
-    it('should return true if value is an array that includes the option', () => {
-      expect(isOptionSelected('mochi', mockOptions)).toBe(true);
-    });
-    it('should return true if value is a single option and its value matches', () => {
-      expect(isOptionSelected('mochi', mockOptions[0])).toBe(true);
-    });
-  });
   describe('getOptionByValue', () => {
     it('returns an object for given value', () => {
       const options = [{ value: 'test', label: 'Test' }];
@@ -52,20 +35,6 @@ describe('AutocompleteService', () => {
         value: 'unknown',
         label: 'unknown',
       });
-    });
-  });
-
-  describe('isOptionFocused', () => {
-    it('returns false if activeOption is undefined', () => {
-      expect(isOptionFocused([], '', undefined)).toBe(false);
-    });
-
-    it('returns true if activeOption matches a value', () => {
-      expect(isOptionFocused(['test'], 'test', 0)).toBe(true);
-    });
-
-    it('returns false if activeOption does not match any value', () => {
-      expect(isOptionFocused(['test'], 'other', 0)).toBe(false);
     });
   });
 

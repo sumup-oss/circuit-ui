@@ -146,7 +146,10 @@ const boundaryPadding = 8;
 
 const sizeOptions: SizeOptions = {
   padding: boundaryPadding,
-  apply({ availableHeight, elements }) {
+  apply({ availableHeight, elements, rects }) {
+    const width = `${rects.reference.width}px`;
+    elements.floating.style.width = width;
+    elements.floating.style.maxWidth = width;
     elements.floating.style.setProperty(
       '--results-max-height',
       `${availableHeight}px`,
@@ -294,24 +297,31 @@ export function AutocompleteInput({
 
   const selectedLabel = Array.isArray(value) ? '' : (value?.label ?? '');
 
+  // Reading the latest values from refs keeps the callbacks below stable, so
+  // that typing doesn't re-render every option or re-subscribe the listeners.
+  const onChangeRef = useLatest(onChange);
+  const latestTextRef = useLatest({ searchText, selectedLabel });
+
   const closeResults = useCallback(() => {
+    const latestText = latestTextRef.current;
     if (supportsPopover && popoverRef.current?.matches(':popover-open')) {
       popoverRef.current.hidePopover();
     }
     setIsOpen(false);
     debouncedSearch.cancel();
 
-    setSearchText(selectedLabel);
+    setSearchText(latestText.selectedLabel);
     // Reset the options if they might be filtered by an abandoned query.
     if (
-      (searchText && searchText !== selectedLabel) ||
+      (latestText.searchText &&
+        latestText.searchText !== latestText.selectedLabel) ||
       lastQueryRef.current !== ''
     ) {
       search('');
     }
 
     setActiveOption(undefined);
-  }, [search, debouncedSearch, searchText, selectedLabel, supportsPopover]);
+  }, [search, debouncedSearch, latestTextRef, supportsPopover]);
 
   const onComboboxChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -349,7 +359,13 @@ export function AutocompleteInput({
     [onClear],
   );
 
-  const onPresentationFieldKeyDown = useCallback(() => {
+  const onPresentationFieldKeyDown = useCallback<
+    KeyboardEventHandler<HTMLInputElement>
+  >((event) => {
+    // Shift is pressed before Tab when navigating backwards.
+    if (event.key === 'Tab' || event.key === 'Shift') {
+      return;
+    }
     setIsOpen(true);
     setActiveOption(0);
   }, []);
@@ -433,9 +449,9 @@ export function AutocompleteInput({
       } else {
         closeResults();
       }
-      onChange(selectedValue);
+      onChangeRef.current(selectedValue);
     },
-    [onChange, closeResults, debouncedSearch, multiple],
+    [onChangeRef, closeResults, debouncedSearch, multiple],
   );
 
   const onTagRemove = useCallback(
@@ -448,6 +464,7 @@ export function AutocompleteInput({
 
   const onComboboxKeyDown: KeyboardEventHandler<HTMLInputElement> = useCallback(
     (event) => {
+      onKeyDown?.(event);
       if (isLoading) {
         if (isEnter(event)) {
           // prevents submitting a form while the component is loading.
@@ -509,7 +526,6 @@ export function AutocompleteInput({
         setIsOpen(true);
         setActiveOption(0);
       }
-      onKeyDown?.(event);
     },
     [
       isOpen,
@@ -634,6 +650,21 @@ export function AutocompleteInput({
     prefixValue: Array.isArray(value) ? undefined : value?.value,
   };
 
+  const immersiveRef = useMemo(
+    () => applyMultipleRefs(ref, presentationFieldRef),
+    [ref],
+  );
+
+  const componentRef = useMemo(
+    () => applyMultipleRefs(ref, comboboxRef),
+    [ref],
+  );
+
+  const resultsWrapperRef = useMemo(
+    () => applyMultipleRefs(refs.setFloating, popoverRef),
+    [refs.setFloating],
+  );
+
   if (isImmersive) {
     return (
       <>
@@ -643,7 +674,7 @@ export function AutocompleteInput({
           inputClassName={props.inputClassName}
           label={label}
           size={size}
-          ref={applyMultipleRefs(ref, presentationFieldRef)}
+          ref={immersiveRef}
           onClick={readOnly || disabled ? undefined : onPresentationFieldClick}
           value={presentationFieldValue}
           onKeyDown={onPresentationFieldKeyDown}
@@ -684,7 +715,7 @@ export function AutocompleteInput({
       <div ref={wrapperRef}>
         <div ref={inputWrapperRef}>
           <ComboboxInput
-            ref={applyMultipleRefs(comboboxRef, ref)}
+            ref={componentRef}
             comboboxRef={refs.setReference}
             inputClassName={props.inputClassName}
             aria-expanded={isOpen}
@@ -701,7 +732,7 @@ export function AutocompleteInput({
     <div ref={wrapperRef}>
       <div ref={inputWrapperRef}>
         <ComboboxInput
-          ref={applyMultipleRefs(comboboxRef, ref)}
+          ref={componentRef}
           comboboxRef={refs.setReference}
           inputClassName={props.inputClassName}
           aria-expanded={isOpen}
@@ -712,12 +743,8 @@ export function AutocompleteInput({
       {isOpen && (
         <div
           className={clsx(sharedClasses.elevatedSurface, classes.results)}
-          ref={applyMultipleRefs(refs.setFloating, popoverRef)}
-          style={{
-            ...floatingStyles,
-            width: refs.reference.current?.parentElement?.offsetWidth ?? 0,
-            maxWidth: refs.reference.current?.parentElement?.offsetWidth ?? 0,
-          }}
+          ref={resultsWrapperRef}
+          style={floatingStyles}
           // Prevents browsers from making the scrollable container a tab stop.
           tabIndex={-1}
           popover={supportsPopover ? 'manual' : undefined}
