@@ -18,6 +18,7 @@
 import {
   type ChangeEvent,
   type KeyboardEventHandler,
+  type MouseEventHandler,
   useCallback,
   useEffect,
   useId,
@@ -45,7 +46,6 @@ import {
   isArrowUp,
   isBackspace,
   isEnter,
-  isTab,
 } from '../../util/key-codes.js';
 import { changeInputValue } from '../../util/input-value.js';
 import { useLatest } from '../../hooks/useLatest/index.js';
@@ -173,11 +173,14 @@ export function AutocompleteInput({
   action,
   loadMore,
   embedded,
+  onKeyDown,
+  onClick,
   allowNewItems,
   variant = 'contextual',
   size = 'm',
   'aria-setsize': ariaSetSize,
   multiple = false,
+  loadMoreLabel: loadMoreLabelProp,
   ref,
   ...props
 }: AutocompleteInputProps) {
@@ -191,7 +194,7 @@ export function AutocompleteInput({
   } = useTranslations(
     {
       locale,
-      loadMoreLabel: props.loadMoreLabel,
+      loadMoreLabel: loadMoreLabelProp,
       clearLabel: props.clearLabel,
     },
     translations,
@@ -314,6 +317,7 @@ export function AutocompleteInput({
     (event: ChangeEvent<HTMLInputElement>) => {
       const query = event.target.value;
       setSearchText(query);
+      setIsOpen(true);
       setActiveOption(undefined);
       if (query.length < minQueryLength) {
         debouncedSearch.cancel();
@@ -354,12 +358,16 @@ export function AutocompleteInput({
     setIsOpen(true);
   }, []);
 
-  const onComboboxClick = useCallback(() => {
-    if (!isOpen) {
-      comboboxRef?.current?.select();
-      setIsOpen(true);
-    }
-  }, [isOpen]);
+  const onComboboxClick = useCallback<MouseEventHandler<HTMLInputElement>>(
+    (event) => {
+      if (!isOpen) {
+        comboboxRef?.current?.select();
+        setIsOpen(true);
+      }
+      onClick?.(event);
+    },
+    [isOpen, onClick],
+  );
 
   const { floatingStyles, refs, update } = useFloating<HTMLElement>({
     open: isOpen,
@@ -440,6 +448,13 @@ export function AutocompleteInput({
 
   const onComboboxKeyDown: KeyboardEventHandler<HTMLInputElement> = useCallback(
     (event) => {
+      if (isLoading) {
+        if (isEnter(event)) {
+          // prevents submitting a form while the component is loading.
+          event.preventDefault();
+        }
+        return;
+      }
       if (isOpen) {
         if (isArrowDown(event) || isArrowUp(event)) {
           event.preventDefault();
@@ -474,7 +489,7 @@ export function AutocompleteInput({
               label: searchText,
             });
           }
-          if (!activeIndex || !searchText) {
+          if (activeIndex === undefined || !searchText) {
             closeResults();
           }
         }
@@ -488,15 +503,20 @@ export function AutocompleteInput({
           // remove the last selected value
           onChange(value[value.length - 1]);
         }
-      } else if (!isEnter(event) && !isTab(event)) {
+      } else if (isArrowDown(event) || isArrowUp(event)) {
+        // prevents scrolling
+        event.preventDefault();
         setIsOpen(true);
         setActiveOption(0);
       }
+      onKeyDown?.(event);
     },
     [
       isOpen,
       activeIndex,
       totalOptions,
+      isLoading,
+      onKeyDown,
       onChange,
       optionValues,
       onOptionClick,
@@ -597,13 +617,13 @@ export function AutocompleteInput({
     value: !Array.isArray(value) && !isOpen ? (value?.label ?? '') : searchText,
     onChange: onComboboxChange,
     onClear: onClear && !multiple ? onComboboxClear : undefined,
-    onKeyDown: isLoading ? undefined : onComboboxKeyDown,
+    onKeyDown: onComboboxKeyDown,
     role: 'combobox',
     'aria-controls': listboxId,
     autoComplete: 'off',
     'aria-autocomplete': 'list' as const,
     'aria-activedescendant': activeDescendant,
-    onClick: !readOnly && !disabled ? onComboboxClick : undefined,
+    onClick: !readOnly && !disabled ? onComboboxClick : onClick,
     readOnly,
     disabled,
     tags: Array.isArray(value) ? value : undefined,

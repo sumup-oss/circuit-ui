@@ -553,6 +553,17 @@ describe('AutocompleteInput', () => {
       expect(screen.getByRole('listbox')).toBeVisible();
     });
 
+    it('should not open the list box on Escape or modifier keys', async () => {
+      render(<AutocompleteInput {...props} />);
+
+      await userEvent.keyboard('{Tab}');
+      expect(screen.getByRole('combobox', { name: props.label })).toHaveFocus();
+
+      await userEvent.keyboard('{Escape}{Shift}{Meta}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
     it('should open list box on click when input is clicked and has options', async () => {
       render(<AutocompleteInput {...props} />);
 

@@ -177,7 +177,8 @@ export const Options = ({
                         id={`option-${optionIdPrefix}-${optionValues.indexOf(optionFromGroup.value)}`}
                         isFocused={isFocused}
                         aria-setsize={
-                          ariaSetSize ?? 0 + (showsNewOption ? 1 : 0)
+                          ariaSetSize ??
+                          optionValues.length + (showsNewOption ? 1 : 0)
                         }
                       />
                     );
