@@ -247,11 +247,15 @@ export function AutocompleteInput({
     }
   }, [isLoading]);
 
+  // The index of the first option that will be added by a pending `loadMore`.
+  const firstNewOptionRef = useRef<number>(undefined);
+
   const closeResults = useCallback(() => {
     if (supportsPopover && popoverRef.current?.matches(':popover-open')) {
       popoverRef.current.hidePopover();
     }
     setIsOpen(false);
+    firstNewOptionRef.current = undefined;
     if (Array.isArray(value) && searchText !== '') {
       changeInputValue(comboboxRef.current, '');
       onSearch('');
@@ -278,6 +282,7 @@ export function AutocompleteInput({
     (event: ChangeEvent<HTMLInputElement>) => {
       setSearchText(event.target.value);
       setActiveOption(undefined);
+      firstNewOptionRef.current = undefined;
       if (event.target.value.length >= minQueryLength) {
         debouncedOnSearch?.(event);
       }
@@ -481,6 +486,22 @@ export function AutocompleteInput({
     }
   }, [readOnly, disabled, isOpen, closeResults]);
 
+  const onLoadMore = () => {
+    firstNewOptionRef.current = optionValues.length;
+    // Move the focus before the button can unmount to keep the list box open.
+    comboboxRef.current?.focus({ preventScroll: true });
+    loadMore?.();
+  };
+
+  useEffect(() => {
+    // highlight the first of the newly loaded options
+    const firstNewOption = firstNewOptionRef.current;
+    if (firstNewOption !== undefined && optionValues.length > firstNewOption) {
+      firstNewOptionRef.current = undefined;
+      setActiveOption(firstNewOption);
+    }
+  }, [optionValues.length]);
+
   useEffect(() => {
     function closeOnFocusOut(event: FocusEvent) {
       const nextTarget = event.relatedTarget as Node | null;
@@ -530,7 +551,7 @@ export function AutocompleteInput({
         label={label}
         loadMoreLabel={loadMoreLabel}
         activeOption={activeOption}
-        loadMore={loadMore}
+        loadMore={loadMore && onLoadMore}
         action={action}
         optionIdPrefix={autocompleteId}
         allowNewItems={allowNewItems}
