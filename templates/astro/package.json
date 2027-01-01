@@ -20,7 +20,7 @@
     "@sumup-oss/design-tokens": "^11.2.0",
     "@sumup-oss/icons": "^7.5.0",
     "@sumup-oss/intl": "^3.5.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "astro": "^7.4.13",
     "react": "^19.3.1",
