@@ -58,7 +58,7 @@
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
-    "audit-ci": "^7.1.0",
+    "audit-ci": "^8.1.0",
     "chromatic": "^18.13.3",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-server-components": "^1.2.0",
