@@ -23,7 +23,7 @@ jobs:
           sparse-checkout: |
             .github
 
-      - uses: reviewdog/action-actionlint@v1.84.1
+      - uses: reviewdog/action-actionlint@v1.85.3
         with:
           filter_mode: nofilter
           fail_on_error: true
