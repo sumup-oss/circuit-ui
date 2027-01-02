@@ -46,6 +46,28 @@ function Component() {
 }
 ```
 
+References outside JSX are renamed too, including values, types and re-exports:
+
+```tsx
+import { Badge, BadgeProps } from '@sumup-oss/circuit-ui';
+
+const Component = Badge;
+type Props = BadgeProps;
+export { Badge };
+```
+
+becomes:
+
+```tsx
+import { Status, StatusProps } from '@sumup-oss/circuit-ui';
+
+const Component = Status;
+type Props = StatusProps;
+export { Status };
+```
+
+Aliased imports keep their local name, so only the imported name changes: `import { Badge as MyBadge }` becomes `import { Status as MyBadge }` and references to `MyBadge` are left as they are.
+
 This rule only renames the element and import - `Badge`'s `variant` and `circle` props still need remapping to `Status`'s `color` and `variant` props. Run [`no-renamed-props`](https://github.com/sumup-oss/circuit-ui/tree/main/packages/eslint-plugin-circuit-ui/no-renamed-props) as well to fix those automatically.
 
 ### Options
